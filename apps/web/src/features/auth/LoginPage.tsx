@@ -52,7 +52,12 @@ export function LoginPage() {
               busy={busy}
               onSubmit={(email, password) =>
                 run(async () => {
-                  const r = await api<LoginResponse>('/auth/login', { method: 'POST', body: { email, password }, anonymous: true, tenant: false });
+                  const r = await api<LoginResponse>('/auth/login', {
+                    method: 'POST',
+                    body: { email, password },
+                    anonymous: true,
+                    tenant: false,
+                  });
                   if (r.status === 'MFA_REQUIRED') {
                     setStep({ kind: 'code', mfaToken: r.mfaToken });
                   } else {
@@ -91,13 +96,21 @@ export function LoginPage() {
             <ErrorText>{error}</ErrorText>
           </div>
         </div>
-        <p className="mt-6 text-center text-xs text-fg-muted">A autenticação de dois fatores (MFA) é obrigatória para todos os utilizadores.</p>
+        <p className="mt-6 text-center text-xs text-fg-muted">
+          A autenticação de dois fatores (MFA) é obrigatória para todos os utilizadores.
+        </p>
       </div>
     </div>
   );
 }
 
-function CredentialsForm({ busy, onSubmit }: { busy: boolean; onSubmit: (email: string, password: string) => void }) {
+function CredentialsForm({
+  busy,
+  onSubmit,
+}: {
+  busy: boolean;
+  onSubmit: (email: string, password: string) => void;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   return (
@@ -109,7 +122,15 @@ function CredentialsForm({ busy, onSubmit }: { busy: boolean; onSubmit: (email: 
       }}
     >
       <Field label="Email" htmlFor="email">
-        <Input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+        <Input
+          id="email"
+          type="email"
+          autoComplete="username"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoFocus
+        />
       </Field>
       <Field label="Palavra-passe" htmlFor="password">
         <Input
@@ -138,11 +159,16 @@ function EnrollPanel({ secret, otpauthUrl }: { secret: string; otpauthUrl: strin
       <div>
         <h2 className="text-sm font-semibold text-fg">Configurar autenticação de dois fatores</h2>
         <p className="mt-1 text-sm text-fg-secondary">
-          Leia o código QR com uma aplicação autenticadora (Microsoft Authenticator, Google Authenticator, 1Password…).
+          Leia o código QR com uma aplicação autenticadora (Microsoft Authenticator, Google Authenticator,
+          1Password…).
         </p>
       </div>
       <div className="flex justify-center rounded-md bg-white p-3">
-        {qr ? <img src={qr} alt="Código QR para configurar o MFA" className="size-48" /> : <div className="size-48" />}
+        {qr ? (
+          <img src={qr} alt="Código QR para configurar o MFA" className="size-48" />
+        ) : (
+          <div className="size-48" />
+        )}
       </div>
       <p className="text-xs text-fg-muted">
         Ou introduza a chave manualmente:{' '}
@@ -175,7 +201,9 @@ function CodeForm({
       {!enrolling && (
         <div className="flex items-center gap-3">
           <KeyRound className="size-5 text-primary" aria-hidden />
-          <p className="text-sm text-fg-secondary">Introduza o código de 6 dígitos da sua aplicação autenticadora.</p>
+          <p className="text-sm text-fg-secondary">
+            Introduza o código de 6 dígitos da sua aplicação autenticadora.
+          </p>
         </div>
       )}
       <Field label="Código de verificação" htmlFor="code">
@@ -195,7 +223,11 @@ function CodeForm({
       <Button type="submit" className="w-full" loading={busy} disabled={code.length !== 6}>
         {enrolling ? 'Ativar e entrar' : 'Verificar'}
       </Button>
-      <button type="button" onClick={onBack} className="w-full text-center text-xs text-fg-muted hover:text-fg">
+      <button
+        type="button"
+        onClick={onBack}
+        className="w-full text-center text-xs text-fg-muted hover:text-fg"
+      >
         Voltar ao início
       </button>
     </form>

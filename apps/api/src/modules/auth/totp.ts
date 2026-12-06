@@ -12,7 +12,11 @@ export function totpUri(issuer: string, label: string, secret: string): string {
  * Verifica um código TOTP com tolerância de ±1 passo (30 s) e anti-replay: rejeita passos <= lastStep.
  * Devolve o passo aceite (a gravar em users.mfa_last_used_step) ou null.
  */
-export async function verifyTotp(secret: string, code: string, lastStep: number | null): Promise<number | null> {
+export async function verifyTotp(
+  secret: string,
+  code: string,
+  lastStep: number | null,
+): Promise<number | null> {
   if (!/^\d{6}$/.test(code)) return null;
   const res = await verify({
     secret,

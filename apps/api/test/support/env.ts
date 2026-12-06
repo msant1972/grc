@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /** Carrega apps/api/.env e aponta a aplicação para a base de testes. */
@@ -14,6 +15,7 @@ export function loadTestEnv(): void {
   process.env.COOKIE_SECURE = 'false';
   process.env.APP_ORIGIN = 'http://localhost:5173';
   process.env.LOGIN_MAX_FAILED = '5';
+  process.env.STORAGE_DIR = join(tmpdir(), 'vciso-test-storage');
 }
 
 loadTestEnv();

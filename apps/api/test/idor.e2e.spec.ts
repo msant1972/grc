@@ -143,7 +143,48 @@ beforeAll(async () => {
       `INSERT INTO vendor_assurance_reports (organization_id, vendor_id, report_type) VALUES ($1, $2, 'PENTEST') RETURNING id`,
       [B, vendorId],
     );
+    // Fase 6: evidências, coletores, auditorias, PBC, constatações, testes e execuções de relatórios de B
+    const evidenceId = await one(
+      `INSERT INTO evidences (organization_id, title, file_path, mime_type, file_size_bytes, sha256_hash)
+       VALUES ($1, 'IDOR evidência', 'evidence/x/idor.pdf', 'application/pdf', 1, repeat('0', 64)) RETURNING id`,
+      [B],
+    );
+    const collectorId = await one(
+      `INSERT INTO evidence_collectors (organization_id, target_control_id, name, token_hash)
+       SELECT $1, fc.id, 'IDOR coletor', encode(gen_random_bytes(32), 'hex') FROM framework_controls fc
+        WHERE fc.control_code = 'A.8.8' RETURNING id`,
+      [B],
+    );
+    const auditId = await one(
+      `INSERT INTO audits (organization_id, title, audit_type, framework_id, scheduled_date, period_start, period_end)
+       SELECT $1, 'IDOR auditoria', 'INTERNAL_LOCAL', id, current_date, current_date - 90, current_date FROM frameworks WHERE is_pivot RETURNING id`,
+      [B],
+    );
+    const requestId = await one(
+      `INSERT INTO audit_requests (organization_id, audit_id, description, status) VALUES ($1, $2, 'IDOR pedido', 'SUBMITTED') RETURNING id`,
+      [B, auditId],
+    );
+    const findingId = await one(
+      `INSERT INTO audit_findings (organization_id, audit_id, finding_type, description, status) VALUES ($1, $2, 'MINOR_NC', 'IDOR constatação', 'CAPA_SUBMITTED') RETURNING id`,
+      [B, auditId],
+    );
+    const testId = await one(
+      `INSERT INTO control_tests (organization_id, organization_control_id, test_type, test_procedure) VALUES ($1, $2, 'DESIGN', 'IDOR teste') RETURNING id`,
+      [B, control.rows[0]!.id],
+    );
+    const runId = await one(
+      `INSERT INTO report_runs (organization_id, report_type, status, file_path) VALUES ($1, 'AUDIT_PACK', 'COMPLETED', 'reports/x/idor.zip') RETURNING id`,
+      [B],
+    );
     return {
+      'evidences:id': evidenceId,
+      organizationControlId: control.rows[0]!.id,
+      collectorId,
+      auditId,
+      requestId,
+      findingId,
+      testId,
+      runId,
       'incidents:id': incidentId,
       stage: 'EARLY_WARNING',
       'policies:id': policyId,
@@ -177,6 +218,11 @@ afterAll(async () => {
   if (bResources) {
     await asSystem(async (db) => {
       await db.query('DELETE FROM control_exceptions WHERE id = $1', [bResources.exceptionId]);
+      await db.query('DELETE FROM report_runs WHERE id = $1', [bResources.runId]);
+      await db.query('DELETE FROM control_tests WHERE id = $1', [bResources.testId]);
+      await db.query('DELETE FROM audits WHERE id = $1', [bResources.auditId]);
+      await db.query('DELETE FROM evidence_collectors WHERE id = $1', [bResources.collectorId]);
+      await db.query('DELETE FROM evidences WHERE id = $1', [bResources['evidences:id']]);
       await db.query('DELETE FROM security_incidents WHERE id = $1', [bResources['incidents:id']]);
       await db.query('DELETE FROM policy_versions WHERE id = $1', [bResources.vid]);
       await db.query('DELETE FROM policies WHERE id = $1', [bResources['policies:id']]);
@@ -230,6 +276,20 @@ const SAMPLE_BODIES: { match: RegExp; body: object }[] = [
   { match: /\/requests\/:id\/extend$/, body: { months: 1, reason: 'Motivo de teste IDOR' } },
   { match: /\/vendors\/:id\/assessments$/, body: { responses: {} } },
   { match: /\/vendors\/:id\/assurance-reports$/, body: { reportType: 'PENTEST' } },
+  { match: /\/evidences\/:id\/controls$/, body: { organizationControlId: randomUUID() } },
+  { match: /\/evidences\/:id\/reject$/, body: { reason: 'Motivo de teste IDOR' } },
+  { match: /\/audits\/:auditId\/requests$/, body: { description: 'Pedido de teste IDOR' } },
+  { match: /\/requests\/:requestId\/submit$/, body: { evidenceIds: [randomUUID()] } },
+  { match: /\/requests\/:requestId\/review$/, body: { decision: 'ACCEPT' } },
+  {
+    match: /\/audits\/:auditId\/findings$/,
+    body: { findingType: 'OBSERVATION', description: 'Constatação IDOR' },
+  },
+  {
+    match: /\/findings\/:findingId\/capa$/,
+    body: { rootCause: 'Causa de teste', correctiveAction: 'Ação de teste' },
+  },
+  { match: /\/findings\/:findingId\/verify$/, body: { decision: 'CLOSE' } },
 ];
 
 function send(method: string, url: string, token: string, headers: Record<string, string> = {}, path = '') {

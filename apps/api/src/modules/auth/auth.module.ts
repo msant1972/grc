@@ -10,11 +10,19 @@ import { TokenService } from './tokens';
 @Module({
   imports: [
     JwtModule.registerAsync({
-      useFactory: () => ({ secret: loadConfig().JWT_SECRET, signOptions: { algorithm: 'HS256', issuer: 'vciso-api' }, verifyOptions: { issuer: 'vciso-api' } }),
+      useFactory: () => ({
+        secret: loadConfig().JWT_SECRET,
+        signOptions: { algorithm: 'HS256', issuer: 'vciso-api' },
+        verifyOptions: { issuer: 'vciso-api' },
+      }),
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokenService, { provide: MFA_CRYPTO, useFactory: () => new MfaCrypto(loadConfig().MFA_KEY_FILE) }],
+  providers: [
+    AuthService,
+    TokenService,
+    { provide: MFA_CRYPTO, useFactory: () => new MfaCrypto(loadConfig().MFA_KEY_FILE) },
+  ],
   exports: [AuthService, TokenService],
 })
 export class AuthModule {}

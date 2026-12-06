@@ -24,6 +24,7 @@ export const USERS = {
   aCiso: { email: 'a.ciso@test.local', role: 'SUBSIDIARY_CISO', org: 'A', inherit: false },
   aOwner: { email: 'a.owner@test.local', role: 'CONTROL_OWNER', org: 'A', inherit: false },
   aDpo: { email: 'a.dpo@test.local', role: 'DPO', org: 'A', inherit: false },
+  aAuditor: { email: 'a.auditor@test.local', role: 'ENTITY_AUDITOR', org: 'A', inherit: false },
   bAdmin: { email: 'b.admin@test.local', role: 'SUBSIDIARY_ADMIN', org: 'B', inherit: true },
   bCiso: { email: 'b.ciso@test.local', role: 'SUBSIDIARY_CISO', org: 'B', inherit: false },
 } as const;
@@ -72,10 +73,10 @@ export async function seedFixtures(ownerUrl: string, mfaKeyFile: string): Promis
 
     // Dados de tenant para os testes de isolamento
     for (const k of ['H', 'A', 'B'] as const) {
-      await db.query(`INSERT INTO risks (organization_id, title, inherent_likelihood, inherent_impact) VALUES ($1, $2, 3, 4)`, [
-        orgs[k]!.id,
-        `Risco ${k}`,
-      ]);
+      await db.query(
+        `INSERT INTO risks (organization_id, title, inherent_likelihood, inherent_impact) VALUES ($1, $2, 3, 4)`,
+        [orgs[k]!.id, `Risco ${k}`],
+      );
     }
     // Fornecedores da Holding: um partilhado com o grupo, outro interno
     await db.query(
@@ -94,9 +95,10 @@ export async function seedFixtures(ownerUrl: string, mfaKeyFile: string): Promis
        VALUES ($1, $2, '1.0', 'Texto publicado', 'PUBLISHED'), ($1, $2, '2.0', 'Rascunho', 'DRAFT')`,
       [orgs.H!.id, pol.rows[0]!.id],
     );
-    await db.query(`INSERT INTO policies (organization_id, code, title, scope) VALUES ($1, 'POL-H-LOCAL', 'Política interna da Holding', 'LOCAL')`, [
-      orgs.H!.id,
-    ]);
+    await db.query(
+      `INSERT INTO policies (organization_id, code, title, scope) VALUES ($1, 'POL-H-LOCAL', 'Política interna da Holding', 'LOCAL')`,
+      [orgs.H!.id],
+    );
     await db.query('COMMIT');
   } catch (err) {
     await db.query('ROLLBACK');

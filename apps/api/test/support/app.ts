@@ -21,7 +21,11 @@ export async function createTestApp(): Promise<NestExpressApplication> {
  * Access token para um utilizador dos fixtures, com sessão real em user_sessions (o guard verifica-a).
  * Evita o login com TOTP nos testes de RBAC/IDOR; o fluxo de login tem testes próprios.
  */
-export async function tokenFor(app: INestApplication, key: UserKey, opts: { mfaAt?: number } = {}): Promise<string> {
+export async function tokenFor(
+  app: INestApplication,
+  key: UserKey,
+  opts: { mfaAt?: number } = {},
+): Promise<string> {
   const ids = await fixtureIds();
   const userId = ids.user[key];
   const sessionId = await asSystem(async (db) => {

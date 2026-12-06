@@ -43,11 +43,22 @@ export class AuthService {
   ) {}
 
   async login(email: string, password: string, client: ClientInfo): Promise<LoginResult> {
-    const [user] = await this.db.select().from(users).where(eq(sql`lower(${users.email})`, email.toLowerCase())).limit(1);
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(sql`lower(${users.email})`, email.toLowerCase()))
+      .limit(1);
 
     if (!user) {
       await verifyPassword(await getDummyHash(), password); // tempo constante
-      await this.audit(null, 'AUTH_LOGIN_FAILED', 'user', email.toLowerCase(), { reason: 'unknown_user' }, client);
+      await this.audit(
+        null,
+        'AUTH_LOGIN_FAILED',
+        'user',
+        email.toLowerCase(),
+        { reason: 'unknown_user' },
+        client,
+      );
       throw new UnauthorizedException(GENERIC_LOGIN_ERROR);
     }
     if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
@@ -57,7 +68,14 @@ export class AuthService {
     const ok = await verifyPassword(user.passwordHash, password);
     if (!ok || !user.isActive) {
       await this.registerFailure(user.id, user.failedLoginCount);
-      await this.audit(user.id, 'AUTH_LOGIN_FAILED', 'user', user.id, { reason: ok ? 'inactive' : 'bad_password' }, client);
+      await this.audit(
+        user.id,
+        'AUTH_LOGIN_FAILED',
+        'user',
+        user.id,
+        { reason: ok ? 'inactive' : 'bad_password' },
+        client,
+      );
       throw new UnauthorizedException(GENERIC_LOGIN_ERROR);
     }
     // A palavra-passe está correta mas a sessão só é criada após o segundo fator.
@@ -81,7 +99,11 @@ export class AuthService {
   }
 
   /** Verifica o código TOTP (inscrição ou login) e cria a sessão. */
-  async verifyMfa(mfaToken: string, code: string, client: ClientInfo): Promise<SessionTokens & { sessionId: string }> {
+  async verifyMfa(
+    mfaToken: string,
+    code: string,
+    client: ClientInfo,
+  ): Promise<SessionTokens & { sessionId: string }> {
     const claims = this.tokens.verifyMfa(mfaToken);
     const [user] = await this.db.select().from(users).where(eq(users.id, claims.sub)).limit(1);
     if (!user || !user.isActive || !user.mfaSecretEnc) throw new UnauthorizedException();
@@ -98,7 +120,14 @@ export class AuthService {
       .update(users)
       .set({ mfaEnabled: true, mfaLastUsedStep: step, failedLoginCount: 0, lockedUntil: null })
       .where(eq(users.id, user.id));
-    await this.audit(user.id, claims.typ === 'mfa_enroll' ? 'AUTH_MFA_ENROLLED' : 'AUTH_LOGIN', 'user', user.id, {}, client);
+    await this.audit(
+      user.id,
+      claims.typ === 'mfa_enroll' ? 'AUTH_MFA_ENROLLED' : 'AUTH_LOGIN',
+      'user',
+      user.id,
+      {},
+      client,
+    );
 
     return this.createSession(user, client, Math.floor(Date.now() / 1000));
   }
@@ -130,7 +159,12 @@ export class AuthService {
   async refresh(refreshToken: string, client: ClientInfo): Promise<SessionTokens & { sessionId: string }> {
     const hash = sha256Hex(refreshToken);
     const outcome = await this.db.transaction(async (tx) => {
-      const [session] = await tx.select().from(userSessions).where(eq(userSessions.refreshTokenHash, hash)).for('update').limit(1);
+      const [session] = await tx
+        .select()
+        .from(userSessions)
+        .where(eq(userSessions.refreshTokenHash, hash))
+        .for('update')
+        .limit(1);
       if (!session) return { error: 'Sessão inválida' } as const;
 
       if (session.revokedAt) {
@@ -139,7 +173,15 @@ export class AuthService {
           .update(userSessions)
           .set({ revokedAt: sql`now()` })
           .where(and(eq(userSessions.userId, session.userId), isNull(userSessions.revokedAt)));
-        await this.audit(session.userId, 'AUTH_REFRESH_REUSE_DETECTED', 'user_session', session.id, {}, client, tx);
+        await this.audit(
+          session.userId,
+          'AUTH_REFRESH_REUSE_DETECTED',
+          'user_session',
+          session.id,
+          {},
+          client,
+          tx,
+        );
         return { error: 'Sessão revogada' } as const;
       }
       if (new Date(session.expiresAt) <= new Date()) return { error: 'Sessão expirada' } as const;
@@ -202,7 +244,13 @@ export class AuthService {
         expiresAt: refreshExpiresAt.toISOString(),
       })
       .returning({ id: userSessions.id });
-    const access = this.tokens.signAccess({ sub: user.id, email: user.email, sa: user.isSuperAdmin, mfa_at: mfaAt, sid: session!.id });
+    const access = this.tokens.signAccess({
+      sub: user.id,
+      email: user.email,
+      sa: user.isSuperAdmin,
+      mfa_at: mfaAt,
+      sid: session!.id,
+    });
     return {
       sessionId: session!.id,
       accessToken: access.token,
@@ -220,7 +268,9 @@ export class AuthService {
       .update(users)
       .set({
         failedLoginCount: lock ? 0 : count,
-        lockedUntil: lock ? new Date(Date.now() + this.config.LOGIN_LOCK_MINUTES * 60_000).toISOString() : undefined,
+        lockedUntil: lock
+          ? new Date(Date.now() + this.config.LOGIN_LOCK_MINUTES * 60_000).toISOString()
+          : undefined,
       })
       .where(eq(users.id, userId));
   }

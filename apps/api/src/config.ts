@@ -24,6 +24,13 @@ const EnvSchema = z.object({
     .transform((v) => v === 'true'),
   LOGIN_MAX_FAILED: z.coerce.number().int().default(5),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().default(15),
+  /** Raiz do armazenamento de ficheiros (evidências e relatórios). Produção: /opt/vciso-platform/storage. */
+  STORAGE_DIR: z.string().default('storage'),
+  /** Tamanho máximo de uma evidência (bytes). */
+  EVIDENCE_MAX_BYTES: z.coerce
+    .number()
+    .int()
+    .default(50 * 1024 * 1024),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;

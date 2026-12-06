@@ -329,15 +329,13 @@ export class PrivacyService {
       .delete(processingActivityControls)
       .where(eq(processingActivityControls.processingActivityId, id));
     if (ids.length)
-      await this.ctx.db
-        .insert(processingActivityControls)
-        .values(
-          ids.map((organizationControlId) => ({
-            organizationId: orgId,
-            processingActivityId: id,
-            organizationControlId,
-          })),
-        );
+      await this.ctx.db.insert(processingActivityControls).values(
+        ids.map((organizationControlId) => ({
+          organizationId: orgId,
+          processingActivityId: id,
+          organizationControlId,
+        })),
+      );
     await this.audit.record({
       action: 'ROPA_CONTROLS_SET',
       entityType: 'processing_activity',

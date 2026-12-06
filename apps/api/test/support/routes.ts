@@ -12,7 +12,13 @@ export interface RouteInfo {
 }
 
 function join(...parts: string[]): string {
-  return '/' + parts.flatMap((p) => p.split('/')).filter(Boolean).join('/');
+  return (
+    '/' +
+    parts
+      .flatMap((p) => p.split('/'))
+      .filter(Boolean)
+      .join('/')
+  );
 }
 
 /** Lista todas as rotas HTTP registadas na aplicação (metadados do Nest), com o prefixo global. */
@@ -34,7 +40,12 @@ export function listRoutes(app: INestApplication, prefix = 'api/v1'): RouteInfo[
       const isPublic = !!reflector.getAllAndOverride<boolean>(IS_PUBLIC, [handler, metatype]);
       for (const b of base) {
         for (const p of ([] as string[]).concat(path)) {
-          routes.push({ method: RequestMethod[method as number]!, path: join(prefix, b, p), controller: metatype.name, isPublic });
+          routes.push({
+            method: RequestMethod[method as number]!,
+            path: join(prefix, b, p),
+            controller: metatype.name,
+            isPublic,
+          });
         }
       }
     }

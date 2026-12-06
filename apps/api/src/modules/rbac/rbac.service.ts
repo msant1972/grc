@@ -26,7 +26,9 @@ export class RbacService {
       roles: string[];
       subtree_roles: string[];
       inherited_roles: string[];
-    }>(sql`SELECT org_ids, ancestor_org_ids, roles, subtree_roles, inherited_roles FROM auth_org_context(${userId}::uuid, ${orgId}::uuid)`);
+    }>(
+      sql`SELECT org_ids, ancestor_org_ids, roles, subtree_roles, inherited_roles FROM auth_org_context(${userId}::uuid, ${orgId}::uuid)`,
+    );
     const row = res.rows[0];
     if (!row?.org_ids?.length) return null;
     return {
@@ -47,7 +49,9 @@ export class RbacService {
       org_type: string;
       nis2_classification: string | null;
       path: string;
-    }>(sql`SELECT id, parent_id, name, org_type, nis2_classification, path::text AS path FROM auth_accessible_orgs(${userId}::uuid)`);
+    }>(
+      sql`SELECT id, parent_id, name, org_type, nis2_classification, path::text AS path FROM auth_accessible_orgs(${userId}::uuid)`,
+    );
     return res.rows.map((r) => ({
       id: r.id,
       parentId: r.parent_id,

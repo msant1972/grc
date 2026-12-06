@@ -1,7 +1,8 @@
 node_modules/
 dist/
 coverage/
-storage/
+/storage/
+apps/api/storage/
 *.log
 .env
 .env.*

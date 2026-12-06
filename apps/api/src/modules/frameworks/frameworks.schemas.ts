@@ -52,6 +52,10 @@ export const UpdateControlSchema = z
     ownerUserId: z.uuid().nullish(),
     dueDate: date.nullish(),
     justification: z.string().trim().max(5000).nullish(),
+    /** Frequência de execução (janelas SOC 2 Type II e dimensão das amostras). */
+    controlFrequency: z
+      .enum(['CONTINUOUS', 'DAILY', 'WEEKLY', 'MONTHLY', 'QUARTERLY', 'ANNUAL', 'AD_HOC'])
+      .nullish(),
   })
   .strict();
 

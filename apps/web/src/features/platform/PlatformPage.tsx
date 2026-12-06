@@ -12,7 +12,10 @@ import { PageHeader } from '../placeholder/ComingSoon';
 
 /** PLATFORM_SUPER_ADMIN: criação de Holdings e nomeação do primeiro administrador (não acede aos dados dos tenants). */
 export function PlatformPage() {
-  const holdings = useQuery({ queryKey: ['holdings'], queryFn: () => api<Organization[]>('/platform/holdings', { tenant: false }) });
+  const holdings = useQuery({
+    queryKey: ['holdings'],
+    queryFn: () => api<Organization[]>('/platform/holdings', { tenant: false }),
+  });
   return (
     <div className="space-y-6">
       <PageHeader
@@ -57,7 +60,12 @@ function NewHoldingDialog() {
   const [name, setName] = useState('');
   const [taxId, setTaxId] = useState('');
   const create = useMutation({
-    mutationFn: () => api<Organization>('/platform/holdings', { method: 'POST', body: { name, taxId: taxId || null }, tenant: false }),
+    mutationFn: () =>
+      api<Organization>('/platform/holdings', {
+        method: 'POST',
+        body: { name, taxId: taxId || null },
+        tenant: false,
+      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['holdings'] });
       setOpen(false);
@@ -79,7 +87,14 @@ function NewHoldingDialog() {
           }}
         >
           <Field label="Nome" htmlFor="h-name">
-            <Input id="h-name" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+            <Input
+              id="h-name"
+              required
+              minLength={2}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoFocus
+            />
           </Field>
           <Field label="NIF" htmlFor="h-tax">
             <Input id="h-tax" value={taxId} onChange={(e) => setTaxId(e.target.value)} />
@@ -130,7 +145,8 @@ function AddAdminDialog({ holding }: { holding: Organization }) {
       <DialogContent title="Nomear administrador do grupo" description={holding.name}>
         {done ? (
           <p className="text-sm text-fg">
-            <strong>{done}</strong> é agora Administrador do Grupo. No primeiro login terá de configurar o MFA.
+            <strong>{done}</strong> é agora Administrador do Grupo. No primeiro login terá de configurar o
+            MFA.
           </p>
         ) : (
           <form
@@ -141,12 +157,27 @@ function AddAdminDialog({ holding }: { holding: Organization }) {
             }}
           >
             <Field label="Email" htmlFor="a-email">
-              <Input id="a-email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoFocus />
+              <Input
+                id="a-email"
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                autoFocus
+              />
             </Field>
             <Field label="Nome completo (utilizador novo)" htmlFor="a-name">
-              <Input id="a-name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
+              <Input
+                id="a-name"
+                value={form.fullName}
+                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              />
             </Field>
-            <Field label="Palavra-passe inicial (utilizador novo)" htmlFor="a-pw" hint="Mínimo 12 caracteres.">
+            <Field
+              label="Palavra-passe inicial (utilizador novo)"
+              htmlFor="a-pw"
+              hint="Mínimo 12 caracteres."
+            >
               <Input
                 id="a-pw"
                 type="password"

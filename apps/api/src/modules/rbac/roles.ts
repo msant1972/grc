@@ -26,7 +26,10 @@ export type OrgType = (typeof ORG_TYPES)[number];
  * - allowedOrgTypes: tipos de organização onde o papel pode ser atribuído;
  * - inherit: 'ALWAYS' (descendente), 'NEVER' (local) ou 'OPTIONAL' (local ou sub-árvore).
  */
-export const ROLE_RULES: Record<Role, { allowedOrgTypes: readonly OrgType[]; inherit: 'ALWAYS' | 'NEVER' | 'OPTIONAL' }> = {
+export const ROLE_RULES: Record<
+  Role,
+  { allowedOrgTypes: readonly OrgType[]; inherit: 'ALWAYS' | 'NEVER' | 'OPTIONAL' }
+> = {
   HOLDING_ADMIN: { allowedOrgTypes: ['HOLDING'], inherit: 'ALWAYS' },
   HOLDING_CISO: { allowedOrgTypes: ['HOLDING'], inherit: 'ALWAYS' },
   HOLDING_BOARD_MEMBER: { allowedOrgTypes: ['HOLDING'], inherit: 'ALWAYS' },

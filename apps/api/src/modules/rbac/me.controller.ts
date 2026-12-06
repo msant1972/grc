@@ -24,7 +24,13 @@ export class MeController {
   @Get()
   async me() {
     const [u] = await this.db
-      .select({ id: users.id, email: users.email, fullName: users.fullName, uiTheme: users.uiTheme, isSuperAdmin: users.isSuperAdmin })
+      .select({
+        id: users.id,
+        email: users.email,
+        fullName: users.fullName,
+        uiTheme: users.uiTheme,
+        isSuperAdmin: users.isSuperAdmin,
+      })
       .from(users)
       .where(eq(users.id, this.ctx.user.id));
     return { user: u, organizations: await this.rbac.accessibleOrgs(this.ctx.user.id) };

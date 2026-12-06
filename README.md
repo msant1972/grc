@@ -12,7 +12,8 @@ Especificação: [docs/vciso3.md](docs/vciso3.md). Estado e decisões de impleme
 | 3 | Motor multi-referencial (ISO 27001 pivô, NIS2, SOC 2, RGPD), âmbito por entidade e matriz de rastreabilidade | ✅ Concluída |
 | 4 | Motor vCISO (enquadramento NIS2, diagnóstico CMMI, plano em 3 vagas), BIA, riscos 5×5, exceções e SoA | ✅ Concluída |
 | 5 | Governação (políticas, adendas, formação, revisão 9.3), sala de crise NIS2/RGPD, privacidade (RoPA, AIPD, pedidos de titulares) e TPRM | ✅ Concluída |
-| 6–7 | Evidências, auditorias, reporting e dashboards | Por fazer |
+| 6 | Cofre de evidências (SHA-256, coletores via webhook), auditorias internas/externas, PBC, constatações e CAPA, testes de controlo, SOC 2 Tipo II, pacote de auditoria | ✅ Concluída |
+| 7 | Reporting, heatmaps, exposição e dashboards | Por fazer |
 | 8 | Deploy bare-metal (Nginx, PM2, TLS, backups) | Por fazer |
 
 ## Estrutura

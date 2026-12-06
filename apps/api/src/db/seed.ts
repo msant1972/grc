@@ -15,6 +15,7 @@ import {
 } from '../modules/vendors/vendor-tiering';
 import { canonicalJson, sha256 } from '../common/util/hash';
 import { importCatalog } from './catalog';
+import { seedPhase6Demo } from './seed-phase6';
 
 /**
  * Seed: catálogo normativo e super-admin da plataforma (sempre); árvore de demonstração (apenas em development).
@@ -116,6 +117,7 @@ async function seedDemo(db: Client, password: string) {
     ['retalho.ciso@demo.local', 'CISO Retalho', 'SUBSIDIARY_CISO', retalho, false],
     ['logistica.dpo@demo.local', 'DPO TechLogística', 'DPO', logistica, false],
     ['logistica.board@demo.local', 'Administradora TechLogística', 'ENTITY_BOARD_MEMBER', logistica, false],
+    ['logistica.auditor@demo.local', 'Auditora interna TechLogística', 'ENTITY_AUDITOR', logistica, false],
   ];
   for (const [email, name, role, org, inherit] of users) {
     const id = await upsertUser(db, email, name, password);
@@ -152,6 +154,7 @@ async function seedDemo(db: Client, password: string) {
   }
   await seedRiskDemo(db, { holding, logistica, retalho, armazens });
   await seedPhase5Demo(db, { holding, logistica });
+  await seedPhase6Demo(db, logistica.id);
 }
 
 /** Fase 5: políticas, formação, incidente com prazos, privacidade e fornecedores (só na primeira execução). */

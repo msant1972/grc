@@ -1,4 +1,13 @@
-import { Body, Controller, ForbiddenException, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  HttpCode,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { loadConfig } from '../../config';
@@ -118,7 +127,8 @@ export class AuthController {
     if (origin && origin !== this.config.APP_ORIGIN) throw new ForbiddenException('Origem não permitida');
     const cookie = req.cookies?.[CSRF_COOKIE] as string | undefined;
     const header = req.headers[CSRF_HEADER];
-    if (!cookie || typeof header !== 'string' || header !== cookie) throw new ForbiddenException('Token CSRF inválido');
+    if (!cookie || typeof header !== 'string' || header !== cookie)
+      throw new ForbiddenException('Token CSRF inválido');
   }
 
   private client(req: Request) {

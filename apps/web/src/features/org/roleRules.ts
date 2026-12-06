@@ -10,7 +10,10 @@ export const ROLE_RULES: Record<Role, { orgTypes: OrgType[]; inherit: 'ALWAYS' |
   SUBSIDIARY_CISO: { orgTypes: ['SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT'], inherit: 'NEVER' },
   ENTITY_BOARD_MEMBER: { orgTypes: ['SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT'], inherit: 'NEVER' },
   CONTROL_OWNER: { orgTypes: ['HOLDING', 'SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT'], inherit: 'NEVER' },
-  INCIDENT_RESPONDER: { orgTypes: ['HOLDING', 'SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT'], inherit: 'NEVER' },
+  INCIDENT_RESPONDER: {
+    orgTypes: ['HOLDING', 'SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT'],
+    inherit: 'NEVER',
+  },
   DPO: { orgTypes: ['HOLDING', 'SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT'], inherit: 'OPTIONAL' },
   ENTITY_AUDITOR: { orgTypes: ['SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT'], inherit: 'NEVER' },
 };

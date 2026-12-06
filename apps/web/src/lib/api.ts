@@ -56,6 +56,31 @@ export async function download(path: string, filename: string): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Envio multipart (carregamento de ficheiros); a rota inclui a organização no caminho. */
+export async function uploadForm<T>(path: string, form: FormData): Promise<T> {
+  const go = () =>
+    fetch(`${BASE}${path}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${useSession.getState().accessToken ?? ''}` },
+      credentials: 'same-origin',
+      body: form,
+    });
+  let res = await go();
+  if (res.status === 401 && (await refreshSession())) res = await go();
+  const text = await res.text();
+  const body = text ? (JSON.parse(text) as unknown) : undefined;
+  if (!res.ok) {
+    const b = body as { message?: string | string[] } | undefined;
+    const msg = Array.isArray(b?.message) ? b.message.join(', ') : (b?.message ?? `Erro ${res.status}`);
+    throw new ApiError(
+      res.status,
+      res.status === 413 ? 'O ficheiro excede o tamanho máximo (50 MB)' : msg,
+      body,
+    );
+  }
+  return body as T;
+}
+
 /** Renova o access token a partir do cookie HttpOnly (com CSRF double-submit). Uma só tentativa em voo. */
 export function refreshSession(): Promise<boolean> {
   refreshing ??= (async () => {

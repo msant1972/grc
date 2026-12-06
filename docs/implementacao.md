@@ -398,6 +398,64 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - Percurso Playwright do CISO da TechLogística: sala de crise, submissão do alerta precoce, violação de dados, política
   aprovada e publicada, revisão pela direção, privacidade e avaliação de fornecedor, sem erros de consola.
 
+## Fase 6 — Evidências e auditorias
+
+### Base de dados (`0009_evidence_audits.sql`)
+- Evidências: descrição, nome original, coletor de origem, motivo de rejeição, data da última mudança de estado.
+- Coletores: autor, prefixo do token (o token `vce_…` só é mostrado uma vez; guarda-se o SHA-256), contador de receções.
+- `organization_controls.control_frequency` (DAILY…ANNUAL) para a análise de cobertura do período.
+- Auditorias: âmbito, autor, conclusão; pedidos PBC com submissão e revisão; constatações com controlo, CAPA e
+  verificação; testes de controlo com amostra, exceções e conclusão; `report_runs` com tipo, parâmetros, tamanho e erro.
+- Funções SECURITY DEFINER `app_collector_resolve`, `app_collector_ingest` (webhook sem contexto de tenant) e
+  `app_notify_users`.
+- **Correção de ACLs**: os `REVOKE … FROM PUBLIC`/`GRANT EXECUTE` das migrations 0005–0008 corriam depois da mudança de
+  dono para `vciso_system` e não tinham efeito (as funções estavam executáveis por PUBLIC). A 0009 refaz-os como
+  `vciso_system`.
+- Desvio à especificação: `control_tests.test_type` passa a `VARCHAR(30)` (`OPERATING_EFFECTIVENESS` tem 23 caracteres).
+
+### Cofre de evidências (`evidence/`, `common/storage/`)
+- Ficheiros em `STORAGE_DIR/{evidence|reports}/{org}/{AAAA}/{MM}/{uuid}.{ext}` (escrita atómica, 0640, proteção contra
+  path traversal), validação por magic bytes e extensão, limite `EVIDENCE_MAX_BYTES` (50 MB).
+- SHA-256 no carregamento, deteção de duplicados, verificação de integridade a pedido (notifica os CISOs se divergir),
+  descarga registada na auditoria. Cabeçalhos globais `nosniff` e `no-store`.
+- Estados VALID / EXPIRING_SOON (15 dias) / EXPIRED / REJECTED; rejeitar exige gerir auditorias; não se remove uma
+  evidência usada em PBC ou amostras de testes.
+- Coletores automáticos: `POST /integrations/webhooks/evidence` com `Authorization: Bearer vce_…`.
+- Controlos efetivos de um referencial = controlos próprios + controlos ISO pivô mapeados pelos seus requisitos
+  (SOC 2 e NIS2 reutilizam os controlos ISO).
+
+### Auditorias (`audits/`)
+- `audit-logic.ts` (funções puras): períodos esperados por frequência (dias úteis, semanas ISO, meses…), cobertura do
+  período, amostra recomendada, resultado sugerido, prazos CAPA (NC maior 90 dias, menor 180).
+- Auditorias internas/externas/certificação/SOC 2 com transições de estado validadas; SOC 2 Tipo II exige janela de
+  3–12 meses; concluir exige PBC fechados e, no SOC 2, a opinião.
+- PBC: submissão pelo responsável ou CISO (rejeita evidências expiradas/rejeitadas), revisão só por auditor, nunca da
+  própria submissão. Constatações: NC maior degrada o controlo; CAPA e verificação pelo auditor.
+- Testes de controlo com independência (o responsável não testa o próprio controlo), imutáveis depois de concluídos;
+  FAILED degrada o controlo. Cobertura SOC 2 por critério.
+- Registo de auditoria consultável e exportável em CSV (neutralização de fórmulas).
+- Pacote de auditoria (ZIP, gerado pelo worker): sumário executivo, SoA, riscos, políticas, evidências por controlo com
+  índice, PBC/constatações/testes e `manifest_integridade.json` com o SHA-256 de cada ficheiro; o SHA-256 do ZIP fica
+  no pedido e o requerente é notificado.
+
+### Worker
+- `evidence-expiry` diário às 00:30 e ao arrancar: estados de validade, degradação de controlos sem evidência válida,
+  avisos de PBC/CAPA em atraso e de coletores sem receções.
+- `report-runs-sweep` a cada minuto e `LISTEN report_runs` (a API faz `pg_notify`); reclama pedidos com
+  `FOR UPDATE SKIP LOCKED` e repõe os que ficaram presos.
+
+### Frontend
+- `/evidence` (cofre, carregamento, coletores), `/audits` (auditorias, PBC, constatações, testes, cobertura, programa,
+  pacote), `/audit-log`.
+- O seed acrescenta o auditor da TechLogística, ficheiros reais, uma auditoria interna ISO em curso, uma SOC 2 Tipo II
+  e uma de certificação planeadas.
+
+### Verificação
+- `pnpm test`: 170 testes (9 unitários da lógica de auditoria, 18 e2e da Fase 6, IDOR alargado com o auditor).
+- Percurso Playwright: carregamento, PBC submetido e revisto, constatação, teste, pacote gerado e descarregado; o ZIP
+  confere com o manifesto (0 problemas de integridade).
+- `.gitignore`: `storage/` passou a `/storage/` e `apps/api/storage/` (o padrão antigo ignorava `src/common/storage`).
+
 ## Pontos em aberto
 - Domínio público e certificado TLS (Fase 8).
 - Destino externo dos backups cifrados (secção 10).

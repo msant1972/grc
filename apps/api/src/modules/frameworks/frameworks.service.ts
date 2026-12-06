@@ -438,6 +438,7 @@ export class FrameworksService {
     if (input.ownerUserId !== undefined) patch.ownerUserId = input.ownerUserId;
     if (input.dueDate !== undefined) patch.dueDate = input.dueDate;
     if (input.justification !== undefined) patch.justification = input.justification;
+    if (input.controlFrequency !== undefined) patch.controlFrequency = input.controlFrequency;
 
     const [after] = await this.ctx.db
       .update(organizationControls)

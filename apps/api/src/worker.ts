@@ -3,6 +3,8 @@ import { Client } from 'pg';
 import { PgBoss } from 'pg-boss';
 import { loadConfig } from './config';
 import { expireExceptions } from './jobs/exceptions-expiry';
+import { processQueuedReports, requeueStale } from './jobs/audit-pack';
+import { maintainEvidence } from './jobs/evidence-expiry';
 import { sendReminders } from './jobs/governance-reminders';
 
 /**
@@ -49,7 +51,45 @@ async function main() {
   });
   await boss.send(REMINDERS, {});
 
+  // Cofre de evidências: expiração, controlos sem evidência válida, prazos PBC/CAPA e tokens de coletores (00:30).
+  const EVIDENCE = 'evidence-expiry';
+  await boss.createQueue(EVIDENCE);
+  await boss.schedule(EVIDENCE, '30 0 * * *', null, { tz: 'Europe/Lisbon' });
+  await boss.work(EVIDENCE, async () => {
+    const r = await asSystem(maintainEvidence);
+    console.log(`[worker] evidências: ${JSON.stringify(r)}`);
+  });
+  await boss.send(EVIDENCE, {});
+
+  // Pacotes de auditoria: a API insere report_runs (QUEUED) e faz pg_notify('report_runs'); o worker escuta o canal
+  // e, como rede de segurança, varre a fila a cada minuto. As execuções são reclamadas com SKIP LOCKED.
+  let draining: Promise<void> = Promise.resolve();
+  const drain = () => {
+    draining = draining
+      .then(async () => {
+        const r = await asSystem(processQueuedReports);
+        if (r.completed || r.failed) console.log(`[worker] pacotes de auditoria: ${JSON.stringify(r)}`);
+      })
+      .catch((err) => console.error('[worker] fila de relatórios', err));
+    return draining;
+  };
+  await asSystem((db) => requeueStale(db));
+  const REPORTS = 'report-runs-sweep';
+  await boss.createQueue(REPORTS);
+  await boss.schedule(REPORTS, '* * * * *', null, { tz: 'Europe/Lisbon' });
+  await boss.work(REPORTS, async () => {
+    await asSystem((db) => requeueStale(db));
+    await drain();
+  });
+  const listener = new Client({ connectionString: ownerUrl });
+  await listener.connect();
+  listener.on('notification', () => void drain());
+  listener.on('error', (err) => console.error('[worker] LISTEN report_runs', err));
+  await listener.query('LISTEN report_runs');
+  void drain();
+
   const stop = async () => {
+    await listener.end().catch(() => {});
     await boss.stop({ graceful: true });
     process.exit(0);
   };

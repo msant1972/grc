@@ -187,7 +187,7 @@ export const NAV: NavSection[] = [
         label: 'Auditorias, Testes & NCs',
         to: '/audits',
         icon: ClipboardCheck,
-        actions: ['audits.manage'],
+        actions: ['audits.manage', 'auditpack.export'],
         phase: 6,
         description: 'Auditorias, testes ToD/ToE, janelas SOC 2 e CAPA.',
       },

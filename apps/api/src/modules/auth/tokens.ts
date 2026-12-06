@@ -45,7 +45,8 @@ export class TokenService {
 
   verifyMfa(token: string): MfaClaims {
     const claims = this.verify(token);
-    if (claims.typ !== 'mfa_pending' && claims.typ !== 'mfa_enroll') throw new UnauthorizedException('Token MFA inválido');
+    if (claims.typ !== 'mfa_pending' && claims.typ !== 'mfa_enroll')
+      throw new UnauthorizedException('Token MFA inválido');
     return claims as unknown as MfaClaims;
   }
 
