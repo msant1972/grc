@@ -1,0 +1,41 @@
+import { z } from 'zod';
+import { ROLES } from '../rbac/roles';
+
+const OrgFields = {
+  name: z.string().trim().min(2).max(255),
+  taxId: z.string().trim().max(50).nullish(),
+  sector: z.string().trim().max(100).nullish(),
+  riskAppetiteThreshold: z.number().int().min(1).max(25).optional(),
+  regulatoryProfile: z.enum(['EU', 'PT']).optional(),
+  contactPoint: z.record(z.string(), z.unknown()).nullish(),
+};
+
+export const CreateChildSchema = z.object({ ...OrgFields, orgType: z.enum(['SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT']) }).strict();
+
+export const UpdateOrgSchema = z
+  .object({ ...OrgFields, cyberOfficerUserId: z.uuid().nullish() })
+  .partial()
+  .strict();
+
+export const CreateHoldingSchema = z.object({ ...OrgFields }).strict();
+
+export const PASSWORD_POLICY = z.string().min(12, 'A palavra-passe deve ter pelo menos 12 caracteres').max(256);
+
+export const AddMemberSchema = z
+  .object({
+    email: z.email().max(255),
+    fullName: z.string().trim().min(2).max(255).optional(),
+    initialPassword: PASSWORD_POLICY.optional(),
+    role: z.enum(ROLES),
+    inheritToChildren: z.boolean().optional(),
+    expiresAt: z.iso.datetime({ offset: true }).nullish(),
+  })
+  .strict();
+
+export const HoldingAdminSchema = z
+  .object({
+    email: z.email().max(255),
+    fullName: z.string().trim().min(2).max(255).optional(),
+    initialPassword: PASSWORD_POLICY.optional(),
+  })
+  .strict();

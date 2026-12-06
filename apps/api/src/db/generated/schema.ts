@@ -47,15 +47,15 @@ export const nis2ScopingAssessments = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'nis2_scoping_assessments_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.decidedBy],
       foreignColumns: [users.id],
       name: 'fk_scoping_decided_by',
     }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'nis2_scoping_assessments_organization_id_fkey',
+    }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -68,12 +68,12 @@ export const nis2ScopingAssessments = pgTable(
       sql`(annex)::text = ANY ((ARRAY['ANNEX_I'::character varying, 'ANNEX_II'::character varying, 'NONE'::character varying])::text[])`,
     ),
     check(
-      'nis2_scoping_assessments_result_check',
-      sql`(result)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
-    ),
-    check(
       'nis2_scoping_assessments_authority_qualification_check',
       sql`(authority_qualification)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
+    ),
+    check(
+      'nis2_scoping_assessments_result_check',
+      sql`(result)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
     ),
   ],
 );
@@ -99,31 +99,31 @@ export const organizations = pgTable(
   (table) => [
     index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),
     foreignKey({
-      columns: [table.parentId],
-      foreignColumns: [table.id],
-      name: 'organizations_parent_id_fkey',
-    }).onDelete('restrict'),
-    foreignKey({
       columns: [table.cyberOfficerUserId],
       foreignColumns: [users.id],
       name: 'fk_org_cyber_officer',
     }).onDelete('set null'),
-    pgPolicy('org_select', {
+    foreignKey({
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+      name: 'organizations_parent_id_fkey',
+    }).onDelete('restrict'),
+    pgPolicy('org_delete', {
       as: 'permissive',
-      for: 'select',
+      for: 'delete',
       to: ['public'],
-      using: sql`((id = ANY (app_org_ids())) OR (id = ANY (app_ancestor_org_ids())) OR ((parent_id IS NULL) AND app_is_super_admin()))`,
+      using: sql`(id = ANY (app_org_ids()))`,
     }),
-    pgPolicy('org_insert', { as: 'permissive', for: 'insert', to: ['public'] }),
     pgPolicy('org_update', { as: 'permissive', for: 'update', to: ['public'] }),
-    pgPolicy('org_delete', { as: 'permissive', for: 'delete', to: ['public'] }),
-    check(
-      'organizations_org_type_check',
-      sql`(org_type)::text = ANY ((ARRAY['HOLDING'::character varying, 'SUB_HOLDING'::character varying, 'SUBSIDIARY'::character varying, 'BUSINESS_UNIT'::character varying])::text[])`,
-    ),
+    pgPolicy('org_insert', { as: 'permissive', for: 'insert', to: ['public'] }),
+    pgPolicy('org_select', { as: 'permissive', for: 'select', to: ['public'] }),
     check(
       'organizations_nis2_classification_check',
       sql`(nis2_classification)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
+    ),
+    check(
+      'organizations_org_type_check',
+      sql`(org_type)::text = ANY ((ARRAY['HOLDING'::character varying, 'SUB_HOLDING'::character varying, 'SUBSIDIARY'::character varying, 'BUSINESS_UNIT'::character varying])::text[])`,
     ),
     check(
       'organizations_regulatory_profile_check',
@@ -150,15 +150,15 @@ export const userSessions = pgTable(
       .using('btree', table.userId.asc().nullsLast().op('uuid_ops'))
       .where(sql`(revoked_at IS NULL)`),
     foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'user_sessions_user_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.replacedBy],
       foreignColumns: [table.id],
       name: 'user_sessions_replaced_by_fkey',
     }).onDelete('set null'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'user_sessions_user_id_fkey',
+    }).onDelete('cascade'),
     unique('user_sessions_refresh_token_hash_key').on(table.refreshTokenHash),
   ],
 );
@@ -170,7 +170,6 @@ export const users = pgTable(
     email: varchar({ length: 255 }).notNull(),
     passwordHash: text('password_hash').notNull(),
     fullName: varchar('full_name', { length: 255 }).notNull(),
-    // TODO: failed to parse database type 'bytea'
     mfaSecretEnc: bytea('mfa_secret_enc'),
     mfaEnabled: boolean('mfa_enabled').default(false).notNull(),
     uiTheme: varchar('ui_theme', { length: 15 }).default('SYSTEM').notNull(),
@@ -229,9 +228,9 @@ export const assessmentResponses = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'assessment_responses_organization_id_fkey',
+      columns: [table.organizationId, table.assessmentId],
+      foreignColumns: [maturityAssessments.id, maturityAssessments.organizationId],
+      name: 'assessment_responses_assessment_id_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.controlId],
@@ -239,9 +238,9 @@ export const assessmentResponses = pgTable(
       name: 'assessment_responses_control_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
-      columns: [table.organizationId, table.assessmentId],
-      foreignColumns: [maturityAssessments.id, maturityAssessments.organizationId],
-      name: 'assessment_responses_assessment_id_organization_id_fkey',
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'assessment_responses_organization_id_fkey',
     }).onDelete('cascade'),
     unique('assessment_responses_assessment_id_control_id_key').on(table.assessmentId, table.controlId),
     pgPolicy('tenant_isolation', {
@@ -318,15 +317,15 @@ export const maturityAssessments = pgTable(
       name: 'maturity_assessments_created_by_fkey',
     }),
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'maturity_assessments_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.frameworkId],
       foreignColumns: [frameworks.id],
       name: 'maturity_assessments_framework_id_fkey',
     }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'maturity_assessments_organization_id_fkey',
+    }).onDelete('cascade'),
     unique('maturity_assessments_id_organization_id_key').on(table.id, table.organizationId),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
@@ -336,12 +335,12 @@ export const maturityAssessments = pgTable(
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
     check(
-      'maturity_assessments_target_maturity_check',
-      sql`(target_maturity >= 1) AND (target_maturity <= 5)`,
-    ),
-    check(
       'maturity_assessments_status_check',
       sql`(status)::text = ANY ((ARRAY['IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'ARCHIVED'::character varying])::text[])`,
+    ),
+    check(
+      'maturity_assessments_target_maturity_check',
+      sql`(target_maturity >= 1) AND (target_maturity <= 5)`,
     ),
   ],
 );
@@ -362,22 +361,22 @@ export const organizationControls = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'organization_controls_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.controlId],
       foreignColumns: [frameworkControls.id],
       name: 'organization_controls_control_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'organization_controls_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.ownerUserId],
       foreignColumns: [users.id],
       name: 'organization_controls_owner_user_id_fkey',
     }).onDelete('set null'),
-    unique('organization_controls_organization_id_control_id_key').on(table.controlId, table.organizationId),
     unique('organization_controls_id_organization_id_key').on(table.id, table.organizationId),
+    unique('organization_controls_organization_id_control_id_key').on(table.controlId, table.organizationId),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -386,12 +385,12 @@ export const organizationControls = pgTable(
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
     check(
-      'organization_controls_scope_origin_check',
-      sql`(scope_origin)::text = ANY ((ARRAY['MANDATORY_GROUP'::character varying, 'RECOMMENDED_GROUP'::character varying, 'LOCAL'::character varying])::text[])`,
-    ),
-    check(
       'organization_controls_implementation_status_check',
       sql`(implementation_status)::text = ANY ((ARRAY['NOT_STARTED'::character varying, 'IN_PROGRESS'::character varying, 'IMPLEMENTED'::character varying, 'NEEDS_REVIEW'::character varying])::text[])`,
+    ),
+    check(
+      'organization_controls_scope_origin_check',
+      sql`(scope_origin)::text = ANY ((ARRAY['MANDATORY_GROUP'::character varying, 'RECOMMENDED_GROUP'::character varying, 'LOCAL'::character varying])::text[])`,
     ),
   ],
 );
@@ -415,30 +414,30 @@ export const controlExceptions = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'control_exceptions_organization_id_fkey',
-    }).onDelete('cascade'),
+      columns: [table.approvedBy],
+      foreignColumns: [users.id],
+      name: 'control_exceptions_approved_by_fkey',
+    }),
     foreignKey({
       columns: [table.organizationControlId],
       foreignColumns: [organizationControls.id],
       name: 'control_exceptions_organization_control_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
-      columns: [table.riskId],
-      foreignColumns: [risks.id],
-      name: 'control_exceptions_risk_id_fkey',
-    }).onDelete('set null'),
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'control_exceptions_organization_id_fkey',
+    }).onDelete('cascade'),
     foreignKey({
       columns: [table.requestedBy],
       foreignColumns: [users.id],
       name: 'control_exceptions_requested_by_fkey',
     }),
     foreignKey({
-      columns: [table.approvedBy],
-      foreignColumns: [users.id],
-      name: 'control_exceptions_approved_by_fkey',
-    }),
+      columns: [table.riskId],
+      foreignColumns: [risks.id],
+      name: 'control_exceptions_risk_id_fkey',
+    }).onDelete('set null'),
     foreignKey({
       columns: [table.policyId],
       foreignColumns: [policies.id],
@@ -451,11 +450,11 @@ export const controlExceptions = pgTable(
       using: sql`(organization_id = ANY (app_org_ids()))`,
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
+    check('control_exceptions_check', sql`(organization_control_id IS NOT NULL) OR (policy_id IS NOT NULL)`),
     check(
       'control_exceptions_status_check',
       sql`(status)::text = ANY ((ARRAY['REQUESTED'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'EXPIRED'::character varying, 'REVOKED'::character varying])::text[])`,
     ),
-    check('control_exceptions_check', sql`(organization_control_id IS NOT NULL) OR (policy_id IS NOT NULL)`),
   ],
 );
 
@@ -481,14 +480,14 @@ export const controlTests = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'control_tests_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.organizationControlId],
       foreignColumns: [organizationControls.id],
       name: 'control_tests_organization_control_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'control_tests_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.testedBy],
@@ -508,16 +507,16 @@ export const controlTests = pgTable(
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
     check(
-      'control_tests_test_type_check',
-      sql`(test_type)::text = ANY ((ARRAY['DESIGN'::character varying, 'OPERATING_EFFECTIVENESS'::character varying])::text[])`,
-    ),
-    check(
       'control_tests_control_frequency_check',
       sql`(control_frequency)::text = ANY ((ARRAY['CONTINUOUS'::character varying, 'DAILY'::character varying, 'WEEKLY'::character varying, 'MONTHLY'::character varying, 'QUARTERLY'::character varying, 'ANNUAL'::character varying, 'AD_HOC'::character varying])::text[])`,
     ),
     check(
       'control_tests_result_check',
       sql`(result)::text = ANY ((ARRAY['PENDING'::character varying, 'PASSED'::character varying, 'PASSED_WITH_EXCEPTIONS'::character varying, 'FAILED'::character varying])::text[])`,
+    ),
+    check(
+      'control_tests_test_type_check',
+      sql`(test_type)::text = ANY ((ARRAY['DESIGN'::character varying, 'OPERATING_EFFECTIVENESS'::character varying])::text[])`,
     ),
   ],
 );
@@ -541,14 +540,13 @@ export const policies = pgTable(
       name: 'policies_organization_id_fkey',
     }).onDelete('cascade'),
     unique('policies_id_organization_id_key').on(table.id, table.organizationId),
-    pgPolicy('tenant_isolation', {
+    pgPolicy('group_shared_read', {
       as: 'permissive',
-      for: 'all',
+      for: 'select',
       to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+      using: sql`(((scope)::text = ANY ((ARRAY['MANDATORY_GROUP'::character varying, 'RECOMMENDED_GROUP'::character varying])::text[])) AND (organization_id = ANY (app_ancestor_org_ids())))`,
     }),
-    pgPolicy('group_shared_read', { as: 'permissive', for: 'select', to: ['public'] }),
+    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
     check(
       'policies_scope_check',
       sql`(scope)::text = ANY ((ARRAY['MANDATORY_GROUP'::character varying, 'RECOMMENDED_GROUP'::character varying, 'LOCAL'::character varying])::text[])`,
@@ -571,20 +569,20 @@ export const managementReviews = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'management_reviews_organization_id_fkey',
-    }).onDelete('cascade'),
+      columns: [table.minutesEvidenceId],
+      foreignColumns: [evidences.id],
+      name: 'fk_review_minutes',
+    }).onDelete('set null'),
     foreignKey({
       columns: [table.approvedBy],
       foreignColumns: [users.id],
       name: 'management_reviews_approved_by_fkey',
     }),
     foreignKey({
-      columns: [table.minutesEvidenceId],
-      foreignColumns: [evidences.id],
-      name: 'fk_review_minutes',
-    }).onDelete('set null'),
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'management_reviews_organization_id_fkey',
+    }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -607,14 +605,14 @@ export const policyAcknowledgments = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.policyVersionId],
-      foreignColumns: [policyVersions.id],
-      name: 'policy_acknowledgments_policy_version_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'policy_acknowledgments_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.policyVersionId],
+      foreignColumns: [policyVersions.id],
+      name: 'policy_acknowledgments_policy_version_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.userId],
@@ -652,20 +650,20 @@ export const policyLocalAddenda = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.policyVersionId],
-      foreignColumns: [policyVersions.id],
-      name: 'policy_local_addenda_policy_version_id_fkey',
-    }).onDelete('cascade'),
+      columns: [table.approvedBy],
+      foreignColumns: [users.id],
+      name: 'policy_local_addenda_approved_by_fkey',
+    }),
     foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'policy_local_addenda_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
-      columns: [table.approvedBy],
-      foreignColumns: [users.id],
-      name: 'policy_local_addenda_approved_by_fkey',
-    }),
+      columns: [table.policyVersionId],
+      foreignColumns: [policyVersions.id],
+      name: 'policy_local_addenda_policy_version_id_fkey',
+    }).onDelete('cascade'),
     unique('policy_local_addenda_policy_version_id_organization_id_key').on(
       table.organizationId,
       table.policyVersionId,
@@ -702,11 +700,6 @@ export const policyVersions = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'policy_versions_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.approvedBy],
       foreignColumns: [users.id],
       name: 'policy_versions_approved_by_fkey',
@@ -717,20 +710,26 @@ export const policyVersions = pgTable(
       name: 'policy_versions_created_by_fkey',
     }),
     foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'policy_versions_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
       columns: [table.organizationId, table.policyId],
       foreignColumns: [policies.id, policies.organizationId],
       name: 'policy_versions_policy_id_organization_id_fkey',
     }).onDelete('cascade'),
-    unique('policy_versions_policy_id_version_number_key').on(table.policyId, table.versionNumber),
     unique('policy_versions_id_organization_id_key').on(table.id, table.organizationId),
-    pgPolicy('tenant_isolation', {
+    unique('policy_versions_policy_id_version_number_key').on(table.policyId, table.versionNumber),
+    pgPolicy('group_shared_read', {
       as: 'permissive',
-      for: 'all',
+      for: 'select',
       to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+      using: sql`(((status)::text = ANY ((ARRAY['PUBLISHED'::character varying, 'ARCHIVED'::character varying])::text[])) AND (organization_id = ANY (app_ancestor_org_ids())) AND (EXISTS ( SELECT 1
+   FROM policies p
+  WHERE ((p.id = policy_versions.policy_id) AND ((p.scope)::text = ANY ((ARRAY['MANDATORY_GROUP'::character varying, 'RECOMMENDED_GROUP'::character varying])::text[]))))))`,
     }),
-    pgPolicy('group_shared_read', { as: 'permissive', for: 'select', to: ['public'] }),
+    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
     check(
       'policy_versions_status_check',
       sql`(status)::text = ANY ((ARRAY['DRAFT'::character varying, 'IN_REVIEW'::character varying, 'APPROVED'::character varying, 'PUBLISHED'::character varying, 'ARCHIVED'::character varying])::text[])`,
@@ -765,15 +764,15 @@ export const securityIncidents = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'security_incidents_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.createdBy],
       foreignColumns: [users.id],
       name: 'security_incidents_created_by_fkey',
     }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'security_incidents_organization_id_fkey',
+    }).onDelete('cascade'),
     unique('security_incidents_id_organization_id_key').on(table.id, table.organizationId),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
@@ -783,12 +782,12 @@ export const securityIncidents = pgTable(
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
     check(
-      'security_incidents_severity_check',
-      sql`(severity)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying, 'CRITICAL'::character varying])::text[])`,
-    ),
-    check(
       'security_incidents_gdpr_risk_level_check',
       sql`(gdpr_risk_level)::text = ANY ((ARRAY['UNLIKELY'::character varying, 'RISK'::character varying, 'HIGH_RISK'::character varying])::text[])`,
+    ),
+    check(
+      'security_incidents_severity_check',
+      sql`(severity)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying, 'CRITICAL'::character varying])::text[])`,
     ),
     check(
       'security_incidents_status_check',
@@ -947,6 +946,11 @@ export const incidentSubmissions = pgTable(
       .using('btree', table.dueAt.asc().nullsLast().op('timestamptz_ops'))
       .where(sql`(submitted_at IS NULL)`),
     foreignKey({
+      columns: [table.incidentId, table.organizationId],
+      foreignColumns: [securityIncidents.id, securityIncidents.organizationId],
+      name: 'incident_submissions_incident_id_organization_id_fkey',
+    }).onDelete('restrict'),
+    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'incident_submissions_organization_id_fkey',
@@ -956,11 +960,6 @@ export const incidentSubmissions = pgTable(
       foreignColumns: [users.id],
       name: 'incident_submissions_submitted_by_fkey',
     }),
-    foreignKey({
-      columns: [table.incidentId, table.organizationId],
-      foreignColumns: [securityIncidents.id, securityIncidents.organizationId],
-      name: 'incident_submissions_incident_id_organization_id_fkey',
-    }).onDelete('restrict'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -995,16 +994,6 @@ export const auditRequests = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'audit_requests_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.organizationControlId],
-      foreignColumns: [organizationControls.id],
-      name: 'audit_requests_organization_control_id_fkey',
-    }).onDelete('set null'),
-    foreignKey({
       columns: [table.assigneeId],
       foreignColumns: [users.id],
       name: 'audit_requests_assignee_id_fkey',
@@ -1013,6 +1002,16 @@ export const auditRequests = pgTable(
       columns: [table.organizationId, table.auditId],
       foreignColumns: [audits.id, audits.organizationId],
       name: 'audit_requests_audit_id_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationControlId],
+      foreignColumns: [organizationControls.id],
+      name: 'audit_requests_organization_control_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'audit_requests_organization_id_fkey',
     }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
@@ -1047,11 +1046,6 @@ export const audits = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'audits_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.frameworkId],
       foreignColumns: [frameworks.id],
       name: 'audits_framework_id_fkey',
@@ -1061,6 +1055,11 @@ export const audits = pgTable(
       foreignColumns: [users.id],
       name: 'audits_lead_auditor_id_fkey',
     }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'audits_organization_id_fkey',
+    }).onDelete('cascade'),
     unique('audits_id_organization_id_key').on(table.id, table.organizationId),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
@@ -1074,16 +1073,16 @@ export const audits = pgTable(
       sql`(audit_type)::text = ANY ((ARRAY['INTERNAL_GROUP'::character varying, 'INTERNAL_LOCAL'::character varying, 'EXTERNAL_CERTIFICATION'::character varying, 'SOC2_TYPE_I'::character varying, 'SOC2_TYPE_II'::character varying, 'REGULATORY_INSPECTION'::character varying])::text[])`,
     ),
     check(
+      'audits_check',
+      sql`((audit_type)::text <> 'SOC2_TYPE_II'::text) OR ((period_start IS NOT NULL) AND (period_end > period_start))`,
+    ),
+    check(
       'audits_opinion_check',
       sql`(opinion)::text = ANY ((ARRAY['UNQUALIFIED'::character varying, 'QUALIFIED'::character varying, 'ADVERSE'::character varying, 'DISCLAIMER'::character varying])::text[])`,
     ),
     check(
       'audits_status_check',
       sql`(status)::text = ANY ((ARRAY['PLANNED'::character varying, 'IN_PROGRESS'::character varying, 'COMPLETED'::character varying])::text[])`,
-    ),
-    check(
-      'audits_check',
-      sql`((audit_type)::text <> 'SOC2_TYPE_II'::text) OR ((period_start IS NOT NULL) AND (period_end > period_start))`,
     ),
   ],
 );
@@ -1095,7 +1094,6 @@ export const dataSubjectRequests = pgTable(
     organizationId: uuid('organization_id').notNull(),
     requestType: varchar('request_type', { length: 30 }).notNull(),
     requesterReference: varchar('requester_reference', { length: 255 }).notNull(),
-    // TODO: failed to parse database type 'bytea'
     requesterDetailsEnc: bytea('requester_details_enc'),
     receivedAt: timestamp('received_at', { withTimezone: true, mode: 'string' }).notNull(),
     identityVerifiedAt: timestamp('identity_verified_at', { withTimezone: true, mode: 'string' }),
@@ -1110,15 +1108,15 @@ export const dataSubjectRequests = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'data_subject_requests_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.assigneeId],
       foreignColumns: [users.id],
       name: 'data_subject_requests_assignee_id_fkey',
     }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'data_subject_requests_organization_id_fkey',
+    }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -1157,6 +1155,11 @@ export const dpias = pgTable(
   },
   (table) => [
     foreignKey({
+      columns: [table.approvedBy],
+      foreignColumns: [users.id],
+      name: 'dpias_approved_by_fkey',
+    }),
+    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'dpias_organization_id_fkey',
@@ -1166,11 +1169,6 @@ export const dpias = pgTable(
       foreignColumns: [processingActivities.id],
       name: 'dpias_processing_activity_id_fkey',
     }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.approvedBy],
-      foreignColumns: [users.id],
-      name: 'dpias_approved_by_fkey',
-    }),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -1213,15 +1211,15 @@ export const processingActivities = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'processing_activities_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.businessProcessId],
       foreignColumns: [businessProcesses.id],
       name: 'processing_activities_business_process_id_fkey',
     }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'processing_activities_organization_id_fkey',
+    }).onDelete('cascade'),
     foreignKey({
       columns: [table.ownerUserId],
       foreignColumns: [users.id],
@@ -1236,12 +1234,12 @@ export const processingActivities = pgTable(
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
     check(
-      'processing_activities_role_check',
-      sql`(role)::text = ANY ((ARRAY['CONTROLLER'::character varying, 'JOINT_CONTROLLER'::character varying, 'PROCESSOR'::character varying])::text[])`,
-    ),
-    check(
       'processing_activities_lawful_basis_check',
       sql`(lawful_basis)::text = ANY ((ARRAY['CONSENT'::character varying, 'CONTRACT'::character varying, 'LEGAL_OBLIGATION'::character varying, 'VITAL_INTERESTS'::character varying, 'PUBLIC_TASK'::character varying, 'LEGITIMATE_INTERESTS'::character varying])::text[])`,
+    ),
+    check(
+      'processing_activities_role_check',
+      sql`(role)::text = ANY ((ARRAY['CONTROLLER'::character varying, 'JOINT_CONTROLLER'::character varying, 'PROCESSOR'::character varying])::text[])`,
     ),
   ],
 );
@@ -1260,14 +1258,14 @@ export const userOrganizationRoles = pgTable(
   (table) => [
     index('idx_uor_org').using('btree', table.organizationId.asc().nullsLast().op('uuid_ops')),
     foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'user_organization_roles_user_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'user_organization_roles_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'user_organization_roles_user_id_fkey',
     }).onDelete('cascade'),
     unique('user_organization_roles_user_id_organization_id_role_key').on(
       table.organizationId,
@@ -1315,12 +1313,12 @@ export const frameworkControls = pgTable(
     }).onDelete('cascade'),
     unique('framework_controls_framework_id_control_code_key').on(table.controlCode, table.frameworkId),
     check(
-      'framework_controls_tsc_category_check',
-      sql`(tsc_category)::text = ANY ((ARRAY['SECURITY'::character varying, 'AVAILABILITY'::character varying, 'PROCESSING_INTEGRITY'::character varying, 'CONFIDENTIALITY'::character varying, 'PRIVACY'::character varying])::text[])`,
-    ),
-    check(
       'framework_controls_regulatory_weight_check',
       sql`(regulatory_weight >= 1) AND (regulatory_weight <= 100)`,
+    ),
+    check(
+      'framework_controls_tsc_category_check',
+      sql`(tsc_category)::text = ANY ((ARRAY['SECURITY'::character varying, 'AVAILABILITY'::character varying, 'PROCESSING_INTEGRITY'::character varying, 'CONFIDENTIALITY'::character varying, 'PRIVACY'::character varying])::text[])`,
     ),
   ],
 );
@@ -1341,15 +1339,15 @@ export const organizationFrameworks = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'organization_frameworks_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.frameworkId],
       foreignColumns: [frameworks.id],
       name: 'organization_frameworks_framework_id_fkey',
     }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'organization_frameworks_organization_id_fkey',
+    }).onDelete('cascade'),
     unique('organization_frameworks_organization_id_framework_id_key').on(
       table.frameworkId,
       table.organizationId,
@@ -1389,19 +1387,9 @@ export const remediationTasks = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'remediation_tasks_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.controlId],
-      foreignColumns: [frameworkControls.id],
-      name: 'remediation_tasks_control_id_fkey',
-    }).onDelete('set null'),
-    foreignKey({
-      columns: [table.riskId],
-      foreignColumns: [risks.id],
-      name: 'remediation_tasks_risk_id_fkey',
+      columns: [table.securityFindingId],
+      foreignColumns: [securityFindings.id],
+      name: 'fk_task_finding',
     }).onDelete('set null'),
     foreignKey({
       columns: [table.assigneeId],
@@ -1409,9 +1397,19 @@ export const remediationTasks = pgTable(
       name: 'remediation_tasks_assignee_id_fkey',
     }).onDelete('set null'),
     foreignKey({
-      columns: [table.securityFindingId],
-      foreignColumns: [securityFindings.id],
-      name: 'fk_task_finding',
+      columns: [table.controlId],
+      foreignColumns: [frameworkControls.id],
+      name: 'remediation_tasks_control_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'remediation_tasks_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.riskId],
+      foreignColumns: [risks.id],
+      name: 'remediation_tasks_risk_id_fkey',
     }).onDelete('set null'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
@@ -1421,20 +1419,20 @@ export const remediationTasks = pgTable(
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
     check(
-      'remediation_tasks_wave_check',
-      sql`(wave)::text = ANY ((ARRAY['WAVE_1_30D'::character varying, 'WAVE_2_90D'::character varying, 'WAVE_3_180D'::character varying])::text[])`,
+      'remediation_tasks_recurrence_check',
+      sql`(recurrence)::text = ANY ((ARRAY['WEEKLY'::character varying, 'MONTHLY'::character varying, 'QUARTERLY'::character varying, 'SEMIANNUAL'::character varying, 'ANNUAL'::character varying])::text[])`,
     ),
     check(
       'remediation_tasks_severity_check',
       sql`(severity)::text = ANY ((ARRAY['CRITICAL'::character varying, 'HIGH'::character varying, 'MEDIUM'::character varying, 'LOW'::character varying])::text[])`,
     ),
     check(
-      'remediation_tasks_recurrence_check',
-      sql`(recurrence)::text = ANY ((ARRAY['WEEKLY'::character varying, 'MONTHLY'::character varying, 'QUARTERLY'::character varying, 'SEMIANNUAL'::character varying, 'ANNUAL'::character varying])::text[])`,
-    ),
-    check(
       'remediation_tasks_status_check',
       sql`(status)::text = ANY ((ARRAY['TODO'::character varying, 'IN_PROGRESS'::character varying, 'BLOCKED'::character varying, 'DONE'::character varying])::text[])`,
+    ),
+    check(
+      'remediation_tasks_wave_check',
+      sql`(wave)::text = ANY ((ARRAY['WAVE_1_30D'::character varying, 'WAVE_2_90D'::character varying, 'WAVE_3_180D'::character varying])::text[])`,
     ),
   ],
 );
@@ -1461,25 +1459,25 @@ export const risks = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'risks_organization_id_fkey',
-    }).onDelete('cascade'),
+      columns: [table.acceptedBy],
+      foreignColumns: [users.id],
+      name: 'risks_accepted_by_fkey',
+    }),
     foreignKey({
       columns: [table.assetId],
       foreignColumns: [assets.id],
       name: 'risks_asset_id_fkey',
     }).onDelete('set null'),
     foreignKey({
-      columns: [table.acceptedBy],
-      foreignColumns: [users.id],
-      name: 'risks_accepted_by_fkey',
-    }),
-    foreignKey({
       columns: [table.holdingApprovedBy],
       foreignColumns: [users.id],
       name: 'risks_holding_approved_by_fkey',
     }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'risks_organization_id_fkey',
+    }).onDelete('cascade'),
     foreignKey({
       columns: [table.ownerUserId],
       foreignColumns: [users.id],
@@ -1493,17 +1491,17 @@ export const risks = pgTable(
       using: sql`(organization_id = ANY (app_org_ids()))`,
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
-    check('risks_inherent_likelihood_check', sql`(inherent_likelihood >= 1) AND (inherent_likelihood <= 5)`),
     check('risks_inherent_impact_check', sql`(inherent_impact >= 1) AND (inherent_impact <= 5)`),
-    check('risks_residual_likelihood_check', sql`(residual_likelihood >= 1) AND (residual_likelihood <= 5)`),
+    check('risks_inherent_likelihood_check', sql`(inherent_likelihood >= 1) AND (inherent_likelihood <= 5)`),
     check('risks_residual_impact_check', sql`(residual_impact >= 1) AND (residual_impact <= 5)`),
-    check(
-      'risks_treatment_strategy_check',
-      sql`(treatment_strategy)::text = ANY ((ARRAY['MITIGATE'::character varying, 'ACCEPT'::character varying, 'TRANSFER'::character varying, 'AVOID'::character varying])::text[])`,
-    ),
+    check('risks_residual_likelihood_check', sql`(residual_likelihood >= 1) AND (residual_likelihood <= 5)`),
     check(
       'risks_status_check',
       sql`(status)::text = ANY ((ARRAY['OPEN'::character varying, 'IN_TREATMENT'::character varying, 'ACCEPTED'::character varying, 'CLOSED'::character varying])::text[])`,
+    ),
+    check(
+      'risks_treatment_strategy_check',
+      sql`(treatment_strategy)::text = ANY ((ARRAY['MITIGATE'::character varying, 'ACCEPT'::character varying, 'TRANSFER'::character varying, 'AVOID'::character varying])::text[])`,
     ),
   ],
 );
@@ -1522,15 +1520,15 @@ export const soaSnapshots = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'soa_snapshots_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.approvedBy],
       foreignColumns: [users.id],
       name: 'soa_snapshots_approved_by_fkey',
     }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'soa_snapshots_organization_id_fkey',
+    }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -1556,6 +1554,11 @@ export const trainingRecords = pgTable(
   },
   (table) => [
     foreignKey({
+      columns: [table.certificateEvidenceId],
+      foreignColumns: [evidences.id],
+      name: 'fk_training_certificate',
+    }).onDelete('set null'),
+    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'training_records_organization_id_fkey',
@@ -1565,11 +1568,6 @@ export const trainingRecords = pgTable(
       foreignColumns: [users.id],
       name: 'training_records_user_id_fkey',
     }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.certificateEvidenceId],
-      foreignColumns: [evidences.id],
-      name: 'fk_training_certificate',
-    }).onDelete('set null'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -1598,11 +1596,6 @@ export const incidentTimelineEntries = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'incident_timeline_entries_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.createdBy],
       foreignColumns: [users.id],
       name: 'incident_timeline_entries_created_by_fkey',
@@ -1611,6 +1604,11 @@ export const incidentTimelineEntries = pgTable(
       columns: [table.organizationId, table.incidentId],
       foreignColumns: [securityIncidents.id, securityIncidents.organizationId],
       name: 'incident_timeline_entries_incident_id_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'incident_timeline_entries_organization_id_fkey',
     }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
@@ -1655,14 +1653,15 @@ export const vendorAssessments = pgTable(
       foreignColumns: [vendors.id, vendors.organizationId],
       name: 'vendor_assessments_vendor_id_organization_id_fkey',
     }).onDelete('cascade'),
-    pgPolicy('tenant_isolation', {
+    pgPolicy('group_shared_read', {
       as: 'permissive',
-      for: 'all',
+      for: 'select',
       to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+      using: sql`((organization_id = ANY (app_ancestor_org_ids())) AND (EXISTS ( SELECT 1
+   FROM vendors v
+  WHERE ((v.id = vendor_assessments.vendor_id) AND v.is_group_shared))))`,
     }),
-    pgPolicy('group_shared_read', { as: 'permissive', for: 'select', to: ['public'] }),
+    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
   ],
 );
 
@@ -1691,18 +1690,13 @@ export const vendors = pgTable(
       name: 'vendors_organization_id_fkey',
     }).onDelete('cascade'),
     unique('vendors_id_organization_id_key').on(table.id, table.organizationId),
-    pgPolicy('tenant_isolation', {
+    pgPolicy('group_shared_read', {
       as: 'permissive',
-      for: 'all',
+      for: 'select',
       to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+      using: sql`(is_group_shared AND (organization_id = ANY (app_ancestor_org_ids())))`,
     }),
-    pgPolicy('group_shared_read', { as: 'permissive', for: 'select', to: ['public'] }),
-    check(
-      'vendors_tier_check',
-      sql`(tier)::text = ANY ((ARRAY['TIER_1_CRITICAL'::character varying, 'TIER_2_HIGH'::character varying, 'TIER_3_STANDARD'::character varying])::text[])`,
-    ),
+    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
     check(
       'vendors_inherent_risk_score_check',
       sql`(inherent_risk_score >= 1) AND (inherent_risk_score <= 25)`,
@@ -1714,6 +1708,10 @@ export const vendors = pgTable(
     check(
       'vendors_status_check',
       sql`(status)::text = ANY ((ARRAY['ONBOARDING'::character varying, 'ACTIVE'::character varying, 'UNDER_REVIEW'::character varying, 'OFFBOARDED'::character varying])::text[])`,
+    ),
+    check(
+      'vendors_tier_check',
+      sql`(tier)::text = ANY ((ARRAY['TIER_1_CRITICAL'::character varying, 'TIER_2_HIGH'::character varying, 'TIER_3_STANDARD'::character varying])::text[])`,
     ),
   ],
 );
@@ -1736,9 +1734,9 @@ export const auditFindings = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'audit_findings_organization_id_fkey',
+      columns: [table.organizationId, table.auditId],
+      foreignColumns: [audits.id, audits.organizationId],
+      name: 'audit_findings_audit_id_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.controlId],
@@ -1746,15 +1744,15 @@ export const auditFindings = pgTable(
       name: 'audit_findings_control_id_fkey',
     }).onDelete('set null'),
     foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'audit_findings_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
       columns: [table.ownerUserId],
       foreignColumns: [users.id],
       name: 'audit_findings_owner_user_id_fkey',
     }),
-    foreignKey({
-      columns: [table.organizationId, table.auditId],
-      foreignColumns: [audits.id, audits.organizationId],
-      name: 'audit_findings_audit_id_organization_id_fkey',
-    }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -1793,19 +1791,19 @@ export const complianceSnapshots = pgTable(
   (table) => [
     index('idx_compliance_snapshots_lookup').using(
       'btree',
-      table.frameworkId.asc().nullsLast().op('date_ops'),
+      table.frameworkId.asc().nullsLast().op('uuid_ops'),
       table.snapshotDate.asc().nullsLast().op('date_ops'),
-      table.organizationId.asc().nullsLast().op('date_ops'),
+      table.organizationId.asc().nullsLast().op('uuid_ops'),
     ),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'compliance_snapshots_organization_id_fkey',
-    }).onDelete('cascade'),
     foreignKey({
       columns: [table.frameworkId],
       foreignColumns: [frameworks.id],
       name: 'compliance_snapshots_framework_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'compliance_snapshots_organization_id_fkey',
     }).onDelete('cascade'),
     unique('compliance_snapshots_organization_id_framework_id_domain_sn_key').on(
       table.domain,
@@ -1839,6 +1837,11 @@ export const externalAssets = pgTable(
   },
   (table) => [
     foreignKey({
+      columns: [table.authorizationEvidenceId],
+      foreignColumns: [evidences.id],
+      name: 'external_assets_authorization_evidence_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'external_assets_organization_id_fkey',
@@ -1848,11 +1851,6 @@ export const externalAssets = pgTable(
       foreignColumns: [vendors.id],
       name: 'external_assets_vendor_id_fkey',
     }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.authorizationEvidenceId],
-      foreignColumns: [evidences.id],
-      name: 'external_assets_authorization_evidence_id_fkey',
-    }).onDelete('set null'),
     unique('external_assets_organization_id_vendor_id_value_key').on(
       table.organizationId,
       table.value,
@@ -1897,16 +1895,6 @@ export const riskQuantifications = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'risk_quantifications_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.riskId],
-      foreignColumns: [risks.id],
-      name: 'risk_quantifications_risk_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.businessProcessId],
       foreignColumns: [businessProcesses.id],
       name: 'risk_quantifications_business_process_id_fkey',
@@ -1916,6 +1904,16 @@ export const riskQuantifications = pgTable(
       foreignColumns: [users.id],
       name: 'risk_quantifications_created_by_fkey',
     }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'risk_quantifications_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.riskId],
+      foreignColumns: [risks.id],
+      name: 'risk_quantifications_risk_id_fkey',
+    }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -1953,26 +1951,26 @@ export const securityFindings = pgTable(
     index('idx_security_findings_open')
       .using(
         'btree',
-        table.organizationId.asc().nullsLast().op('uuid_ops'),
+        table.organizationId.asc().nullsLast().op('text_ops'),
         table.factor.asc().nullsLast().op('text_ops'),
-        table.severity.asc().nullsLast().op('uuid_ops'),
+        table.severity.asc().nullsLast().op('text_ops'),
       )
       .where(sql`((status)::text = 'OPEN'::text)`),
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'security_findings_organization_id_fkey',
-    }).onDelete('cascade'),
+      columns: [table.controlId],
+      foreignColumns: [frameworkControls.id],
+      name: 'security_findings_control_id_fkey',
+    }).onDelete('set null'),
     foreignKey({
       columns: [table.externalAssetId],
       foreignColumns: [externalAssets.id],
       name: 'security_findings_external_asset_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
-      columns: [table.controlId],
-      foreignColumns: [frameworkControls.id],
-      name: 'security_findings_control_id_fkey',
-    }).onDelete('set null'),
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'security_findings_organization_id_fkey',
+    }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -2036,11 +2034,11 @@ export const securityRatings = pgTable(
       'security_ratings_factor_check',
       sql`(factor)::text = ANY ((ARRAY['OVERALL'::character varying, 'DARK_WEB'::character varying, 'DNS'::character varying, 'SSL_TLS'::character varying, 'NETWORK'::character varying, 'WEB_APP'::character varying])::text[])`,
     ),
-    check('security_ratings_score_check', sql`(score >= 0) AND (score <= 850)`),
     check(
       'security_ratings_grade_check',
       sql`grade = ANY (ARRAY['A'::bpchar, 'B'::bpchar, 'C'::bpchar, 'D'::bpchar, 'E'::bpchar])`,
     ),
+    check('security_ratings_score_check', sql`(score >= 0) AND (score <= 850)`),
   ],
 );
 
@@ -2086,13 +2084,13 @@ export const auditLogs = pgTable(
       table.organizationId.asc().nullsLast().op('timestamptz_ops'),
       table.createdAt.desc().nullsFirst().op('timestamptz_ops'),
     ),
-    pgPolicy('audit_select', {
+    pgPolicy('audit_insert', {
       as: 'permissive',
-      for: 'select',
+      for: 'insert',
       to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`((organization_id IS NULL) OR (organization_id = ANY (app_org_ids())))`,
     }),
-    pgPolicy('audit_insert', { as: 'permissive', for: 'insert', to: ['public'] }),
+    pgPolicy('audit_select', { as: 'permissive', for: 'select', to: ['public'] }),
   ],
 );
 
@@ -2111,14 +2109,14 @@ export const notifications = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'notifications_user_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'notifications_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'notifications_user_id_fkey',
     }).onDelete('cascade'),
     pgPolicy('notifications_owner', {
       as: 'permissive',
@@ -2159,13 +2157,14 @@ export const kpiDefinitions = pgTable(
       name: 'kpi_definitions_organization_id_fkey',
     }).onDelete('cascade'),
     unique('kpi_definitions_organization_id_code_key').on(table.code, table.organizationId),
-    pgPolicy('kpi_def_read', {
+    pgPolicy('kpi_def_write', {
       as: 'permissive',
-      for: 'select',
+      for: 'all',
       to: ['public'],
-      using: sql`((organization_id IS NULL) OR (organization_id = ANY (app_org_ids())))`,
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
-    pgPolicy('kpi_def_write', { as: 'permissive', for: 'all', to: ['public'] }),
+    pgPolicy('kpi_def_read', { as: 'permissive', for: 'select', to: ['public'] }),
     check(
       'kpi_definitions_kind_check',
       sql`(kind)::text = ANY ((ARRAY['KPI'::character varying, 'KRI'::character varying])::text[])`,
@@ -2189,15 +2188,15 @@ export const assets = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'assets_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.businessProcessId],
       foreignColumns: [businessProcesses.id],
       name: 'assets_business_process_id_fkey',
     }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'assets_organization_id_fkey',
+    }).onDelete('cascade'),
     foreignKey({
       columns: [table.ownerUserId],
       foreignColumns: [users.id],
@@ -2210,9 +2209,9 @@ export const assets = pgTable(
       using: sql`(organization_id = ANY (app_org_ids()))`,
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
+    check('assets_availability_check', sql`(availability >= 1) AND (availability <= 5)`),
     check('assets_confidentiality_check', sql`(confidentiality >= 1) AND (confidentiality <= 5)`),
     check('assets_integrity_check', sql`(integrity >= 1) AND (integrity <= 5)`),
-    check('assets_availability_check', sql`(availability >= 1) AND (availability <= 5)`),
   ],
 );
 
@@ -2267,15 +2266,15 @@ export const reportDefinitions = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'report_definitions_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.createdBy],
       foreignColumns: [users.id],
       name: 'report_definitions_created_by_fkey',
     }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'report_definitions_organization_id_fkey',
+    }).onDelete('cascade'),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -2306,15 +2305,15 @@ export const reportRuns = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.reportDefinitionId],
-      foreignColumns: [reportDefinitions.id],
-      name: 'report_runs_report_definition_id_fkey',
-    }).onDelete('set null'),
-    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'report_runs_organization_id_fkey',
     }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.reportDefinitionId],
+      foreignColumns: [reportDefinitions.id],
+      name: 'report_runs_report_definition_id_fkey',
+    }).onDelete('set null'),
     foreignKey({
       columns: [table.requestedBy],
       foreignColumns: [users.id],
@@ -2343,9 +2342,9 @@ export const controlEvidences = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'control_evidences_organization_id_fkey',
+      columns: [table.organizationId, table.evidenceId],
+      foreignColumns: [evidences.id, evidences.organizationId],
+      name: 'control_evidences_evidence_id_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.organizationId, table.organizationControlId],
@@ -2353,9 +2352,9 @@ export const controlEvidences = pgTable(
       name: 'control_evidences_organization_control_id_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
-      columns: [table.organizationId, table.evidenceId],
-      foreignColumns: [evidences.id, evidences.organizationId],
-      name: 'control_evidences_evidence_id_organization_id_fkey',
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'control_evidences_organization_id_fkey',
     }).onDelete('cascade'),
     primaryKey({ columns: [table.evidenceId, table.organizationControlId], name: 'control_evidences_pkey' }),
     pgPolicy('tenant_isolation', {
@@ -2377,6 +2376,11 @@ export const processingActivityControls = pgTable(
   },
   (table) => [
     foreignKey({
+      columns: [table.organizationId, table.organizationControlId],
+      foreignColumns: [organizationControls.id, organizationControls.organizationId],
+      name: 'processing_activity_controls_organization_control_id_organ_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
       name: 'processing_activity_controls_organization_id_fkey',
@@ -2385,11 +2389,6 @@ export const processingActivityControls = pgTable(
       columns: [table.organizationId, table.processingActivityId],
       foreignColumns: [processingActivities.id, processingActivities.organizationId],
       name: 'processing_activity_controls_processing_activity_id_organi_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.organizationId, table.organizationControlId],
-      foreignColumns: [organizationControls.id, organizationControls.organizationId],
-      name: 'processing_activity_controls_organization_control_id_organ_fkey',
     }).onDelete('cascade'),
     primaryKey({
       columns: [table.organizationControlId, table.processingActivityId],
@@ -2414,9 +2413,9 @@ export const riskControlLinks = pgTable(
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId, table.riskId],
-      foreignColumns: [risks.id, risks.organizationId],
-      name: 'risk_control_links_risk_id_organization_id_fkey',
+      columns: [table.organizationId, table.organizationControlId],
+      foreignColumns: [organizationControls.id, organizationControls.organizationId],
+      name: 'risk_control_links_organization_control_id_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.organizationId],
@@ -2424,9 +2423,9 @@ export const riskControlLinks = pgTable(
       name: 'risk_control_links_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
-      columns: [table.organizationId, table.organizationControlId],
-      foreignColumns: [organizationControls.id, organizationControls.organizationId],
-      name: 'risk_control_links_organization_control_id_organization_id_fkey',
+      columns: [table.organizationId, table.riskId],
+      foreignColumns: [risks.id, risks.organizationId],
+      name: 'risk_control_links_risk_id_organization_id_fkey',
     }).onDelete('cascade'),
     primaryKey({ columns: [table.organizationControlId, table.riskId], name: 'risk_control_links_pkey' }),
     pgPolicy('tenant_isolation', {
@@ -2454,14 +2453,14 @@ export const processingActivityVendors = pgTable(
       name: 'processing_activity_vendors_organization_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
-      columns: [table.vendorId],
-      foreignColumns: [vendors.id],
-      name: 'processing_activity_vendors_vendor_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
       columns: [table.organizationId, table.processingActivityId],
       foreignColumns: [processingActivities.id, processingActivities.organizationId],
       name: 'processing_activity_vendors_processing_activity_id_organiz_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.vendorId],
+      foreignColumns: [vendors.id],
+      name: 'processing_activity_vendors_vendor_id_fkey',
     }).onDelete('cascade'),
     primaryKey({
       columns: [table.processingActivityId, table.vendorId],
