@@ -1,0 +1,20 @@
+{
+  "name": "vciso-platform",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev:api": "pnpm --filter @vciso/api dev",
+    "dev:web": "pnpm --filter @vciso/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @vciso/api test",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @vciso/api db:migrate",
+    "db:seed": "pnpm --filter @vciso/api db:seed",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "typescript": "~5.9.0"
+  }
+}
