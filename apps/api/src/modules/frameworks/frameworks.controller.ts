@@ -190,6 +190,13 @@ export class OrganizationFrameworksController {
     return this.svc.cascade(orgId, body);
   }
 
+  /** Utilizadores com papel ativo na entidade, para atribuir responsáveis de controlos. */
+  @RequirePermission('risks.edit', 'write')
+  @Get('controls/assignable-owners')
+  assignableOwners(@Param('orgId', UuidPipe) orgId: string) {
+    return this.svc.assignableOwners(orgId);
+  }
+
   @RequirePermission('risks.edit', 'write')
   @Patch('controls/:controlId')
   updateControl(

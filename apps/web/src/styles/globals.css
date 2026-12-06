@@ -131,6 +131,12 @@
   --color-level-2: var(--level-2);
   --color-level-1: var(--level-1);
   --color-level-na: var(--level-na);
+  --color-level-5-text: var(--level-5-text);
+  --color-level-4-text: var(--level-4-text);
+  --color-level-3-text: var(--level-3-text);
+  --color-level-2-text: var(--level-2-text);
+  --color-level-1-text: var(--level-1-text);
+  --color-level-na-text: var(--level-na-text);
 }
 
 @layer base {

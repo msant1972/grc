@@ -25,14 +25,19 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard Executivo" subtitle={org ? `${org.name} · ${ORG_TYPE_LABELS[org.orgType]}` : undefined} />
+      <PageHeader
+        title="Dashboard Executivo"
+        subtitle={org ? `${org.name} · ${ORG_TYPE_LABELS[org.orgType]}` : undefined}
+      />
 
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-primary px-6 py-5 text-white">
         <div>
           <p className="text-lg font-semibold">
             {greeting()}, {firstName}
           </p>
-          <p className="mt-0.5 text-sm text-white/80">A segurança da informação é responsabilidade de todos.</p>
+          <p className="mt-0.5 text-sm text-white/80">
+            A segurança da informação é responsabilidade de todos.
+          </p>
         </div>
         {perms && (
           <div className="flex flex-wrap gap-1.5">
@@ -55,14 +60,16 @@ export function DashboardPage() {
           </CardHeader>
           <CardBody className="space-y-4 text-sm text-fg-secondary">
             <p>
-              A estrutura do grupo, os utilizadores e os papéis já estão operacionais. Os indicadores de cumprimento, risco e incidentes
-              ficam disponíveis à medida que os módulos forem ativados:
+              A estrutura do grupo, os papéis e o motor multi-referencial (ISO 27001, NIS2, SOC 2 e RGPD com
+              mapeamento cruzado) já estão operacionais. Os restantes módulos ficam disponíveis por fases:
             </p>
             <ol className="space-y-2">
               {[
-                ['Fase 3', 'Catálogo ISO 27001 (93 controlos), NIS2, SOC 2 e RGPD com mapeamento cruzado'],
                 ['Fase 4', 'Diagnóstico vCISO, BIA, matriz de riscos 5×5 e Declaração de Aplicabilidade'],
-                ['Fase 5', 'Políticas com assinatura executiva, incidentes NIS2/RGPD, privacidade e fornecedores'],
+                [
+                  'Fase 5',
+                  'Políticas com assinatura executiva, incidentes NIS2/RGPD, privacidade e fornecedores',
+                ],
                 ['Fase 6–7', 'Evidências, auditorias, relatórios, heatmaps e dashboards executivos'],
               ].map(([phase, text]) => (
                 <li key={phase} className="flex gap-3">
@@ -71,11 +78,16 @@ export function DashboardPage() {
                 </li>
               ))}
             </ol>
-            <Button variant="secondary" size="sm" asChild>
-              <Link to="/structure">
-                Ver estrutura societária <ArrowRight />
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" asChild>
+                <Link to="/frameworks">
+                  Referenciais & Matriz <ArrowRight />
+                </Link>
+              </Button>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/structure">Estrutura societária</Link>
+              </Button>
+            </div>
           </CardBody>
         </Card>
 
@@ -90,7 +102,15 @@ export function DashboardPage() {
               label="Classificação NIS2"
               value={
                 org?.nis2Classification ? (
-                  <Badge tone={org.nis2Classification === 'ESSENTIAL' ? 'critical' : org.nis2Classification === 'IMPORTANT' ? 'warning' : 'neutral'}>
+                  <Badge
+                    tone={
+                      org.nis2Classification === 'ESSENTIAL'
+                        ? 'critical'
+                        : org.nis2Classification === 'IMPORTANT'
+                          ? 'warning'
+                          : 'neutral'
+                    }
+                  >
                     {NIS2_LABELS[org.nis2Classification]}
                   </Badge>
                 ) : (
@@ -98,7 +118,10 @@ export function DashboardPage() {
                 )
               }
             />
-            <Row label="Entidades acessíveis" value={<span className="font-mono">{me?.organizations.length}</span>} />
+            <Row
+              label="Entidades acessíveis"
+              value={<span className="font-mono">{me?.organizations.length}</span>}
+            />
           </CardBody>
         </Card>
       </div>

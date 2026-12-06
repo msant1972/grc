@@ -102,7 +102,95 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - Percurso no browser com Playwright (login com MFA, troca de entidade, estrutura, pesquisa, modo escuro, banner de
   crise e vista de um CISO local), sem erros na consola.
 
+## Fase 3 — Motor multi-referencial e matriz
+
+### Catálogo (`apps/api/db/catalog`)
+- Um ficheiro JSON por referencial e um por mapeamento. O formato é validado com zod e com regras semânticas: códigos
+  únicos, grupos existentes, um só pivô, mapeamentos apenas para o pivô e para códigos que existem. Novos referenciais
+  (DORA, ISO 22301, ISO 27701, QNRCS…) entram acrescentando ficheiros.
+- Conteúdo:
+  - **ISO/IEC 27001:2022** (pivô): 25 requisitos das cláusulas 4–10, incluindo a Emenda 1:2024 nas cláusulas 4.1 e
+    4.2, e os 93 controlos do Anexo A (37/8/14/34).
+  - **NIS2**: Art. 20.º, Art. 21.º (n.º 1, alíneas a) a j) do n.º 2, n.os 3 e 4) e Art. 23.º (incluindo os prazos
+    de 24 h, 72 h e um mês).
+  - **SOC 2 TSC**: CC1–CC9 (33 critérios), A1, C1, PI1 e P1–P8 (18).
+  - **RGPD**: Art. 5.º–10.º, 12.º–22.º, 24.º–39.º e 44.º–49.º, mais quatro normas da Lei n.º 58/2019.
+- As descrições são **resumos próprios** em português. Não reproduzem o texto da ISO nem da AICPA, que têm direitos de
+  autor; cada referencial indica que deve ser consultado o texto oficial.
+- Os grupos (cláusulas, temas do Anexo A, artigos e categorias TSC) são guardados como `framework_controls` sem pai.
+  Os requisitos avaliáveis são as folhas.
+- `own_control` (migration 0006) marca os requisitos instanciados diretamente em `organization_controls`: o pivô, os
+  requisitos assinalados no ficheiro (ex.: prazos NIS2, privacidade SOC 2) e, automaticamente, os que não têm
+  mapeamento ativo.
+- **Os mapeamentos v1.0 são da plataforma** e não uma tabela oficial. Devem ser revistos por um especialista antes de
+  uso em produção. A importação (`pnpm db:catalog`, também chamada pelo `db:seed`) é idempotente: deixa ativa a versão
+  do ficheiro e inativa as restantes do mesmo par de referenciais.
+- Os requisitos nunca são apagados por uma reimportação, porque os `organization_controls` dependem deles.
+
+### Motor de cumprimento (`apps/api/src/modules/frameworks/scoring.ts`)
+- Funções puras com as fórmulas da secção 4.1.
+  - Pontuação por estado: IMPLEMENTED 100, NEEDS_REVIEW 50, IN_PROGRESS 25, NOT_STARTED 0.
+  - Pesos dos mapeamentos: FULL 1,0, PARTIAL 0,5, RELATED 0,25. O controlo próprio tem peso 1,0.
+  - Os controlos não aplicáveis saem do denominador.
+  - Um domínio é a média dos seus requisitos ponderada por `regulatory_weight`; o referencial é a média dos domínios.
+- Um controlo IMPLEMENTED só vale 100 com uma evidência VALID ou EXPIRING_SOON que não tenha expirado. Sem ela, o
+  cálculo trata-o como NEEDS_REVIEW, e um PATCH para IMPLEMENTED sem evidência é gravado como NEEDS_REVIEW.
+- A degradação automática quando uma evidência expira (worker) chega na Fase 6. Até lá, o cálculo já reflete a
+  expiração em tempo real.
+- O roll-up da Holding é a média simples das entidades da sub-árvore que têm o referencial em âmbito. A especificação
+  não define os pesos.
+- O evento `control.status_updated` ainda não é emitido, porque não há consumidores. A alteração fica no trilho de
+  auditoria (`CONTROL_STATUS_UPDATED`).
+
+### API
+- Catálogo, a que qualquer utilizador autenticado acede:
+  - `GET /frameworks`
+  - `GET /frameworks/:code/controls`
+  - `GET /frameworks/:code/mappings?target=&version=`
+- Âmbito por entidade (`frameworks.scope`):
+  - `GET|POST /organizations/:orgId/frameworks` e `PATCH|DELETE /organizations/:orgId/frameworks/:code`.
+  - Ao ativar um referencial são instanciados os controlos próprios e os controlos ISO alvo dos mapeamentos. Os
+    controlos ISO que já existem são reutilizados.
+  - O RGPD é ativado automaticamente em cada entidade nova e a NIS2 quando a classificação é ESSENTIAL ou IMPORTANT.
+- `POST /organizations/:orgId/controls/cascade`:
+  - Exige alcance GROUP.
+  - Impõe (`MANDATORY_GROUP`) ou recomenda um referencial a toda a sub-árvore, sem nunca baixar a precedência da
+    origem.
+  - Um referencial imposto não pode ser retirado por quem só tem alcance local.
+- `GET /organizations/:orgId/compliance?framework=` devolve a pontuação global, por domínio e por requisito, com os
+  termos de cada um (base da matriz).
+  - A leitura do cumprimento é permitida a quem lê `frameworks.scope` ou `heatmaps.entity.view`, para que o
+    CONTROL_OWNER veja a matriz.
+- `GET /organizations/:orgId/compliance/rollup?framework=` exige `dashboards.group.view`.
+- Atualização de controlos:
+  - `PATCH /organizations/:orgId/controls/:controlId` e `GET …/controls/assignable-owners`.
+  - A especificação não atribui uma linha da matriz 3.4 aos controlos; usa-se a linha «Editar Riscos e Ativos
+    Locais» (`risks.edit`).
+  - O CONTROL_OWNER («Atribuídos») só atualiza os controlos de que é responsável e não os reatribui.
+  - O responsável tem de ter um papel na entidade.
+
+### Frontend
+- «Referenciais & Matriz» tem três separadores:
+  - Âmbito: cartões com a pontuação, o marcador da meta e o estado de certificação; ativação, edição e propagação ao
+    grupo.
+  - Matriz de rastreabilidade: requisitos à esquerda e controlos ISO à direita. Passar o rato sobre um requisito
+    ilumina os controlos que o suportam, com o peso. Na vista do pivô aparece o inverso: os requisitos de NIS2, SOC 2
+    e RGPD que cada controlo suporta. Há filtro «Apenas lacunas» e um painel lateral do controlo.
+  - Consolidado do grupo: roll-up em árvore.
+- O cliente `api()` deixa de enviar `X-Organization-Id` às rotas `/organizations/:orgId`. Corrige um 400 intermitente
+  do banner de crise durante a troca de entidade, quando uma query antiga chegava com o cabeçalho da entidade nova.
+
+### Verificação
+- `pnpm test`: 72 testes, incluindo:
+  - testes unitários do motor e do catálogo (93 controlos, NIS2 a)–j), 33 critérios CC);
+  - testes e2e do âmbito, da propagação, do roll-up, da regra da evidência e do CONTROL_OWNER.
+- A suite IDOR inclui agora um controlo real de B.
+- Percurso no browser com Playwright (Holding e TechLogística, matriz NIS2/ISO/SOC 2, painel do controlo, modo
+  escuro) sem erros de consola nem de rede.
+
 ## Pontos em aberto
 - Domínio público e certificado TLS (Fase 8).
 - Destino externo dos backups cifrados (secção 10).
 - ESLint não foi configurado na Fase 1 (apenas Prettier e `tsc` em modo strict).
+- Revisão dos mapeamentos v1.0 (NIS2/SOC 2/RGPD → ISO 27001) por um especialista de conformidade.
+- O bundle do frontend passou os 600 kB: dividir por rota (lazy) quando entrarem os gráficos da Fase 7.

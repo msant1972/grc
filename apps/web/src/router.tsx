@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { FrameworksPage } from './features/frameworks/FrameworksPage';
 import { StructurePage } from './features/org/StructurePage';
 import { ComingSoon, NotFound } from './features/placeholder/ComingSoon';
 import { PlatformPage } from './features/platform/PlatformPage';
@@ -14,7 +15,7 @@ function Home() {
   return <DashboardPage />;
 }
 
-const IMPLEMENTED = new Set(['/', '/structure']);
+const IMPLEMENTED = new Set(['/', '/structure', '/frameworks']);
 
 export const router = createBrowserRouter([
   {
@@ -24,7 +25,11 @@ export const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: 'structure', element: <StructurePage /> },
       { path: 'platform', element: <PlatformPage /> },
-      ...ALL_NAV_ITEMS.filter((i) => !IMPLEMENTED.has(i.to)).map((i) => ({ path: i.to.slice(1), element: <ComingSoon /> })),
+      { path: 'frameworks', element: <FrameworksPage /> },
+      ...ALL_NAV_ITEMS.filter((i) => !IMPLEMENTED.has(i.to)).map((i) => ({
+        path: i.to.slice(1),
+        element: <ComingSoon />,
+      })),
       { path: '*', element: <NotFound /> },
     ],
   },

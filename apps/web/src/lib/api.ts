@@ -3,6 +3,7 @@ import type { SessionUser } from './types';
 import { readCookie } from './utils';
 
 const BASE = '/api/v1';
+const ORG_IN_URL = /^\/organizations\/[0-9a-f-]{36}(\/|\?|$)/i;
 
 export class ApiError extends Error {
   constructor(
@@ -55,8 +56,10 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     if (opts.body !== undefined) headers['content-type'] = 'application/json';
     const token = useSession.getState().accessToken;
     if (!opts.anonymous && token) headers.authorization = `Bearer ${token}`;
+    // Rotas /organizations/:orgId já definem a organização no URL: o cabeçalho seria redundante e, durante a troca
+    // de entidade, uma query antiga (URL da entidade anterior) chegaria com o cabeçalho da nova -> 400 no TenantGuard.
     const org = useTenant.getState().activeOrgId;
-    if (opts.tenant !== false && org) headers['x-organization-id'] = org;
+    if (opts.tenant !== false && org && !ORG_IN_URL.test(path)) headers['x-organization-id'] = org;
     return fetch(`${BASE}${path}`, {
       method: opts.method ?? 'GET',
       headers,
@@ -74,7 +77,8 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
   const text = await res.text();
   const body = text ? (JSON.parse(text) as unknown) : undefined;
   if (!res.ok) {
-    const b = body as { message?: string | string[]; issues?: { path: string; message: string }[] } | undefined;
+    const b = body as
+      { message?: string | string[]; issues?: { path: string; message: string }[] } | undefined;
     const base = Array.isArray(b?.message) ? b.message.join(', ') : (b?.message ?? `Erro ${res.status}`);
     const details = b?.issues?.map((i) => (i.path ? `${i.path}: ${i.message}` : i.message)).join('; ');
     throw new ApiError(res.status, details ? `${base} — ${details}` : base, body);

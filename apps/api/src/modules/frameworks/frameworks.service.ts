@@ -373,6 +373,22 @@ export class FrameworksService {
   // Controlos
   // ---------------------------------------------------------------------------
 
+  async assignableOwners(orgId: string) {
+    const rows = await this.ctx.db
+      .selectDistinct({ id: users.id, fullName: users.fullName, email: users.email })
+      .from(userOrganizationRoles)
+      .innerJoin(users, eq(users.id, userOrganizationRoles.userId))
+      .where(
+        and(
+          eq(userOrganizationRoles.organizationId, orgId),
+          eq(users.isActive, true),
+          or(isNull(userOrganizationRoles.expiresAt), gt(userOrganizationRoles.expiresAt, sql`now()`)),
+        ),
+      )
+      .orderBy(asc(users.fullName));
+    return rows;
+  }
+
   async updateControl(orgId: string, orgControlId: string, input: ControlInput) {
     const [before] = await this.ctx.db
       .select()

@@ -243,6 +243,16 @@ describe('Cumprimento cruzado e controlos', () => {
       .expect(403);
   });
 
+  it('lista os responsáveis atribuíveis (só utilizadores com papel na entidade)', async () => {
+    const res = await api()
+      .get(org('A', '/controls/assignable-owners'))
+      .set(await auth('aCiso'))
+      .expect(200);
+    const emails = res.body.map((u: { email: string }) => u.email);
+    expect(emails).toEqual(expect.arrayContaining(['a.ciso@test.local', 'a.owner@test.local']));
+    expect(emails).not.toContain('b.ciso@test.local');
+  });
+
   it('o responsável tem de ter um papel na entidade', async () => {
     const id = await isoControlId('A', 'A.5.16');
     await api()

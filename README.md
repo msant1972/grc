@@ -9,7 +9,8 @@ Especificação: [docs/vciso3.md](docs/vciso3.md). Estado e decisões de impleme
 | :--- | :--- | :--- |
 | 1 | Base de dados, multi-tenancy (RLS), RBAC hierárquico, autenticação com MFA | ✅ Concluída |
 | 2 | Design system e shell da aplicação | ✅ Concluída |
-| 3–7 | Módulos funcionais, reporting e dashboards | Por fazer |
+| 3 | Motor multi-referencial (ISO 27001 pivô, NIS2, SOC 2, RGPD), âmbito por entidade e matriz de rastreabilidade | ✅ Concluída |
+| 4–7 | Módulos funcionais, reporting e dashboards | Por fazer |
 | 8 | Deploy bare-metal (Nginx, PM2, TLS, backups) | Por fazer |
 
 ## Estrutura
@@ -17,6 +18,7 @@ Especificação: [docs/vciso3.md](docs/vciso3.md). Estado e decisões de impleme
 ```
 apps/api   NestJS 11 + Drizzle (PostgreSQL), prefixo /api/v1
   db/migrations/   SQL — fonte de verdade do esquema (aplicado por ordem, imutável)
+  db/catalog/      Catálogo normativo em JSON: referenciais e mapeamentos versionados para o pivô ISO 27001
   src/db/generated Schema Drizzle gerado por introspeção (pnpm db:pull)
   test/            Vitest: RLS, imutabilidade, autenticação, RBAC, IDOR em todas as rotas
 apps/web   React 19 + Vite + Tailwind v4: login com MFA, shell (OrgSwitcher, banner de crise, sidebar RBAC, tema), estrutura societária
@@ -32,7 +34,8 @@ pnpm install
 # Uma vez: roles vciso_owner / vciso_app / vciso_system e bases vciso_dev / vciso_test (ver o cabeçalho do ficheiro)
 sudo -u postgres psql -v owner_pw=... -v app_pw=... -v dbs='vciso_dev vciso_test' -f deploy/db/bootstrap.sql
 cp apps/api/.env.example apps/api/.env   # preencher palavras-passe e segredos (chmod 600)
-pnpm db:migrate && pnpm db:seed           # seed: super-admin + árvore de demonstração (só em development)
+pnpm db:migrate && pnpm db:seed           # seed: catálogo + super-admin; árvore de demonstração só em development
+pnpm db:catalog                           # (re)importa só o catálogo normativo (db/catalog/*.json)
 pnpm dev:api                              # API em http://127.0.0.1:3000/api/v1
 pnpm dev:web                              # Frontend em http://127.0.0.1:5173
 pnpm test                                 # Recria vciso_test do zero e corre todos os testes
