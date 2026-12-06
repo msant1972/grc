@@ -13,6 +13,9 @@ import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
 import { FrameworksModule } from './modules/frameworks/frameworks.module';
 import { IncidentsModule } from './modules/incidents/incidents.module';
+import { GovernanceModule } from './modules/governance/governance.module';
+import { PrivacyModule } from './modules/privacy/privacy.module';
+import { VendorsModule } from './modules/vendors/vendors.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { RbacModule } from './modules/rbac/rbac.module';
 import { RisksModule } from './modules/risks/risks.module';
@@ -28,6 +31,9 @@ import { VcisoModule } from './modules/vciso/vciso.module';
     OrganizationsModule,
     FrameworksModule,
     IncidentsModule,
+    GovernanceModule,
+    PrivacyModule,
+    VendorsModule,
     VcisoModule,
     RisksModule,
   ],

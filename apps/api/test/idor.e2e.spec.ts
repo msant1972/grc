@@ -17,7 +17,7 @@ let routes: RouteInfo[];
 /** Ids de recursos de B por nome de parâmetro de rota. */
 let bResources: Record<string, string>;
 
-const ATTACKERS: UserKey[] = ['aAdmin', 'aCiso', 'aOwner'];
+const ATTACKERS: UserKey[] = ['aAdmin', 'aCiso', 'aOwner', 'aDpo'];
 
 beforeAll(async () => {
   app = await createTestApp();
@@ -86,7 +86,77 @@ beforeAll(async () => {
        VALUES ($1, 'idor-' || substr(md5(random()::text), 1, 8), '{}', repeat('0', 64)) RETURNING id`,
       [B],
     );
+    // Fase 5: incidentes, governação, privacidade e fornecedores de B
+    const bUser = await one(
+      `SELECT user_id AS id FROM user_organization_roles WHERE organization_id = $1 LIMIT 1`,
+      [B],
+    );
+    const incidentId = await one(
+      `INSERT INTO security_incidents (organization_id, title, description, severity, detected_at)
+       VALUES ($1, 'IDOR incidente', 'descrição', 'LOW', now()) RETURNING id`,
+      [B],
+    );
+    const policyId = await one(
+      `INSERT INTO policies (organization_id, code, title, scope) VALUES ($1, 'IDOR-' || substr(md5(random()::text), 1, 6), 'IDOR política', 'LOCAL') RETURNING id`,
+      [B],
+    );
+    const versionId = await one(
+      `INSERT INTO policy_versions (organization_id, policy_id, version_number, content_markdown) VALUES ($1, $2, '1.0', 'IDOR rascunho') RETURNING id`,
+      [B, policyId],
+    );
+    const trainingId = await one(
+      `INSERT INTO training_records (organization_id, user_id, course_name, audience) VALUES ($1, $2, 'IDOR curso', 'STAFF') RETURNING id`,
+      [B, bUser],
+    );
+    const reviewId = await one(
+      `INSERT INTO management_reviews (organization_id, review_date, inputs, decisions, attendees) VALUES ($1, current_date, '{}', '', '{}') RETURNING id`,
+      [B],
+    );
+    const objectiveId = await one(
+      `INSERT INTO security_objectives (organization_id, title) VALUES ($1, 'IDOR objetivo') RETURNING id`,
+      [B],
+    );
+    const activityId = await one(
+      `INSERT INTO processing_activities (organization_id, name, role, purposes, lawful_basis, data_subject_categories, personal_data_categories, retention_period)
+       VALUES ($1, 'IDOR tratamento', 'CONTROLLER', 'fins', 'CONTRACT', '{clientes}', '{contacto}', '5 anos') RETURNING id`,
+      [B],
+    );
+    const dpiaId = await one(
+      `INSERT INTO dpias (organization_id, processing_activity_id, necessity_assessment, risks_to_rights, mitigation_measures, residual_risk)
+       VALUES ($1, $2, 'n', '[]', 'm', 'LOW') RETURNING id`,
+      [B, activityId],
+    );
+    const dsrId = await one(
+      `INSERT INTO data_subject_requests (organization_id, request_type, requester_reference, received_at, due_at)
+       VALUES ($1, 'ACCESS', 'IDOR', now(), now() + interval '1 month') RETURNING id`,
+      [B],
+    );
+    const vendorId = await one(
+      `INSERT INTO vendors (organization_id, name, service_category, tier, inherent_risk_score) VALUES ($1, 'IDOR fornecedor', 'TI', 'TIER_3_STANDARD', 2) RETURNING id`,
+      [B],
+    );
+    const vendorAssessmentId = await one(
+      `INSERT INTO vendor_assessments (organization_id, vendor_id, questionnaire_name, responses) VALUES ($1, $2, 'q', '{}') RETURNING id`,
+      [B, vendorId],
+    );
+    const reportId = await one(
+      `INSERT INTO vendor_assurance_reports (organization_id, vendor_id, report_type) VALUES ($1, $2, 'PENTEST') RETURNING id`,
+      [B, vendorId],
+    );
     return {
+      'incidents:id': incidentId,
+      stage: 'EARLY_WARNING',
+      'policies:id': policyId,
+      vid: versionId,
+      'training:id': trainingId,
+      'management-reviews:id': reviewId,
+      'objectives:id': objectiveId,
+      'activities:id': activityId,
+      'dpias:id': dpiaId,
+      'requests:id': dsrId,
+      'vendors:id': vendorId,
+      vendorAssessmentId,
+      reportId,
       assignmentId: assignment.rows[0]!.id,
       holdingId: ids.org.H,
       controlId: control.rows[0]!.id,
@@ -107,6 +177,16 @@ afterAll(async () => {
   if (bResources) {
     await asSystem(async (db) => {
       await db.query('DELETE FROM control_exceptions WHERE id = $1', [bResources.exceptionId]);
+      await db.query('DELETE FROM security_incidents WHERE id = $1', [bResources['incidents:id']]);
+      await db.query('DELETE FROM policy_versions WHERE id = $1', [bResources.vid]);
+      await db.query('DELETE FROM policies WHERE id = $1', [bResources['policies:id']]);
+      await db.query('DELETE FROM training_records WHERE id = $1', [bResources['training:id']]);
+      await db.query('DELETE FROM management_reviews WHERE id = $1', [bResources['management-reviews:id']]);
+      await db.query('DELETE FROM security_objectives WHERE id = $1', [bResources['objectives:id']]);
+      await db.query('DELETE FROM dpias WHERE id = $1', [bResources['dpias:id']]);
+      await db.query('DELETE FROM processing_activities WHERE id = $1', [bResources['activities:id']]);
+      await db.query('DELETE FROM data_subject_requests WHERE id = $1', [bResources['requests:id']]);
+      await db.query('DELETE FROM vendors WHERE id = $1', [bResources['vendors:id']]);
       await db.query('DELETE FROM remediation_tasks WHERE id = $1', [bResources.taskId]);
       await db.query('DELETE FROM maturity_assessments WHERE id = $1', [bResources.assessmentId]);
       await db.query('DELETE FROM risks WHERE id = $1', [bResources.riskId]);
@@ -117,10 +197,12 @@ afterAll(async () => {
   await app?.close();
 });
 
+/** Substitui os parâmetros: `segmento:param` (ex.: `incidents:id`) tem prioridade sobre o nome do parâmetro. */
 function fill(path: string, orgId: string): string {
-  return path.replace(/:(\w+)/g, (_m, name: string) =>
-    name === 'orgId' ? orgId : (bResources[name] ?? randomUUID()),
-  );
+  return path.replace(/([\w-]+)\/:(\w+)/g, (_m, seg: string, name: string) => {
+    if (name === 'orgId') return `${seg}/${orgId}`;
+    return `${seg}/${bResources[`${seg}:${name}`] ?? bResources[name] ?? randomUUID()}`;
+  });
 }
 
 /**
@@ -139,6 +221,15 @@ const SAMPLE_BODIES: { match: RegExp; body: object }[] = [
     body: { qualification: 'ESSENTIAL', decidedAt: '2026-01-01' },
   },
   { match: /\/soa\/controls\/:controlId$/, body: { isApplicable: true } },
+  { match: /\/incidents\/:id\/timeline$/, body: { entryType: 'NOTE', content: 'IDOR' } },
+  { match: /\/policies\/:id\/versions$/, body: { contentMarkdown: 'Conteúdo de teste IDOR' } },
+  { match: /\/policy-versions\/:vid(\/addendum)?$/, body: { contentMarkdown: 'Conteúdo de teste IDOR' } },
+  { match: /\/activities\/:id\/vendors$/, body: { vendors: [] } },
+  { match: /\/activities\/:id\/controls$/, body: { organizationControlIds: [] } },
+  { match: /\/dpias\/:id\/dpo-opinion$/, body: { opinion: 'Parecer IDOR' } },
+  { match: /\/requests\/:id\/extend$/, body: { months: 1, reason: 'Motivo de teste IDOR' } },
+  { match: /\/vendors\/:id\/assessments$/, body: { responses: {} } },
+  { match: /\/vendors\/:id\/assurance-reports$/, body: { reportType: 'PENTEST' } },
 ];
 
 function send(method: string, url: string, token: string, headers: Record<string, string> = {}, path = '') {

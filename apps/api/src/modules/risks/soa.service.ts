@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -8,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { z } from 'zod';
+import { canonicalJson, sha256 } from '../../common/util/hash';
 import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
 import { organizationControls, organizations, soaSnapshots, users } from '../../db/generated/schema';
@@ -24,20 +24,7 @@ const THEMES: Record<string, string> = {
   'A.8': 'Tecnológicos',
 };
 
-/** JSON canónico (chaves ordenadas), para que o hash não dependa da ordem em que o jsonb devolve as chaves. */
-export function canonicalJson(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`;
-  if (v && typeof v === 'object') {
-    return `{${Object.keys(v)
-      .sort()
-      .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
-      .map((k) => `${JSON.stringify(k)}:${canonicalJson((v as Record<string, unknown>)[k])}`)
-      .join(',')}}`;
-  }
-  return JSON.stringify(v);
-}
-
-export const sha256 = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
+export { canonicalJson, sha256 };
 
 const csvCell = (v: unknown) => {
   const s = v === null || v === undefined ? '' : String(v);

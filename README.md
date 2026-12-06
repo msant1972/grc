@@ -11,7 +11,8 @@ Especificação: [docs/vciso3.md](docs/vciso3.md). Estado e decisões de impleme
 | 2 | Design system e shell da aplicação | ✅ Concluída |
 | 3 | Motor multi-referencial (ISO 27001 pivô, NIS2, SOC 2, RGPD), âmbito por entidade e matriz de rastreabilidade | ✅ Concluída |
 | 4 | Motor vCISO (enquadramento NIS2, diagnóstico CMMI, plano em 3 vagas), BIA, riscos 5×5, exceções e SoA | ✅ Concluída |
-| 5–7 | Governação, incidentes, privacidade, TPRM, evidências, auditorias, reporting e dashboards | Por fazer |
+| 5 | Governação (políticas, adendas, formação, revisão 9.3), sala de crise NIS2/RGPD, privacidade (RoPA, AIPD, pedidos de titulares) e TPRM | ✅ Concluída |
+| 6–7 | Evidências, auditorias, reporting e dashboards | Por fazer |
 | 8 | Deploy bare-metal (Nginx, PM2, TLS, backups) | Por fazer |
 
 ## Estrutura
@@ -21,7 +22,7 @@ apps/api   NestJS 11 + Drizzle (PostgreSQL), prefixo /api/v1
   db/migrations/   SQL — fonte de verdade do esquema (aplicado por ordem, imutável)
   db/catalog/      Catálogo normativo em JSON: referenciais, mapeamentos versionados para o pivô ISO 27001 e questionário vCISO
   src/db/generated Schema Drizzle gerado por introspeção (pnpm db:pull)
-  src/jobs/        Tarefas do worker (pg-boss), ex.: expiração das exceções
+  src/jobs/        Tarefas do worker (pg-boss): expiração das exceções e lembretes (formação, fornecedores, pedidos de titulares, revisões)
   test/            Vitest: RLS, imutabilidade, autenticação, RBAC, IDOR em todas as rotas
 apps/web   React 19 + Vite + Tailwind v4: login com MFA, shell (OrgSwitcher, banner de crise, sidebar RBAC, tema), estrutura societária
 deploy/db  Bootstrap dos roles e bases PostgreSQL

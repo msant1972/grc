@@ -3,6 +3,17 @@ import argon2 from 'argon2';
 import { Client } from 'pg';
 import { childPath } from '../modules/organizations/org-path';
 import { ARGON2_OPTIONS } from '../modules/auth/password';
+import { MfaCrypto } from '../modules/auth/mfa-crypto';
+import { addMonths, plan } from '../modules/incidents/deadlines';
+import { screenDpia } from '../modules/privacy/dpia-screening';
+import {
+  inherentRisk,
+  questionnaireScore,
+  residualRisk,
+  REVIEW_MONTHS,
+  tierOf,
+} from '../modules/vendors/vendor-tiering';
+import { canonicalJson, sha256 } from '../common/util/hash';
 import { importCatalog } from './catalog';
 
 /**
@@ -103,6 +114,8 @@ async function seedDemo(db: Client, password: string) {
     ['logistica.ciso@demo.local', 'CISO TechLogística', 'SUBSIDIARY_CISO', logistica, false],
     ['logistica.admin@demo.local', 'Admin TechLogística', 'SUBSIDIARY_ADMIN', logistica, true],
     ['retalho.ciso@demo.local', 'CISO Retalho', 'SUBSIDIARY_CISO', retalho, false],
+    ['logistica.dpo@demo.local', 'DPO TechLogística', 'DPO', logistica, false],
+    ['logistica.board@demo.local', 'Administradora TechLogística', 'ENTITY_BOARD_MEMBER', logistica, false],
   ];
   for (const [email, name, role, org, inherit] of users) {
     const id = await upsertUser(db, email, name, password);
@@ -138,6 +151,360 @@ async function seedDemo(db: Client, password: string) {
     console.log('[seed] referenciais e estados de demonstração');
   }
   await seedRiskDemo(db, { holding, logistica, retalho, armazens });
+  await seedPhase5Demo(db, { holding, logistica });
+}
+
+/** Fase 5: políticas, formação, incidente com prazos, privacidade e fornecedores (só na primeira execução). */
+async function seedPhase5Demo(db: Client, o: { holding: { id: string }; logistica: { id: string } }) {
+  const done = await db.query(`SELECT 1 FROM policies WHERE organization_id = $1 AND code = 'POL-GRP-001'`, [
+    o.holding.id,
+  ]);
+  if (done.rowCount) return;
+  const uid = async (email: string) =>
+    (await db.query<{ id: string }>('SELECT id FROM users WHERE email = $1', [email])).rows[0]!.id;
+  const hCiso = await uid('holding.ciso@demo.local');
+  const hAdmin = await uid('holding.admin@demo.local');
+  const lCiso = await uid('logistica.ciso@demo.local');
+  const lAdmin = await uid('logistica.admin@demo.local');
+  const lDpo = await uid('logistica.dpo@demo.local');
+  const lBoard = await uid('logistica.board@demo.local');
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+
+  // --- Políticas ---
+  const policy = async (
+    orgId: string,
+    code: string,
+    title: string,
+    scope: string,
+    content: string,
+    status: 'PUBLISHED' | 'IN_REVIEW',
+    approver: string,
+  ) => {
+    const p = await db.query<{ id: string }>(
+      `INSERT INTO policies (organization_id, code, title, scope, next_review_date) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [orgId, code, title, scope, status === 'PUBLISHED' ? day(addMonths(daysAgo(90), 12)) : null],
+    );
+    const published = status === 'PUBLISHED';
+    const hash = published
+      ? sha256(canonicalJson({ policyId: p.rows[0]!.id, code, versionNumber: '1.0', content }))
+      : null;
+    const v = await db.query<{ id: string }>(
+      `INSERT INTO policy_versions (organization_id, policy_id, version_number, content_markdown, status, sha256_hash, approved_by, approved_at, approval_ip, published_at, created_by, change_summary)
+       VALUES ($1, $2, '1.0', $3, $4, $5, $6, $7, $8, $7, $6, 'Versão inicial') RETURNING id`,
+      [
+        orgId,
+        p.rows[0]!.id,
+        content,
+        status,
+        hash,
+        published ? approver : null,
+        published ? daysAgo(90).toISOString() : null,
+        published ? '127.0.0.1' : null,
+      ],
+    );
+    return v.rows[0]!.id;
+  };
+  const grp = await policy(
+    o.holding.id,
+    'POL-GRP-001',
+    'Política de Segurança da Informação do Grupo',
+    'MANDATORY_GROUP',
+    '# Política de Segurança da Informação\n\n1. A segurança da informação é responsabilidade de todos.\n2. O acesso é concedido pelo princípio do menor privilégio.\n3. Os incidentes são reportados de imediato à equipa de resposta.',
+    'PUBLISHED',
+    hCiso,
+  );
+  await policy(
+    o.holding.id,
+    'POL-GRP-002',
+    'Política de Uso Aceitável',
+    'MANDATORY_GROUP',
+    '# Uso aceitável\n\nRegras de utilização dos sistemas do grupo.',
+    'IN_REVIEW',
+    hCiso,
+  );
+  const local = await policy(
+    o.logistica.id,
+    'POL-TL-001',
+    'Controlo de Acessos — TechLogística',
+    'LOCAL',
+    '# Controlo de acessos\n\nMFA obrigatório em todos os acessos remotos e privilegiados; revisão trimestral de acessos.',
+    'PUBLISHED',
+    lCiso,
+  );
+  for (const [vid, users] of [
+    [grp, [lCiso, lAdmin, lDpo, lBoard]],
+    [local, [lCiso, lAdmin, lDpo, lBoard]],
+  ] as const) {
+    for (const u of users)
+      await db.query(
+        `INSERT INTO policy_acknowledgments (policy_version_id, organization_id, user_id, is_board_member, acknowledged_at, requested_at)
+         VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`,
+        [
+          vid,
+          o.logistica.id,
+          u,
+          u === lBoard,
+          u === lCiso || u === lAdmin ? daysAgo(60).toISOString() : null,
+          daysAgo(80).toISOString(),
+        ],
+      );
+  }
+
+  // --- Formação e objetivos ---
+  const training: Array<[string, string, string, Date | null, string | null]> = [
+    [
+      lBoard,
+      'Cibersegurança para órgãos de direção (NIS2 Art. 20.º)',
+      'BOARD',
+      daysAgo(200),
+      day(addMonths(daysAgo(200), 12)),
+    ],
+    [lCiso, 'Sensibilização anual 2026', 'STAFF', daysAgo(30), day(addMonths(daysAgo(30), 12))],
+    [lAdmin, 'Sensibilização anual 2025', 'STAFF', daysAgo(345), day(addMonths(daysAgo(345), 12))],
+    [lDpo, 'Gestão privilegiada de sistemas', 'PRIVILEGED_IT', null, null],
+  ];
+  for (const [u, course, aud, at, until] of training)
+    await db.query(
+      `INSERT INTO training_records (organization_id, user_id, course_name, audience, completed_at, valid_until, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [o.logistica.id, u, course, aud, at?.toISOString() ?? null, until, lCiso],
+    );
+  await db.query(
+    `INSERT INTO security_objectives (organization_id, title, kpi_code, target_value, current_value, owner_user_id, due_date, status) VALUES
+     ($1, 'MFA em 100% dos acessos remotos', 'KPI-MFA', 100, 82, $2, $3, 'AT_RISK'),
+     ($1, 'Formação anual de todos os colaboradores', 'KPI-TRAIN', 100, 75, $2, $3, 'ON_TRACK')`,
+    [o.logistica.id, lCiso, day(addMonths(new Date(), 4))],
+  );
+  await db.query(`UPDATE organizations SET cyber_officer_user_id = $2, contact_point = $3 WHERE id = $1`, [
+    o.logistica.id,
+    lCiso,
+    JSON.stringify({ name: 'SOC TechLogística', email: 'soc@techlogistica.demo', phone: '+351 210 000 000' }),
+  ]);
+
+  // --- Incidente significativo em curso (prazos NIS2 a decorrer) ---
+  const aware = new Date(Date.now() - 10 * 3_600_000);
+  const detected = new Date(aware.getTime() - 30 * 60_000);
+  const inc = await db.query<{ id: string }>(
+    `INSERT INTO security_incidents (organization_id, title, description, severity, significance_criteria, is_nis2_significant, detected_at, aware_at, status, created_by, triaged_at, malicious_suspected)
+     VALUES ($1, 'Ransomware no sistema de gestão de frota', 'Cifra de servidores do TMS; operações de expedição afetadas.', 'CRITICAL',
+             '{"severeDisruption": true, "financialLoss": true, "considerableDamage": false}', true, $2, $3, 'OPEN', $4, $3, true) RETURNING id`,
+    [o.logistica.id, detected.toISOString(), aware.toISOString(), lCiso],
+  );
+  const facts = {
+    profile: 'PT' as const,
+    classification: 'ESSENTIAL',
+    trustServiceProvider: false,
+    isNis2Significant: true,
+    isPersonalDataBreach: false,
+    gdprRiskLevel: null,
+    gdprRole: 'CONTROLLER' as const,
+    detectedAt: detected,
+    awareAt: aware,
+    impactEndedAt: null,
+    resolvedAt: null,
+    submitted: {},
+  };
+  for (const p of plan(facts))
+    await db.query(
+      `INSERT INTO incident_submissions (incident_id, organization_id, regime, stage, recipient, due_at, payload) VALUES ($1, $2, $3, $4, $5, $6, '{}')`,
+      [inc.rows[0]!.id, o.logistica.id, p.regime, p.stage, p.recipient, p.dueAt?.toISOString() ?? null],
+    );
+  const ew = plan(facts).find((p) => p.stage === 'EARLY_WARNING')!;
+  const nt = plan(facts).find((p) => p.stage === 'NOTIFICATION')!;
+  await db.query(
+    `UPDATE security_incidents SET early_warning_due_at = $2, notification_due_at = $3 WHERE id = $1`,
+    [inc.rows[0]!.id, ew.dueAt!.toISOString(), nt.dueAt!.toISOString()],
+  );
+  for (const [type, content, meta] of [
+    ['STATUS_CHANGE', 'Incidente registado', { event: 'CREATED' }],
+    ['CONTAINMENT', 'Servidores do TMS isolados da rede; contas de serviço suspensas.', null],
+    ['IOC', 'Hash do executável: 3f1a…; domínio C2 update-cdn[.]example', null],
+    ['STATUS_CHANGE', 'Escalado à gestão de segurança do grupo', { event: 'ESCALATED' }],
+  ] as const)
+    await db.query(
+      `INSERT INTO incident_timeline_entries (organization_id, incident_id, entry_type, content, metadata, created_by) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [o.logistica.id, inc.rows[0]!.id, type, content, meta ? JSON.stringify(meta) : null, lCiso],
+    );
+
+  // --- Privacidade ---
+  const activity = async (
+    name: string,
+    purposes: string,
+    basis: string,
+    subjects: string[],
+    data: string[],
+    special: boolean,
+    retention: string,
+    screening: Record<string, boolean>,
+  ) => {
+    const r = await db.query<{ id: string }>(
+      `INSERT INTO processing_activities (organization_id, name, role, purposes, lawful_basis, data_subject_categories, personal_data_categories, special_categories, retention_period, dpia_screening, dpia_required, owner_user_id)
+       VALUES ($1, $2, 'CONTROLLER', $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+      [
+        o.logistica.id,
+        name,
+        purposes,
+        basis,
+        subjects,
+        data,
+        special,
+        retention,
+        JSON.stringify(screening),
+        screenDpia(screening).required || special,
+        lDpo,
+      ],
+    );
+    return r.rows[0]!.id;
+  };
+  await activity(
+    'Gestão de recursos humanos',
+    'Processamento salarial e gestão de pessoal',
+    'LEGAL_OBLIGATION',
+    ['Trabalhadores'],
+    ['Identificação', 'Dados bancários', 'Saúde (baixas)'],
+    true,
+    '10 anos após cessação',
+    { VULNERABLE_SUBJECTS: true },
+  );
+  const gps = await activity(
+    'Geolocalização da frota',
+    'Gestão de rotas e segurança dos motoristas',
+    'LEGITIMATE_INTERESTS',
+    ['Motoristas'],
+    ['Localização GPS', 'Identificação'],
+    false,
+    '12 meses',
+    { SYSTEMATIC_MONITORING: true, VULNERABLE_SUBJECTS: true, LARGE_SCALE: true },
+  );
+  await db.query(
+    `INSERT INTO dpias (organization_id, processing_activity_id, title, necessity_assessment, risks_to_rights, mitigation_measures, residual_risk, status, created_by)
+     VALUES ($1, $2, 'AIPD — Geolocalização da frota', 'Necessária para a segurança e eficiência operacional; alternativas menos intrusivas avaliadas.',
+             '[{"risk":"Monitorização fora do horário de trabalho","likelihood":"MEDIUM","severity":"HIGH"}]',
+             'Desativação automática fora do horário; acesso restrito; retenção de 12 meses.', 'MEDIUM', 'IN_REVIEW', $3)`,
+    [o.logistica.id, gps, lDpo],
+  );
+  const keyFile = process.env.MFA_KEY_FILE;
+  const dsrId = randomUUID();
+  const received = daysAgo(24);
+  await db.query(
+    `INSERT INTO data_subject_requests (id, organization_id, request_type, requester_reference, requester_details_enc, received_at, due_at, status, assignee_id)
+     VALUES ($1, $2, 'ACCESS', 'DSR-2026-014', $3, $4, $5, 'IN_PROGRESS', $6)`,
+    [
+      dsrId,
+      o.logistica.id,
+      keyFile
+        ? new MfaCrypto(keyFile).encrypt(
+            JSON.stringify({ name: 'Titular de demonstração', email: 'titular@exemplo.demo' }),
+            `dsr:${dsrId}`,
+          )
+        : null,
+      received.toISOString(),
+      addMonths(received, 1).toISOString(),
+      lDpo,
+    ],
+  );
+
+  // --- Fornecedores ---
+  const vendor = async (
+    orgId: string,
+    name: string,
+    cat: string,
+    dims: [number, number, number],
+    shared: boolean,
+    personal: boolean,
+    clauses: object,
+  ) => {
+    const d = { dataAccessLevel: dims[0], operationalDependency: dims[1], networkAccess: dims[2] };
+    const tier = tierOf(d);
+    const r = await db.query<{ id: string }>(
+      `INSERT INTO vendors (organization_id, name, service_category, is_group_shared, tier, inherent_risk_score, data_access_level, operational_dependency, network_access, processes_personal_data, contract_clauses_status, status, next_review_date)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'ACTIVE', $12) RETURNING id`,
+      [
+        orgId,
+        name,
+        cat,
+        shared,
+        tier,
+        inherentRisk(d),
+        dims[0],
+        dims[1],
+        dims[2],
+        personal,
+        JSON.stringify(clauses),
+        day(addMonths(daysAgo(30), REVIEW_MONTHS[tier])),
+      ],
+    );
+    return { id: r.rows[0]!.id, inherent: inherentRisk(d) };
+  };
+  const cloud = await vendor(o.holding.id, 'CloudCo Portugal', 'Cloud IaaS', [5, 5, 4], true, true, {
+    INCIDENT_NOTIFICATION: { present: true, hours: 12 },
+    RIGHT_TO_AUDIT: { present: true },
+    SECURITY_REQUIREMENTS: { present: true },
+    SUBCONTRACTING: { present: true },
+    BUSINESS_CONTINUITY: { present: true },
+    EXIT_STRATEGY: { present: true },
+    VULNERABILITY_DISCLOSURE: { present: true },
+    DPA_ART28: { present: true },
+  });
+  const answers = {
+    GOVERNANCE: 'YES',
+    CERTIFICATION: 'YES',
+    ACCESS_CONTROL: 'YES',
+    ENCRYPTION: 'YES',
+    VULN_MGMT: 'PARTIAL',
+    INCIDENT_RESPONSE: 'YES',
+    BCP: 'YES',
+    SUPPLY_CHAIN: 'PARTIAL',
+    PRIVACY: 'YES',
+  } as const;
+  const score = questionnaireScore(answers);
+  await db.query(
+    `INSERT INTO vendor_assessments (organization_id, vendor_id, questionnaire_name, responses, calculated_score, reviewed_by, completed_at) VALUES ($1, $2, 'Questionário base de segurança', $3, $4, $5, $6)`,
+    [
+      o.holding.id,
+      cloud.id,
+      JSON.stringify({ answers, notes: null }),
+      score,
+      hCiso,
+      daysAgo(30).toISOString(),
+    ],
+  );
+  await db.query(
+    `INSERT INTO vendor_assurance_reports (organization_id, vendor_id, report_type, issuer, period_start, period_end, valid_until, opinion, cuecs, reviewed_by, reviewed_at) VALUES
+     ($1, $2, 'SOC2_TYPE_II', 'Auditora Independente', $3, $4, $5, 'UNQUALIFIED', $6, $7, now()),
+     ($1, $2, 'ISO27001_CERTIFICATE', 'Entidade Certificadora', NULL, NULL, $8, NULL, '[]', $7, now())`,
+    [
+      o.holding.id,
+      cloud.id,
+      day(daysAgo(400)),
+      day(daysAgo(35)),
+      day(addMonths(daysAgo(35), 12)),
+      JSON.stringify([
+        { description: 'Gestão dos utilizadores e MFA nas contas do cliente', implemented: true },
+        { description: 'Cifra dos dados com chaves geridas pelo cliente', implemented: false },
+      ]),
+      hCiso,
+      day(new Date(Date.now() + 45 * 86_400_000)),
+    ],
+  );
+  await db.query(
+    `UPDATE vendors SET residual_risk_score = $2, has_iso27001 = true, has_soc2 = true, owner_user_id = $3 WHERE id = $1`,
+    [cloud.id, residualRisk(cloud.inherent, score), hAdmin],
+  );
+  await vendor(o.logistica.id, 'TransRoute SaaS', 'Software de gestão de rotas', [3, 4, 2], false, true, {
+    INCIDENT_NOTIFICATION: { present: true, hours: 72 },
+    SECURITY_REQUIREMENTS: { present: true },
+  });
+  await vendor(o.logistica.id, 'Limpezas Industriais Lda.', 'Serviços de limpeza', [1, 2, 1], false, false, {
+    SECURITY_REQUIREMENTS: { present: true },
+  });
+  await db.query(
+    `INSERT INTO processing_activity_vendors (organization_id, processing_activity_id, vendor_id, dpa_signed) VALUES ($1, $2, $3, true)`,
+    [o.logistica.id, gps, cloud.id],
+  );
+  console.log(
+    '[seed] Fase 5: políticas, formação, incidente NIS2, privacidade e fornecedores de demonstração',
+  );
 }
 
 /** Fase 4: dimensão das entidades, BIA, ativos e riscos de demonstração na TechLogística (só na primeira execução). */

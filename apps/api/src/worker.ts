@@ -3,6 +3,7 @@ import { Client } from 'pg';
 import { PgBoss } from 'pg-boss';
 import { loadConfig } from './config';
 import { expireExceptions } from './jobs/exceptions-expiry';
+import { sendReminders } from './jobs/governance-reminders';
 
 /**
  * Processo worker (PM2 fork, 1 instância): único sítio onde correm tarefas agendadas e assíncronas.
@@ -37,6 +38,16 @@ async function main() {
   });
   // Recupera o atraso no arranque (ex.: servidor desligado à hora agendada).
   await boss.send(EXCEPTIONS, {});
+
+  // Lembretes de governação, privacidade e fornecedores (07:30).
+  const REMINDERS = 'governance-reminders';
+  await boss.createQueue(REMINDERS);
+  await boss.schedule(REMINDERS, '30 7 * * *', null, { tz: 'Europe/Lisbon' });
+  await boss.work(REMINDERS, async () => {
+    const r = await asSystem(sendReminders);
+    console.log(`[worker] lembretes: ${JSON.stringify(r)}`);
+  });
+  await boss.send(REMINDERS, {});
 
   const stop = async () => {
     await boss.stop({ graceful: true });

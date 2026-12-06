@@ -23,6 +23,7 @@ export const USERS = {
   aAdmin: { email: 'a.admin@test.local', role: 'SUBSIDIARY_ADMIN', org: 'A', inherit: true },
   aCiso: { email: 'a.ciso@test.local', role: 'SUBSIDIARY_CISO', org: 'A', inherit: false },
   aOwner: { email: 'a.owner@test.local', role: 'CONTROL_OWNER', org: 'A', inherit: false },
+  aDpo: { email: 'a.dpo@test.local', role: 'DPO', org: 'A', inherit: false },
   bAdmin: { email: 'b.admin@test.local', role: 'SUBSIDIARY_ADMIN', org: 'B', inherit: true },
   bCiso: { email: 'b.ciso@test.local', role: 'SUBSIDIARY_CISO', org: 'B', inherit: false },
 } as const;

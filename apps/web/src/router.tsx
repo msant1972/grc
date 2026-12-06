@@ -1,6 +1,11 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { FrameworksPage } from './features/frameworks/FrameworksPage';
+import { GovernancePage } from './features/governance/GovernancePage';
+import { IncidentsPage } from './features/incidents/IncidentsPage';
+import { PoliciesPage } from './features/policies/PoliciesPage';
+import { PrivacyPage } from './features/privacy/PrivacyPage';
+import { VendorsPage } from './features/vendors/VendorsPage';
 import { AssetsPage } from './features/risks/AssetsPage';
 import { ExceptionsPage } from './features/risks/ExceptionsPage';
 import { RisksPage } from './features/risks/RisksPage';
@@ -31,6 +36,11 @@ const IMPLEMENTED = new Set([
   '/risk-quantification',
   '/soa',
   '/tasks',
+  '/policies',
+  '/governance',
+  '/incidents',
+  '/privacy',
+  '/vendors',
 ]);
 
 export const router = createBrowserRouter([
@@ -48,6 +58,11 @@ export const router = createBrowserRouter([
       { path: 'risk-quantification', element: <ExceptionsPage /> },
       { path: 'soa', element: <SoaPage /> },
       { path: 'tasks', element: <TasksPage /> },
+      { path: 'policies', element: <PoliciesPage /> },
+      { path: 'governance', element: <GovernancePage /> },
+      { path: 'incidents', element: <IncidentsPage /> },
+      { path: 'privacy', element: <PrivacyPage /> },
+      { path: 'vendors', element: <VendorsPage /> },
       ...ALL_NAV_ITEMS.filter((i) => !IMPLEMENTED.has(i.to)).map((i) => ({
         path: i.to.slice(1),
         element: <ComingSoon />,

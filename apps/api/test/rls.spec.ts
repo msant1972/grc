@@ -109,19 +109,26 @@ describe('Row-Level Security (vciso_app)', () => {
     const { org } = await fixtureIds();
     await asApp((db) =>
       withCtx(db, { orgIds: [org.A], ancestors: [org.H] }, async () => {
-        const vendors = await db.query<{ name: string }>('SELECT name FROM vendors');
-        expect(vendors.rows.map((v) => v.name)).toEqual(['Fornecedor Partilhado']);
+        // Outros testes criam dados próprios em A: verifica-se a inclusão/exclusão dos registos da Holding.
+        const vendors = (await db.query<{ name: string }>('SELECT name FROM vendors')).rows.map(
+          (v) => v.name,
+        );
+        expect(vendors).toContain('Fornecedor Partilhado');
+        expect(vendors).not.toContain('Fornecedor Interno H');
 
-        const policies = await db.query<{ code: string }>('SELECT code FROM policies');
-        expect(policies.rows.map((p) => p.code)).toEqual(['POL-GRP-01']);
+        const policies = (await db.query<{ code: string }>('SELECT code FROM policies')).rows.map(
+          (p) => p.code,
+        );
+        expect(policies).toContain('POL-GRP-01');
+        expect(policies).not.toContain('POL-H-LOCAL');
 
         const versions = await db.query<{ version_number: string }>(
-          'SELECT version_number FROM policy_versions',
+          `SELECT v.version_number FROM policy_versions v JOIN policies p ON p.id = v.policy_id WHERE p.code = 'POL-GRP-01'`,
         );
         expect(versions.rows.map((v) => v.version_number)).toEqual(['1.0']);
 
         // Leitura partilhada não dá escrita
-        const upd = await db.query(`UPDATE vendors SET name = 'x'`);
+        const upd = await db.query(`UPDATE vendors SET name = 'x' WHERE organization_id = $1`, [org.H]);
         expect(upd.rowCount).toBe(0);
       }),
     );

@@ -14,26 +14,25 @@ import {
   policies,
   controlTests,
   audits,
-  evidences,
-  managementReviews,
-  policyAcknowledgments,
   policyVersions,
   policyLocalAddenda,
-  securityIncidents,
+  policyAcknowledgments,
+  evidences,
+  managementReviews,
   securityObjectives,
   evidenceCollectors,
+  securityIncidents,
   incidentSubmissions,
+  processingActivities,
+  dpias,
   auditRequests,
   dataSubjectRequests,
-  dpias,
-  processingActivities,
   organizationFrameworks,
-  userOrganizationRoles,
   securityFindings,
   remediationTasks,
   assets,
+  userOrganizationRoles,
   soaSnapshots,
-  trainingRecords,
   incidentTimelineEntries,
   vendorAssessments,
   vendors,
@@ -42,12 +41,14 @@ import {
   externalAssets,
   riskQuantifications,
   securityRatings,
-  notifications,
   kpiDefinitions,
   kpiMeasurements,
   reportDefinitions,
   reportRuns,
   nis2ScopingAssessments,
+  trainingRecords,
+  notifications,
+  vendorAssuranceReports,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -75,42 +76,43 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   controlExceptions: many(controlExceptions),
   controlTests: many(controlTests),
   policies: many(policies),
-  managementReviews: many(managementReviews),
-  policyAcknowledgments: many(policyAcknowledgments),
-  policyLocalAddenda: many(policyLocalAddenda),
   policyVersions: many(policyVersions),
-  securityIncidents: many(securityIncidents),
+  policyLocalAddenda: many(policyLocalAddenda),
+  policyAcknowledgments: many(policyAcknowledgments),
+  managementReviews: many(managementReviews),
   securityObjectives: many(securityObjectives),
   evidenceCollectors: many(evidenceCollectors),
   evidences: many(evidences),
   incidentSubmissions: many(incidentSubmissions),
+  processingActivities: many(processingActivities),
+  dpias: many(dpias),
   auditRequests: many(auditRequests),
   audits: many(audits),
   dataSubjectRequests: many(dataSubjectRequests),
-  dpias: many(dpias),
-  processingActivities: many(processingActivities),
   organizationFrameworks: many(organizationFrameworks),
-  userOrganizationRoles: many(userOrganizationRoles),
   remediationTasks: many(remediationTasks),
   risks: many(risks),
+  userOrganizationRoles: many(userOrganizationRoles),
   soaSnapshots: many(soaSnapshots),
-  trainingRecords: many(trainingRecords),
   incidentTimelineEntries: many(incidentTimelineEntries),
   vendorAssessments: many(vendorAssessments),
-  vendors: many(vendors),
   auditFindings: many(auditFindings),
   complianceSnapshots: many(complianceSnapshots),
   externalAssets: many(externalAssets),
   riskQuantifications: many(riskQuantifications),
   securityFindings: many(securityFindings),
   securityRatings: many(securityRatings),
-  notifications: many(notifications),
   kpiDefinitions: many(kpiDefinitions),
   assets: many(assets),
   kpiMeasurements: many(kpiMeasurements),
   reportDefinitions: many(reportDefinitions),
   reportRuns: many(reportRuns),
   nis2ScopingAssessments: many(nis2ScopingAssessments),
+  trainingRecords: many(trainingRecords),
+  securityIncidents: many(securityIncidents),
+  notifications: many(notifications),
+  vendors: many(vendors),
+  vendorAssuranceReports: many(vendorAssuranceReports),
   controlEvidences: many(controlEvidences),
   processingActivityControls: many(processingActivityControls),
   riskControlLinks: many(riskControlLinks),
@@ -130,25 +132,38 @@ export const usersRelations = relations(users, ({ many }) => ({
     relationName: 'controlExceptions_requestedBy_users_id',
   }),
   controlTests: many(controlTests),
-  managementReviews: many(managementReviews),
-  policyAcknowledgments: many(policyAcknowledgments),
-  policyLocalAddenda: many(policyLocalAddenda),
   policyVersions_approvedBy: many(policyVersions, {
     relationName: 'policyVersions_approvedBy_users_id',
   }),
   policyVersions_createdBy: many(policyVersions, {
     relationName: 'policyVersions_createdBy_users_id',
   }),
-  securityIncidents: many(securityIncidents),
+  policyLocalAddenda_approvedBy: many(policyLocalAddenda, {
+    relationName: 'policyLocalAddenda_approvedBy_users_id',
+  }),
+  policyLocalAddenda_createdBy: many(policyLocalAddenda, {
+    relationName: 'policyLocalAddenda_createdBy_users_id',
+  }),
+  policyAcknowledgments: many(policyAcknowledgments),
+  managementReviews_approvedBy: many(managementReviews, {
+    relationName: 'managementReviews_approvedBy_users_id',
+  }),
+  managementReviews_createdBy: many(managementReviews, {
+    relationName: 'managementReviews_createdBy_users_id',
+  }),
   securityObjectives: many(securityObjectives),
   evidences: many(evidences),
   incidentSubmissions: many(incidentSubmissions),
+  processingActivities: many(processingActivities),
+  dpias_approvedBy: many(dpias, {
+    relationName: 'dpias_approvedBy_users_id',
+  }),
+  dpias_createdBy: many(dpias, {
+    relationName: 'dpias_createdBy_users_id',
+  }),
   auditRequests: many(auditRequests),
   audits: many(audits),
   dataSubjectRequests: many(dataSubjectRequests),
-  dpias: many(dpias),
-  processingActivities: many(processingActivities),
-  userOrganizationRoles: many(userOrganizationRoles),
   remediationTasks: many(remediationTasks),
   risks_acceptedBy: many(risks, {
     relationName: 'risks_acceptedBy_users_id',
@@ -159,17 +174,26 @@ export const usersRelations = relations(users, ({ many }) => ({
   risks_ownerUserId: many(risks, {
     relationName: 'risks_ownerUserId_users_id',
   }),
+  userOrganizationRoles: many(userOrganizationRoles),
   soaSnapshots: many(soaSnapshots),
-  trainingRecords: many(trainingRecords),
   incidentTimelineEntries: many(incidentTimelineEntries),
   vendorAssessments: many(vendorAssessments),
   auditFindings: many(auditFindings),
   riskQuantifications: many(riskQuantifications),
-  notifications: many(notifications),
   assets: many(assets),
   reportDefinitions: many(reportDefinitions),
   reportRuns: many(reportRuns),
   nis2ScopingAssessments: many(nis2ScopingAssessments),
+  trainingRecords_createdBy: many(trainingRecords, {
+    relationName: 'trainingRecords_createdBy_users_id',
+  }),
+  trainingRecords_userId: many(trainingRecords, {
+    relationName: 'trainingRecords_userId_users_id',
+  }),
+  securityIncidents: many(securityIncidents),
+  notifications: many(notifications),
+  vendors: many(vendors),
+  vendorAssuranceReports: many(vendorAssuranceReports),
 }));
 
 export const userSessionsRelations = relations(userSessions, ({ one, many }) => ({
@@ -266,6 +290,7 @@ export const businessProcessesRelations = relations(businessProcesses, ({ one, m
   processingActivities: many(processingActivities),
   riskQuantifications: many(riskQuantifications),
   assets: many(assets),
+  vendors: many(vendors),
 }));
 
 export const organizationControlsRelations = relations(organizationControls, ({ one, many }) => ({
@@ -394,54 +419,7 @@ export const auditsRelations = relations(audits, ({ one, many }) => ({
   auditFindings: many(auditFindings),
 }));
 
-export const managementReviewsRelations = relations(managementReviews, ({ one }) => ({
-  evidence: one(evidences, {
-    fields: [managementReviews.minutesEvidenceId],
-    references: [evidences.id],
-  }),
-  user: one(users, {
-    fields: [managementReviews.approvedBy],
-    references: [users.id],
-  }),
-  organization: one(organizations, {
-    fields: [managementReviews.organizationId],
-    references: [organizations.id],
-  }),
-}));
-
-export const evidencesRelations = relations(evidences, ({ one, many }) => ({
-  managementReviews: many(managementReviews),
-  organization: one(organizations, {
-    fields: [evidences.organizationId],
-    references: [organizations.id],
-  }),
-  user: one(users, {
-    fields: [evidences.uploadedBy],
-    references: [users.id],
-  }),
-  trainingRecords: many(trainingRecords),
-  externalAssets: many(externalAssets),
-  controlEvidences: many(controlEvidences),
-}));
-
-export const policyAcknowledgmentsRelations = relations(policyAcknowledgments, ({ one }) => ({
-  organization: one(organizations, {
-    fields: [policyAcknowledgments.organizationId],
-    references: [organizations.id],
-  }),
-  policyVersion: one(policyVersions, {
-    fields: [policyAcknowledgments.policyVersionId],
-    references: [policyVersions.id],
-  }),
-  user: one(users, {
-    fields: [policyAcknowledgments.userId],
-    references: [users.id],
-  }),
-}));
-
 export const policyVersionsRelations = relations(policyVersions, ({ one, many }) => ({
-  policyAcknowledgments: many(policyAcknowledgments),
-  policyLocalAddenda: many(policyLocalAddenda),
   user_approvedBy: one(users, {
     fields: [policyVersions.approvedBy],
     references: [users.id],
@@ -460,12 +438,20 @@ export const policyVersionsRelations = relations(policyVersions, ({ one, many })
     fields: [policyVersions.organizationId],
     references: [policies.id],
   }),
+  policyLocalAddenda: many(policyLocalAddenda),
+  policyAcknowledgments: many(policyAcknowledgments),
 }));
 
 export const policyLocalAddendaRelations = relations(policyLocalAddenda, ({ one }) => ({
-  user: one(users, {
+  user_approvedBy: one(users, {
     fields: [policyLocalAddenda.approvedBy],
     references: [users.id],
+    relationName: 'policyLocalAddenda_approvedBy_users_id',
+  }),
+  user_createdBy: one(users, {
+    fields: [policyLocalAddenda.createdBy],
+    references: [users.id],
+    relationName: 'policyLocalAddenda_createdBy_users_id',
   }),
   organization: one(organizations, {
     fields: [policyLocalAddenda.organizationId],
@@ -477,17 +463,55 @@ export const policyLocalAddendaRelations = relations(policyLocalAddenda, ({ one 
   }),
 }));
 
-export const securityIncidentsRelations = relations(securityIncidents, ({ one, many }) => ({
-  user: one(users, {
-    fields: [securityIncidents.createdBy],
-    references: [users.id],
-  }),
+export const policyAcknowledgmentsRelations = relations(policyAcknowledgments, ({ one }) => ({
   organization: one(organizations, {
-    fields: [securityIncidents.organizationId],
+    fields: [policyAcknowledgments.organizationId],
     references: [organizations.id],
   }),
-  incidentSubmissions: many(incidentSubmissions),
-  incidentTimelineEntries: many(incidentTimelineEntries),
+  policyVersion: one(policyVersions, {
+    fields: [policyAcknowledgments.policyVersionId],
+    references: [policyVersions.id],
+  }),
+  user: one(users, {
+    fields: [policyAcknowledgments.userId],
+    references: [users.id],
+  }),
+}));
+
+export const managementReviewsRelations = relations(managementReviews, ({ one }) => ({
+  evidence: one(evidences, {
+    fields: [managementReviews.minutesEvidenceId],
+    references: [evidences.id],
+  }),
+  user_approvedBy: one(users, {
+    fields: [managementReviews.approvedBy],
+    references: [users.id],
+    relationName: 'managementReviews_approvedBy_users_id',
+  }),
+  user_createdBy: one(users, {
+    fields: [managementReviews.createdBy],
+    references: [users.id],
+    relationName: 'managementReviews_createdBy_users_id',
+  }),
+  organization: one(organizations, {
+    fields: [managementReviews.organizationId],
+    references: [organizations.id],
+  }),
+}));
+
+export const evidencesRelations = relations(evidences, ({ one, many }) => ({
+  managementReviews: many(managementReviews),
+  organization: one(organizations, {
+    fields: [evidences.organizationId],
+    references: [organizations.id],
+  }),
+  user: one(users, {
+    fields: [evidences.uploadedBy],
+    references: [users.id],
+  }),
+  externalAssets: many(externalAssets),
+  trainingRecords: many(trainingRecords),
+  controlEvidences: many(controlEvidences),
 }));
 
 export const securityObjectivesRelations = relations(securityObjectives, ({ one }) => ({
@@ -527,6 +551,58 @@ export const incidentSubmissionsRelations = relations(incidentSubmissions, ({ on
   }),
 }));
 
+export const securityIncidentsRelations = relations(securityIncidents, ({ one, many }) => ({
+  incidentSubmissions: many(incidentSubmissions),
+  incidentTimelineEntries: many(incidentTimelineEntries),
+  user: one(users, {
+    fields: [securityIncidents.createdBy],
+    references: [users.id],
+  }),
+  organization: one(organizations, {
+    fields: [securityIncidents.organizationId],
+    references: [organizations.id],
+  }),
+}));
+
+export const processingActivitiesRelations = relations(processingActivities, ({ one, many }) => ({
+  businessProcess: one(businessProcesses, {
+    fields: [processingActivities.businessProcessId],
+    references: [businessProcesses.id],
+  }),
+  organization: one(organizations, {
+    fields: [processingActivities.organizationId],
+    references: [organizations.id],
+  }),
+  user: one(users, {
+    fields: [processingActivities.ownerUserId],
+    references: [users.id],
+  }),
+  dpias: many(dpias),
+  processingActivityControls: many(processingActivityControls),
+  processingActivityVendors: many(processingActivityVendors),
+}));
+
+export const dpiasRelations = relations(dpias, ({ one }) => ({
+  user_approvedBy: one(users, {
+    fields: [dpias.approvedBy],
+    references: [users.id],
+    relationName: 'dpias_approvedBy_users_id',
+  }),
+  user_createdBy: one(users, {
+    fields: [dpias.createdBy],
+    references: [users.id],
+    relationName: 'dpias_createdBy_users_id',
+  }),
+  organization: one(organizations, {
+    fields: [dpias.organizationId],
+    references: [organizations.id],
+  }),
+  processingActivity: one(processingActivities, {
+    fields: [dpias.processingActivityId],
+    references: [processingActivities.id],
+  }),
+}));
+
 export const auditRequestsRelations = relations(auditRequests, ({ one }) => ({
   user: one(users, {
     fields: [auditRequests.assigneeId],
@@ -557,39 +633,6 @@ export const dataSubjectRequestsRelations = relations(dataSubjectRequests, ({ on
   }),
 }));
 
-export const dpiasRelations = relations(dpias, ({ one }) => ({
-  user: one(users, {
-    fields: [dpias.approvedBy],
-    references: [users.id],
-  }),
-  organization: one(organizations, {
-    fields: [dpias.organizationId],
-    references: [organizations.id],
-  }),
-  processingActivity: one(processingActivities, {
-    fields: [dpias.processingActivityId],
-    references: [processingActivities.id],
-  }),
-}));
-
-export const processingActivitiesRelations = relations(processingActivities, ({ one, many }) => ({
-  dpias: many(dpias),
-  businessProcess: one(businessProcesses, {
-    fields: [processingActivities.businessProcessId],
-    references: [businessProcesses.id],
-  }),
-  organization: one(organizations, {
-    fields: [processingActivities.organizationId],
-    references: [organizations.id],
-  }),
-  user: one(users, {
-    fields: [processingActivities.ownerUserId],
-    references: [users.id],
-  }),
-  processingActivityControls: many(processingActivityControls),
-  processingActivityVendors: many(processingActivityVendors),
-}));
-
 export const organizationFrameworksRelations = relations(organizationFrameworks, ({ one }) => ({
   framework: one(frameworks, {
     fields: [organizationFrameworks.frameworkId],
@@ -598,17 +641,6 @@ export const organizationFrameworksRelations = relations(organizationFrameworks,
   organization: one(organizations, {
     fields: [organizationFrameworks.organizationId],
     references: [organizations.id],
-  }),
-}));
-
-export const userOrganizationRolesRelations = relations(userOrganizationRoles, ({ one }) => ({
-  organization: one(organizations, {
-    fields: [userOrganizationRoles.organizationId],
-    references: [organizations.id],
-  }),
-  user: one(users, {
-    fields: [userOrganizationRoles.userId],
-    references: [users.id],
   }),
 }));
 
@@ -671,6 +703,17 @@ export const assetsRelations = relations(assets, ({ one, many }) => ({
   }),
 }));
 
+export const userOrganizationRolesRelations = relations(userOrganizationRoles, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [userOrganizationRoles.organizationId],
+    references: [organizations.id],
+  }),
+  user: one(users, {
+    fields: [userOrganizationRoles.userId],
+    references: [users.id],
+  }),
+}));
+
 export const soaSnapshotsRelations = relations(soaSnapshots, ({ one }) => ({
   user: one(users, {
     fields: [soaSnapshots.approvedBy],
@@ -679,21 +722,6 @@ export const soaSnapshotsRelations = relations(soaSnapshots, ({ one }) => ({
   organization: one(organizations, {
     fields: [soaSnapshots.organizationId],
     references: [organizations.id],
-  }),
-}));
-
-export const trainingRecordsRelations = relations(trainingRecords, ({ one }) => ({
-  evidence: one(evidences, {
-    fields: [trainingRecords.certificateEvidenceId],
-    references: [evidences.id],
-  }),
-  organization: one(organizations, {
-    fields: [trainingRecords.organizationId],
-    references: [organizations.id],
-  }),
-  user: one(users, {
-    fields: [trainingRecords.userId],
-    references: [users.id],
   }),
 }));
 
@@ -729,12 +757,21 @@ export const vendorAssessmentsRelations = relations(vendorAssessments, ({ one })
 
 export const vendorsRelations = relations(vendors, ({ one, many }) => ({
   vendorAssessments: many(vendorAssessments),
+  externalAssets: many(externalAssets),
+  securityRatings: many(securityRatings),
+  businessProcess: one(businessProcesses, {
+    fields: [vendors.businessProcessId],
+    references: [businessProcesses.id],
+  }),
   organization: one(organizations, {
     fields: [vendors.organizationId],
     references: [organizations.id],
   }),
-  externalAssets: many(externalAssets),
-  securityRatings: many(securityRatings),
+  user: one(users, {
+    fields: [vendors.ownerUserId],
+    references: [users.id],
+  }),
+  vendorAssuranceReports: many(vendorAssuranceReports),
   processingActivityVendors: many(processingActivityVendors),
 }));
 
@@ -814,17 +851,6 @@ export const securityRatingsRelations = relations(securityRatings, ({ one }) => 
   }),
 }));
 
-export const notificationsRelations = relations(notifications, ({ one }) => ({
-  organization: one(organizations, {
-    fields: [notifications.organizationId],
-    references: [organizations.id],
-  }),
-  user: one(users, {
-    fields: [notifications.userId],
-    references: [users.id],
-  }),
-}));
-
 export const kpiDefinitionsRelations = relations(kpiDefinitions, ({ one, many }) => ({
   organization: one(organizations, {
     fields: [kpiDefinitions.organizationId],
@@ -879,6 +905,53 @@ export const nis2ScopingAssessmentsRelations = relations(nis2ScopingAssessments,
   organization: one(organizations, {
     fields: [nis2ScopingAssessments.organizationId],
     references: [organizations.id],
+  }),
+}));
+
+export const trainingRecordsRelations = relations(trainingRecords, ({ one }) => ({
+  evidence: one(evidences, {
+    fields: [trainingRecords.certificateEvidenceId],
+    references: [evidences.id],
+  }),
+  user_createdBy: one(users, {
+    fields: [trainingRecords.createdBy],
+    references: [users.id],
+    relationName: 'trainingRecords_createdBy_users_id',
+  }),
+  organization: one(organizations, {
+    fields: [trainingRecords.organizationId],
+    references: [organizations.id],
+  }),
+  user_userId: one(users, {
+    fields: [trainingRecords.userId],
+    references: [users.id],
+    relationName: 'trainingRecords_userId_users_id',
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [notifications.organizationId],
+    references: [organizations.id],
+  }),
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+}));
+
+export const vendorAssuranceReportsRelations = relations(vendorAssuranceReports, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [vendorAssuranceReports.organizationId],
+    references: [organizations.id],
+  }),
+  user: one(users, {
+    fields: [vendorAssuranceReports.reviewedBy],
+    references: [users.id],
+  }),
+  vendor: one(vendors, {
+    fields: [vendorAssuranceReports.organizationId],
+    references: [vendors.id],
   }),
 }));
 

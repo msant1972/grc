@@ -299,10 +299,111 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - Percurso Playwright do CISO da TechLogística, do enquadramento à publicação da SoA, incluindo o diálogo de step-up.
   Os únicos erros de consola registados foram o 401 do step-up, que é esperado.
 
+## Fase 5 — Governação, incidentes, privacidade e TPRM
+
+### Base de dados (`0008_governance_incidents_privacy_tprm.sql`)
+- Políticas: `policy_versions` ganha o resumo das alterações e a data de publicação; as adendas locais ganham autor e
+  publicação; `policy_acknowledgments` regista quando foi pedida a tomada de conhecimento.
+- Incidentes: papel RGPD (responsável/subcontratante), suspeita de ato malicioso, impacto transfronteiriço, datas de
+  resolução e triagem. O trigger `protect_incident_submissions` torna as comunicações submetidas imutáveis e impede a
+  sua remoção; as pendentes podem ser reagendadas ou removidas.
+- `app_notify_roles(org, papéis, ascendentes, categoria, título, link)` (SECURITY DEFINER, dono `vciso_system`): notifica
+  por papel sem dar à aplicação leitura das atribuições de outras organizações. Só aceita organizações do contexto e
+  exclui o próprio utilizador.
+- Privacidade: respostas à triagem de AIPD (`dpia_screening`), origem dos dados, título e data do parecer do DPO.
+- Fornecedores: três dimensões de classificação (1–5), processo de negócio, tratamento de dados pessoais, responsável;
+  tabela nova `vendor_assurance_reports` (SOC 2 I/II, ISO 27001/27701, testes de intrusão) com CUEC, partilhada com a
+  sub-árvore quando o fornecedor é partilhado.
+- `organizations.vendor_notification_hours` (12 h por omissão): prazo de notificação exigido aos fornecedores.
+
+### Incidentes (`incidents/deadlines.ts`, funções puras)
+- NIS2 (só entidades essenciais/importantes e incidentes significativos, Art. 23.º, n.º 3 — basta um critério):
+  - alerta precoce 24 h e notificação 72 h após a tomada de conhecimento (24 h para prestadores de serviços de confiança,
+    detetados pelo critério QTSP/NON_QUALIFIED_TSP do último enquadramento);
+  - perfil PT (DL n.º 125/2025, a confirmar contra o texto publicado): comunicação do fim do impacto 24 h depois do fim do
+    impacto; relatório final 30 dias úteis após essa comunicação (feriados nacionais com Páscoa calculada); incidente
+    resolvido em ≤ 2 h só exige a comunicação do fim do impacto;
+  - perfil EU: relatório final 1 mês após a notificação ou, havendo relatório de progresso, 1 mês após a resolução.
+- RGPD (responsável pelo tratamento, risco diferente de «improvável»): notificação à CNPD em 72 h, com justificação
+  obrigatória se tardia; risco elevado → comunicação aos titulares sem prazo fixo. Como subcontratante não há
+  notificação própria à CNPD.
+- A cada alteração (triagem, estado, submissão) o plano é recalculado: comunicações novas são criadas, as pendentes
+  reagendadas e as que deixaram de se aplicar removidas. Os campos de prazo em cache do incidente são atualizados.
+- Permissões: reportar basta alcance REPORT; a triagem NIS2 exige gerir incidentes, a triagem RGPD exige gerir violações
+  de dados; cada submissão exige a permissão do respetivo regime e MFA recente.
+- Submissões: payload com hash SHA-256 (JSON canónico), referência externa, entrada na linha temporal. O relatório final
+  só é aceite depois da comunicação de que depende.
+- Escalonamento (uma vez, registado na linha temporal): incidente crítico ou significativo → CISO/Admin da Holding,
+  CISO e equipa de resposta; violação de dados → DPO.
+- Dossiê regulatório JSON com hash do conteúdo; a lista aceita `scope=subtree` para a consolidação na Holding.
+
+### Governação (`governance/`)
+- Políticas: rascunho → revisão → aprovação (MFA recente, SHA-256 sobre o conteúdo, IP, aprovador) → publicação (arquiva
+  a anterior e marca a próxima revisão). Uma única versão em curso por política; versões aprovadas imutáveis (trigger).
+- Âmbito de grupo (obrigatória/recomendada) só na Holding: redigir com permissões de grupo, aprovar com
+  `policies.group.approve` (CISO ou órgão de direção da Holding), publicar com `policies.group.publish`.
+- As subsidiárias veem as políticas de grupo publicadas (RLS `group_shared_read`) e podem acrescentar uma adenda local
+  por versão, com o mesmo ciclo de aprovação local.
+- Campanhas de tomada de conhecimento para os membros da entidade (ou só o órgão de direção), com notificação.
+- Formação: cobertura global e do órgão de direção (NIS2 Art. 20.º, n.º 2), estados válida/a expirar/expirada.
+- Revisão pela direção (9.3): agenda pré-preenchida desde a última revisão aprovada (incidentes, NCs, objetivos,
+  formação, riscos acima do apetite, exceções, políticas publicadas ou com revisão em atraso); aprovação exige as
+  decisões (9.3.3) e torna a revisão imutável. Participantes podem incluir papéis herdados da Holding
+  (verificados com `auth_org_context`).
+- Objetivos (6.2) e pontos de contacto (responsável de cibersegurança, ponto de contacto permanente).
+
+### Privacidade (`privacy/`)
+- RoPA (Art. 30.º) só editável pelo DPO; exportação CSV com BOM e neutralização de fórmulas.
+- Triagem de AIPD: obrigatória com um caso do Art. 35.º, n.º 3, ou ≥ 2 dos 9 critérios WP248 (ou categorias especiais).
+- AIPD: parecer do DPO obrigatório antes da aprovação (direção/CISO, MFA recente); risco residual elevado → consulta
+  prévia à CNPD; uma alteração material da atividade passa a AIPD aprovada para «a rever».
+- Pedidos de titulares: dados identificativos cifrados com AES-256-GCM (AAD = id do pedido), decifrados só na consulta
+  individual (registada na auditoria); prazo de 1 mês, prorrogação única de +1/+2 meses fundamentada dentro do
+  primeiro mês; concluir exige identidade verificada e resposta registada.
+
+### Fornecedores (`vendors/vendor-tiering.ts`, funções puras)
+- Classe: crítico se alguma dimensão = 5 ou soma ≥ 12; elevado se soma ≥ 8; normal no resto. Revisão a cada 6, 12 ou
+  24 meses.
+- Risco inerente = dimensão máxima × média arredondada; residual = max(1, round(inerente × (1 − 0,6 × pontuação/100))).
+- Questionário base de 9 domínios ponderados (Sim/Parcial/Não/N/A).
+- Cláusulas contratuais exigidas por classe (notificação de incidentes dentro do prazo da organização, auditoria,
+  subcontratação, saída, continuidade, divulgação de vulnerabilidades, DPA do Art. 28.º quando há dados pessoais).
+- Relatórios de garantia atualizam `has_iso27001`/`has_soc2`; SOC 2 Tipo II exige período.
+- Só a Holding partilha fornecedores com o grupo; nas subsidiárias são só de leitura. CONTROL_OWNER (alcance
+  «Atribuídos») gere apenas os fornecedores de que é responsável.
+
+### Worker
+- `src/jobs/governance-reminders.ts`, diário às 07:30 e ao arrancar: formação a expirar (30 dias), relatórios de
+  garantia a expirar (60 dias) ou expirados, revisões de fornecedores em atraso, pedidos de titulares a vencer (5 dias),
+  revisão de políticas (30 dias). Idempotente: o link do aviso inclui a data relevante.
+
+### Frontend
+- `/incidents`: sala de crise com cartões e contadores HH:MM:SS ao vivo (verde > 12 h, amarelo < 12 h, vermelho < 3 h),
+  painel do incidente com comunicações, triagem NIS2/RGPD, submissão selada e linha temporal.
+- `/policies`: biblioteca com políticas herdadas, aprovação com MFA, adendas locais e tomada de conhecimento.
+- `/governance`: formação, revisão pela direção, objetivos e pontos de contacto.
+- `/privacy`: RoPA, AIPD e pedidos de titulares. `/vendors`: inventário, cláusulas, avaliação e relatórios de garantia.
+- Novo endpoint `GET /organizations/:orgId/people` (membros ativos) para escolher responsáveis.
+- O seed de desenvolvimento acrescenta um DPO e uma administradora na TechLogística, políticas de grupo e locais, um
+  incidente de ransomware com prazos a decorrer, atividades de tratamento, uma AIPD, um pedido de titular e fornecedores.
+
+### Verificação
+- `pnpm test`: 143 testes, incluindo:
+  - testes unitários dos prazos (Páscoa, feriados, dias úteis, perfis PT/EU, RGPD), da triagem de AIPD e da
+    classificação de fornecedores;
+  - um e2e por módulo (incidentes, políticas, governação, privacidade, fornecedores, lembretes);
+  - a suite IDOR, alargada aos recursos de B da Fase 5 e com um DPO entre os atacantes.
+- Nota: no Zod 4 os `.default()` aplicam-se dentro de `.partial()`; os esquemas de PATCH usam `patchOf()`
+  (`common/util/zod.ts`) para não repor valores por omissão.
+- Percurso Playwright do CISO da TechLogística: sala de crise, submissão do alerta precoce, violação de dados, política
+  aprovada e publicada, revisão pela direção, privacidade e avaliação de fornecedor, sem erros de consola.
+
 ## Pontos em aberto
 - Domínio público e certificado TLS (Fase 8).
 - Destino externo dos backups cifrados (secção 10).
 - ESLint não foi configurado na Fase 1 (apenas Prettier e `tsc` em modo strict).
 - Revisão dos mapeamentos v1.0 (NIS2/SOC 2/RGPD → ISO 27001) por um especialista de conformidade.
 - Os limiares das vagas do plano de remediação são um critério da plataforma, a validar com o cliente.
-- O bundle do frontend passou os 700 kB: dividir por rota (lazy) quando entrarem os gráficos da Fase 7.
+- O bundle do frontend passou os 800 kB: dividir por rota (lazy) quando entrarem os gráficos da Fase 7.
+- Perfil PT dos prazos NIS2 (DL n.º 125/2025) a confirmar contra o texto publicado e a regulamentação do CNCS.
+- Os pesos do questionário de fornecedores e a redução máxima de 60 % do risco residual são critérios da plataforma.

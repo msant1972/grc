@@ -1,29 +1,60 @@
 // GERADO por `pnpm db:pull` a partir da base de dados — não editar à mão.
 import {
   pgTable,
-  index,
-  foreignKey,
-  pgPolicy,
+  uniqueIndex,
+  unique,
   check,
   uuid,
   varchar,
-  integer,
-  jsonb,
-  timestamp,
-  numeric,
-  unique,
-  char,
   text,
-  inet,
-  uniqueIndex,
   boolean,
+  integer,
+  timestamp,
   bigint,
+  index,
+  foreignKey,
+  pgPolicy,
+  jsonb,
+  numeric,
+  char,
+  inet,
   date,
   bigserial,
   primaryKey,
 } from 'drizzle-orm/pg-core';
 import { ltree, bytea } from '../custom-types';
 import { sql } from 'drizzle-orm';
+
+export const users = pgTable(
+  'users',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    email: varchar({ length: 255 }).notNull(),
+    passwordHash: text('password_hash').notNull(),
+    fullName: varchar('full_name', { length: 255 }).notNull(),
+    mfaSecretEnc: bytea('mfa_secret_enc'),
+    mfaEnabled: boolean('mfa_enabled').default(false).notNull(),
+    uiTheme: varchar('ui_theme', { length: 15 }).default('SYSTEM').notNull(),
+    isSuperAdmin: boolean('is_super_admin').default(false).notNull(),
+    isActive: boolean('is_active').default(true).notNull(),
+    failedLoginCount: integer('failed_login_count').default(0).notNull(),
+    lockedUntil: timestamp('locked_until', { withTimezone: true, mode: 'string' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    mfaLastUsedStep: bigint('mfa_last_used_step', { mode: 'number' }),
+    passwordChangedAt: timestamp('password_changed_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('uq_users_email_lower').using('btree', sql`lower((email)::text)`),
+    unique('users_email_key').on(table.email),
+    check(
+      'users_ui_theme_check',
+      sql`(ui_theme)::text = ANY ((ARRAY['LIGHT'::character varying, 'DARK'::character varying, 'SYSTEM'::character varying])::text[])`,
+    ),
+  ],
+);
 
 export const organizations = pgTable(
   'organizations',
@@ -45,6 +76,7 @@ export const organizations = pgTable(
     employees: integer(),
     annualTurnoverEur: numeric('annual_turnover_eur', { precision: 15, scale: 2 }),
     balanceSheetEur: numeric('balance_sheet_eur', { precision: 15, scale: 2 }),
+    vendorNotificationHours: integer('vendor_notification_hours').default(12).notNull(),
   },
   (table) => [
     index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),
@@ -82,6 +114,10 @@ export const organizations = pgTable(
       'organizations_regulatory_profile_check',
       sql`(regulatory_profile)::text = ANY ((ARRAY['EU'::character varying, 'PT'::character varying])::text[])`,
     ),
+    check(
+      'organizations_vendor_notification_hours_check',
+      sql`(vendor_notification_hours >= 1) AND (vendor_notification_hours <= 72)`,
+    ),
   ],
 );
 
@@ -113,37 +149,6 @@ export const userSessions = pgTable(
       name: 'user_sessions_user_id_fkey',
     }).onDelete('cascade'),
     unique('user_sessions_refresh_token_hash_key').on(table.refreshTokenHash),
-  ],
-);
-
-export const users = pgTable(
-  'users',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    email: varchar({ length: 255 }).notNull(),
-    passwordHash: text('password_hash').notNull(),
-    fullName: varchar('full_name', { length: 255 }).notNull(),
-    mfaSecretEnc: bytea('mfa_secret_enc'),
-    mfaEnabled: boolean('mfa_enabled').default(false).notNull(),
-    uiTheme: varchar('ui_theme', { length: 15 }).default('SYSTEM').notNull(),
-    isSuperAdmin: boolean('is_super_admin').default(false).notNull(),
-    isActive: boolean('is_active').default(true).notNull(),
-    failedLoginCount: integer('failed_login_count').default(0).notNull(),
-    lockedUntil: timestamp('locked_until', { withTimezone: true, mode: 'string' }),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    mfaLastUsedStep: bigint('mfa_last_used_step', { mode: 'number' }),
-    passwordChangedAt: timestamp('password_changed_at', { withTimezone: true, mode: 'string' })
-      .defaultNow()
-      .notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    uniqueIndex('uq_users_email_lower').using('btree', sql`lower((email)::text)`),
-    unique('users_email_key').on(table.email),
-    check(
-      'users_ui_theme_check',
-      sql`(ui_theme)::text = ANY ((ARRAY['LIGHT'::character varying, 'DARK'::character varying, 'SYSTEM'::character varying])::text[])`,
-    ),
   ],
 );
 
@@ -515,134 +520,6 @@ export const policies = pgTable(
   ],
 );
 
-export const managementReviews = pgTable(
-  'management_reviews',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    reviewDate: date('review_date').notNull(),
-    inputs: jsonb().notNull(),
-    decisions: text().notNull(),
-    attendees: uuid().array().notNull(),
-    minutesEvidenceId: uuid('minutes_evidence_id'),
-    approvedBy: uuid('approved_by'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.minutesEvidenceId],
-      foreignColumns: [evidences.id],
-      name: 'fk_review_minutes',
-    }).onDelete('set null'),
-    foreignKey({
-      columns: [table.approvedBy],
-      foreignColumns: [users.id],
-      name: 'management_reviews_approved_by_fkey',
-    }),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'management_reviews_organization_id_fkey',
-    }).onDelete('cascade'),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-  ],
-);
-
-export const policyAcknowledgments = pgTable(
-  'policy_acknowledgments',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    policyVersionId: uuid('policy_version_id').notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    userId: uuid('user_id').notNull(),
-    isBoardMember: boolean('is_board_member').default(false).notNull(),
-    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true, mode: 'string' }),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'policy_acknowledgments_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.policyVersionId],
-      foreignColumns: [policyVersions.id],
-      name: 'policy_acknowledgments_policy_version_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'policy_acknowledgments_user_id_fkey',
-    }).onDelete('cascade'),
-    unique('policy_acknowledgments_policy_version_id_organization_id_us_key').on(
-      table.organizationId,
-      table.policyVersionId,
-      table.userId,
-    ),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-  ],
-);
-
-export const policyLocalAddenda = pgTable(
-  'policy_local_addenda',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    policyVersionId: uuid('policy_version_id').notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    contentMarkdown: text('content_markdown').notNull(),
-    status: varchar({ length: 20 }).default('DRAFT').notNull(),
-    sha256Hash: char('sha256_hash', { length: 64 }),
-    approvedBy: uuid('approved_by'),
-    approvedAt: timestamp('approved_at', { withTimezone: true, mode: 'string' }),
-    approvalIp: inet('approval_ip'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.approvedBy],
-      foreignColumns: [users.id],
-      name: 'policy_local_addenda_approved_by_fkey',
-    }),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'policy_local_addenda_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.policyVersionId],
-      foreignColumns: [policyVersions.id],
-      name: 'policy_local_addenda_policy_version_id_fkey',
-    }).onDelete('cascade'),
-    unique('policy_local_addenda_policy_version_id_organization_id_key').on(
-      table.organizationId,
-      table.policyVersionId,
-    ),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check(
-      'policy_local_addenda_status_check',
-      sql`(status)::text = ANY ((ARRAY['DRAFT'::character varying, 'IN_REVIEW'::character varying, 'APPROVED'::character varying, 'PUBLISHED'::character varying, 'ARCHIVED'::character varying])::text[])`,
-    ),
-  ],
-);
-
 export const policyVersions = pgTable(
   'policy_versions',
   {
@@ -658,6 +535,8 @@ export const policyVersions = pgTable(
     approvalIp: inet('approval_ip'),
     createdBy: uuid('created_by'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    changeSummary: text('change_summary'),
+    publishedAt: timestamp('published_at', { withTimezone: true, mode: 'string' }),
   },
   (table) => [
     foreignKey({
@@ -698,43 +577,47 @@ export const policyVersions = pgTable(
   ],
 );
 
-export const securityIncidents = pgTable(
-  'security_incidents',
+export const policyLocalAddenda = pgTable(
+  'policy_local_addenda',
   {
     id: uuid().defaultRandom().primaryKey().notNull(),
+    policyVersionId: uuid('policy_version_id').notNull(),
     organizationId: uuid('organization_id').notNull(),
-    title: varchar({ length: 255 }).notNull(),
-    description: text().notNull(),
-    severity: varchar({ length: 20 }).notNull(),
-    significanceCriteria: jsonb('significance_criteria').default({}).notNull(),
-    isNis2Significant: boolean('is_nis2_significant').default(false).notNull(),
-    isPersonalDataBreach: boolean('is_personal_data_breach').default(false).notNull(),
-    gdprRiskLevel: varchar('gdpr_risk_level', { length: 20 }),
-    detectedAt: timestamp('detected_at', { withTimezone: true, mode: 'string' }).notNull(),
-    awareAt: timestamp('aware_at', { withTimezone: true, mode: 'string' }),
-    impactEndedAt: timestamp('impact_ended_at', { withTimezone: true, mode: 'string' }),
-    earlyWarningDueAt: timestamp('early_warning_due_at', { withTimezone: true, mode: 'string' }),
-    earlyWarningSubmittedAt: timestamp('early_warning_submitted_at', { withTimezone: true, mode: 'string' }),
-    notificationDueAt: timestamp('notification_due_at', { withTimezone: true, mode: 'string' }),
-    notificationSubmittedAt: timestamp('notification_submitted_at', { withTimezone: true, mode: 'string' }),
-    finalReportDueAt: timestamp('final_report_due_at', { withTimezone: true, mode: 'string' }),
-    finalReportSubmittedAt: timestamp('final_report_submitted_at', { withTimezone: true, mode: 'string' }),
-    status: varchar({ length: 30 }).default('OPEN').notNull(),
-    createdBy: uuid('created_by'),
+    contentMarkdown: text('content_markdown').notNull(),
+    status: varchar({ length: 20 }).default('DRAFT').notNull(),
+    sha256Hash: char('sha256_hash', { length: 64 }),
+    approvedBy: uuid('approved_by'),
+    approvedAt: timestamp('approved_at', { withTimezone: true, mode: 'string' }),
+    approvalIp: inet('approval_ip'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    createdBy: uuid('created_by'),
+    publishedAt: timestamp('published_at', { withTimezone: true, mode: 'string' }),
   },
   (table) => [
     foreignKey({
+      columns: [table.approvedBy],
+      foreignColumns: [users.id],
+      name: 'policy_local_addenda_approved_by_fkey',
+    }),
+    foreignKey({
       columns: [table.createdBy],
       foreignColumns: [users.id],
-      name: 'security_incidents_created_by_fkey',
+      name: 'policy_local_addenda_created_by_fkey',
     }),
     foreignKey({
       columns: [table.organizationId],
       foreignColumns: [organizations.id],
-      name: 'security_incidents_organization_id_fkey',
+      name: 'policy_local_addenda_organization_id_fkey',
     }).onDelete('cascade'),
-    unique('security_incidents_id_organization_id_key').on(table.id, table.organizationId),
+    foreignKey({
+      columns: [table.policyVersionId],
+      foreignColumns: [policyVersions.id],
+      name: 'policy_local_addenda_policy_version_id_fkey',
+    }).onDelete('cascade'),
+    unique('policy_local_addenda_policy_version_id_organization_id_key').on(
+      table.organizationId,
+      table.policyVersionId,
+    ),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -743,17 +626,101 @@ export const securityIncidents = pgTable(
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
     check(
-      'security_incidents_gdpr_risk_level_check',
-      sql`(gdpr_risk_level)::text = ANY ((ARRAY['UNLIKELY'::character varying, 'RISK'::character varying, 'HIGH_RISK'::character varying])::text[])`,
+      'policy_local_addenda_status_check',
+      sql`(status)::text = ANY ((ARRAY['DRAFT'::character varying, 'IN_REVIEW'::character varying, 'APPROVED'::character varying, 'PUBLISHED'::character varying, 'ARCHIVED'::character varying])::text[])`,
     ),
-    check(
-      'security_incidents_severity_check',
-      sql`(severity)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying, 'CRITICAL'::character varying])::text[])`,
+  ],
+);
+
+export const policyAcknowledgments = pgTable(
+  'policy_acknowledgments',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    policyVersionId: uuid('policy_version_id').notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    userId: uuid('user_id').notNull(),
+    isBoardMember: boolean('is_board_member').default(false).notNull(),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true, mode: 'string' }),
+    requestedAt: timestamp('requested_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_policy_ack_user')
+      .using('btree', table.userId.asc().nullsLast().op('uuid_ops'))
+      .where(sql`(acknowledged_at IS NULL)`),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'policy_acknowledgments_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.policyVersionId],
+      foreignColumns: [policyVersions.id],
+      name: 'policy_acknowledgments_policy_version_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'policy_acknowledgments_user_id_fkey',
+    }).onDelete('cascade'),
+    unique('policy_acknowledgments_policy_version_id_organization_id_us_key').on(
+      table.organizationId,
+      table.policyVersionId,
+      table.userId,
     ),
-    check(
-      'security_incidents_status_check',
-      sql`(status)::text = ANY ((ARRAY['OPEN'::character varying, 'CONTAINED'::character varying, 'RESOLVED'::character varying, 'CLOSED'::character varying])::text[])`,
-    ),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+  ],
+);
+
+export const managementReviews = pgTable(
+  'management_reviews',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    reviewDate: date('review_date').notNull(),
+    inputs: jsonb().notNull(),
+    decisions: text().notNull(),
+    attendees: uuid().array().notNull(),
+    minutesEvidenceId: uuid('minutes_evidence_id'),
+    approvedBy: uuid('approved_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    title: varchar({ length: 255 }),
+    approvedAt: timestamp('approved_at', { withTimezone: true, mode: 'string' }),
+    createdBy: uuid('created_by'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.minutesEvidenceId],
+      foreignColumns: [evidences.id],
+      name: 'fk_review_minutes',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.approvedBy],
+      foreignColumns: [users.id],
+      name: 'management_reviews_approved_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'management_reviews_created_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'management_reviews_organization_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
   ],
 );
 
@@ -939,6 +906,129 @@ export const incidentSubmissions = pgTable(
   ],
 );
 
+export const processingActivities = pgTable(
+  'processing_activities',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    role: varchar({ length: 20 }).notNull(),
+    purposes: text().notNull(),
+    lawfulBasis: varchar('lawful_basis', { length: 30 }).notNull(),
+    dataSubjectCategories: text('data_subject_categories').array().notNull(),
+    personalDataCategories: text('personal_data_categories').array().notNull(),
+    specialCategories: boolean('special_categories').default(false).notNull(),
+    recipients: text().array(),
+    internationalTransfers: jsonb('international_transfers'),
+    retentionPeriod: text('retention_period').notNull(),
+    securityMeasuresSummary: text('security_measures_summary'),
+    businessProcessId: uuid('business_process_id'),
+    ownerUserId: uuid('owner_user_id'),
+    dpiaRequired: boolean('dpia_required'),
+    nextReviewDate: date('next_review_date'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    dpiaScreening: jsonb('dpia_screening').default({}).notNull(),
+    dataSource: text('data_source'),
+  },
+  (table) => [
+    index('idx_processing_activities_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('uuid_ops'),
+    ),
+    foreignKey({
+      columns: [table.businessProcessId],
+      foreignColumns: [businessProcesses.id],
+      name: 'processing_activities_business_process_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'processing_activities_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.ownerUserId],
+      foreignColumns: [users.id],
+      name: 'processing_activities_owner_user_id_fkey',
+    }).onDelete('set null'),
+    unique('processing_activities_id_organization_id_key').on(table.id, table.organizationId),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'processing_activities_lawful_basis_check',
+      sql`(lawful_basis)::text = ANY ((ARRAY['CONSENT'::character varying, 'CONTRACT'::character varying, 'LEGAL_OBLIGATION'::character varying, 'VITAL_INTERESTS'::character varying, 'PUBLIC_TASK'::character varying, 'LEGITIMATE_INTERESTS'::character varying])::text[])`,
+    ),
+    check(
+      'processing_activities_role_check',
+      sql`(role)::text = ANY ((ARRAY['CONTROLLER'::character varying, 'JOINT_CONTROLLER'::character varying, 'PROCESSOR'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const dpias = pgTable(
+  'dpias',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    processingActivityId: uuid('processing_activity_id').notNull(),
+    necessityAssessment: text('necessity_assessment').notNull(),
+    risksToRights: jsonb('risks_to_rights').notNull(),
+    mitigationMeasures: text('mitigation_measures').notNull(),
+    residualRisk: varchar('residual_risk', { length: 20 }).notNull(),
+    dpoOpinion: text('dpo_opinion'),
+    priorConsultationRequired: boolean('prior_consultation_required').default(false).notNull(),
+    status: varchar({ length: 20 }).default('DRAFT').notNull(),
+    approvedBy: uuid('approved_by'),
+    approvedAt: timestamp('approved_at', { withTimezone: true, mode: 'string' }),
+    nextReviewDate: date('next_review_date'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    title: varchar({ length: 255 }),
+    dpoOpinionAt: timestamp('dpo_opinion_at', { withTimezone: true, mode: 'string' }),
+    createdBy: uuid('created_by'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.approvedBy],
+      foreignColumns: [users.id],
+      name: 'dpias_approved_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'dpias_created_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'dpias_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.processingActivityId],
+      foreignColumns: [processingActivities.id],
+      name: 'dpias_processing_activity_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'dpias_residual_risk_check',
+      sql`(residual_risk)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying])::text[])`,
+    ),
+    check(
+      'dpias_status_check',
+      sql`(status)::text = ANY ((ARRAY['DRAFT'::character varying, 'IN_REVIEW'::character varying, 'APPROVED'::character varying, 'REQUIRES_REVIEW'::character varying])::text[])`,
+    ),
+  ],
+);
+
 export const auditRequests = pgTable(
   'audit_requests',
   {
@@ -1068,6 +1158,11 @@ export const dataSubjectRequests = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
   },
   (table) => [
+    index('idx_dsr_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('text_ops'),
+      table.status.asc().nullsLast().op('text_ops'),
+    ),
     foreignKey({
       columns: [table.assigneeId],
       foreignColumns: [users.id],
@@ -1092,115 +1187,6 @@ export const dataSubjectRequests = pgTable(
     check(
       'data_subject_requests_status_check',
       sql`(status)::text = ANY ((ARRAY['RECEIVED'::character varying, 'VERIFYING'::character varying, 'IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'REJECTED'::character varying])::text[])`,
-    ),
-  ],
-);
-
-export const dpias = pgTable(
-  'dpias',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    processingActivityId: uuid('processing_activity_id').notNull(),
-    necessityAssessment: text('necessity_assessment').notNull(),
-    risksToRights: jsonb('risks_to_rights').notNull(),
-    mitigationMeasures: text('mitigation_measures').notNull(),
-    residualRisk: varchar('residual_risk', { length: 20 }).notNull(),
-    dpoOpinion: text('dpo_opinion'),
-    priorConsultationRequired: boolean('prior_consultation_required').default(false).notNull(),
-    status: varchar({ length: 20 }).default('DRAFT').notNull(),
-    approvedBy: uuid('approved_by'),
-    approvedAt: timestamp('approved_at', { withTimezone: true, mode: 'string' }),
-    nextReviewDate: date('next_review_date'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.approvedBy],
-      foreignColumns: [users.id],
-      name: 'dpias_approved_by_fkey',
-    }),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'dpias_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.processingActivityId],
-      foreignColumns: [processingActivities.id],
-      name: 'dpias_processing_activity_id_fkey',
-    }).onDelete('cascade'),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check(
-      'dpias_residual_risk_check',
-      sql`(residual_risk)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying])::text[])`,
-    ),
-    check(
-      'dpias_status_check',
-      sql`(status)::text = ANY ((ARRAY['DRAFT'::character varying, 'IN_REVIEW'::character varying, 'APPROVED'::character varying, 'REQUIRES_REVIEW'::character varying])::text[])`,
-    ),
-  ],
-);
-
-export const processingActivities = pgTable(
-  'processing_activities',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    name: varchar({ length: 255 }).notNull(),
-    role: varchar({ length: 20 }).notNull(),
-    purposes: text().notNull(),
-    lawfulBasis: varchar('lawful_basis', { length: 30 }).notNull(),
-    dataSubjectCategories: text('data_subject_categories').array().notNull(),
-    personalDataCategories: text('personal_data_categories').array().notNull(),
-    specialCategories: boolean('special_categories').default(false).notNull(),
-    recipients: text().array(),
-    internationalTransfers: jsonb('international_transfers'),
-    retentionPeriod: text('retention_period').notNull(),
-    securityMeasuresSummary: text('security_measures_summary'),
-    businessProcessId: uuid('business_process_id'),
-    ownerUserId: uuid('owner_user_id'),
-    dpiaRequired: boolean('dpia_required'),
-    nextReviewDate: date('next_review_date'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.businessProcessId],
-      foreignColumns: [businessProcesses.id],
-      name: 'processing_activities_business_process_id_fkey',
-    }).onDelete('set null'),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'processing_activities_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.ownerUserId],
-      foreignColumns: [users.id],
-      name: 'processing_activities_owner_user_id_fkey',
-    }).onDelete('set null'),
-    unique('processing_activities_id_organization_id_key').on(table.id, table.organizationId),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check(
-      'processing_activities_lawful_basis_check',
-      sql`(lawful_basis)::text = ANY ((ARRAY['CONSENT'::character varying, 'CONTRACT'::character varying, 'LEGAL_OBLIGATION'::character varying, 'VITAL_INTERESTS'::character varying, 'PUBLIC_TASK'::character varying, 'LEGITIMATE_INTERESTS'::character varying])::text[])`,
-    ),
-    check(
-      'processing_activities_role_check',
-      sql`(role)::text = ANY ((ARRAY['CONTROLLER'::character varying, 'JOINT_CONTROLLER'::character varying, 'PROCESSOR'::character varying])::text[])`,
     ),
   ],
 );
@@ -1291,48 +1277,6 @@ export const organizationFrameworks = pgTable(
     check(
       'organization_frameworks_scope_origin_check',
       sql`(scope_origin)::text = ANY ((ARRAY['MANDATORY_GROUP'::character varying, 'RECOMMENDED_GROUP'::character varying, 'LOCAL'::character varying])::text[])`,
-    ),
-  ],
-);
-
-export const userOrganizationRoles = pgTable(
-  'user_organization_roles',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    userId: uuid('user_id').notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    role: varchar({ length: 50 }).notNull(),
-    inheritToChildren: boolean('inherit_to_children').default(false).notNull(),
-    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'string' }),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    index('idx_uor_org').using('btree', table.organizationId.asc().nullsLast().op('uuid_ops')),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'user_organization_roles_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'user_organization_roles_user_id_fkey',
-    }).onDelete('cascade'),
-    unique('user_organization_roles_user_id_organization_id_role_key').on(
-      table.organizationId,
-      table.role,
-      table.userId,
-    ),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check(
-      'user_organization_roles_role_check',
-      sql`(role)::text = ANY ((ARRAY['HOLDING_ADMIN'::character varying, 'HOLDING_CISO'::character varying, 'HOLDING_BOARD_MEMBER'::character varying, 'HOLDING_AUDITOR'::character varying, 'SUBSIDIARY_ADMIN'::character varying, 'SUBSIDIARY_CISO'::character varying, 'ENTITY_BOARD_MEMBER'::character varying, 'CONTROL_OWNER'::character varying, 'INCIDENT_RESPONDER'::character varying, 'DPO'::character varying, 'ENTITY_AUDITOR'::character varying])::text[])`,
     ),
   ],
 );
@@ -1503,6 +1447,48 @@ export const risks = pgTable(
   ],
 );
 
+export const userOrganizationRoles = pgTable(
+  'user_organization_roles',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    userId: uuid('user_id').notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    role: varchar({ length: 50 }).notNull(),
+    inheritToChildren: boolean('inherit_to_children').default(false).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_uor_org').using('btree', table.organizationId.asc().nullsLast().op('uuid_ops')),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'user_organization_roles_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'user_organization_roles_user_id_fkey',
+    }).onDelete('cascade'),
+    unique('user_organization_roles_user_id_organization_id_role_key').on(
+      table.organizationId,
+      table.role,
+      table.userId,
+    ),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'user_organization_roles_role_check',
+      sql`(role)::text = ANY ((ARRAY['HOLDING_ADMIN'::character varying, 'HOLDING_CISO'::character varying, 'HOLDING_BOARD_MEMBER'::character varying, 'HOLDING_AUDITOR'::character varying, 'SUBSIDIARY_ADMIN'::character varying, 'SUBSIDIARY_CISO'::character varying, 'ENTITY_BOARD_MEMBER'::character varying, 'CONTROL_OWNER'::character varying, 'INCIDENT_RESPONDER'::character varying, 'DPO'::character varying, 'ENTITY_AUDITOR'::character varying])::text[])`,
+    ),
+  ],
+);
+
 export const soaSnapshots = pgTable(
   'soa_snapshots',
   {
@@ -1534,49 +1520,6 @@ export const soaSnapshots = pgTable(
       using: sql`(organization_id = ANY (app_org_ids()))`,
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
-  ],
-);
-
-export const trainingRecords = pgTable(
-  'training_records',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    userId: uuid('user_id').notNull(),
-    courseName: varchar('course_name', { length: 255 }).notNull(),
-    audience: varchar({ length: 20 }).notNull(),
-    completedAt: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
-    validUntil: date('valid_until'),
-    certificateEvidenceId: uuid('certificate_evidence_id'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.certificateEvidenceId],
-      foreignColumns: [evidences.id],
-      name: 'fk_training_certificate',
-    }).onDelete('set null'),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'training_records_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'training_records_user_id_fkey',
-    }).onDelete('cascade'),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check(
-      'training_records_audience_check',
-      sql`(audience)::text = ANY ((ARRAY['BOARD'::character varying, 'STAFF'::character varying, 'PRIVILEGED_IT'::character varying, 'DEVELOPERS'::character varying])::text[])`,
-    ),
   ],
 );
 
@@ -1660,57 +1603,6 @@ export const vendorAssessments = pgTable(
   WHERE ((v.id = vendor_assessments.vendor_id) AND v.is_group_shared))))`,
     }),
     pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
-  ],
-);
-
-export const vendors = pgTable(
-  'vendors',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    name: varchar({ length: 255 }).notNull(),
-    serviceCategory: varchar('service_category', { length: 100 }).notNull(),
-    isGroupShared: boolean('is_group_shared').default(false).notNull(),
-    tier: varchar({ length: 30 }).notNull(),
-    inherentRiskScore: integer('inherent_risk_score').notNull(),
-    residualRiskScore: integer('residual_risk_score'),
-    hasIso27001: boolean('has_iso27001').default(false).notNull(),
-    hasSoc2: boolean('has_soc2').default(false).notNull(),
-    contractClausesStatus: jsonb('contract_clauses_status').default({}).notNull(),
-    nextReviewDate: date('next_review_date'),
-    status: varchar({ length: 30 }).default('ACTIVE').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'vendors_organization_id_fkey',
-    }).onDelete('cascade'),
-    unique('vendors_id_organization_id_key').on(table.id, table.organizationId),
-    pgPolicy('group_shared_read', {
-      as: 'permissive',
-      for: 'select',
-      to: ['public'],
-      using: sql`(is_group_shared AND (organization_id = ANY (app_ancestor_org_ids())))`,
-    }),
-    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
-    check(
-      'vendors_inherent_risk_score_check',
-      sql`(inherent_risk_score >= 1) AND (inherent_risk_score <= 25)`,
-    ),
-    check(
-      'vendors_residual_risk_score_check',
-      sql`(residual_risk_score >= 1) AND (residual_risk_score <= 25)`,
-    ),
-    check(
-      'vendors_status_check',
-      sql`(status)::text = ANY ((ARRAY['ONBOARDING'::character varying, 'ACTIVE'::character varying, 'UNDER_REVIEW'::character varying, 'OFFBOARDED'::character varying])::text[])`,
-    ),
-    check(
-      'vendors_tier_check',
-      sql`(tier)::text = ANY ((ARRAY['TIER_1_CRITICAL'::character varying, 'TIER_2_HIGH'::character varying, 'TIER_3_STANDARD'::character varying])::text[])`,
-    ),
   ],
 );
 
@@ -2092,48 +1984,6 @@ export const auditLogs = pgTable(
   ],
 );
 
-export const notifications = pgTable(
-  'notifications',
-  {
-    id: bigserial({ mode: 'bigint' }).primaryKey().notNull(),
-    userId: uuid('user_id').notNull(),
-    organizationId: uuid('organization_id'),
-    category: varchar({ length: 30 }).notNull(),
-    title: varchar({ length: 255 }).notNull(),
-    link: varchar({ length: 500 }),
-    channel: varchar({ length: 10 }).default('IN_APP').notNull(),
-    readAt: timestamp('read_at', { withTimezone: true, mode: 'string' }),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'notifications_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'notifications_user_id_fkey',
-    }).onDelete('cascade'),
-    pgPolicy('notifications_owner', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(user_id = app_user_id())`,
-      withCheck: sql`(user_id = app_user_id())`,
-    }),
-    check(
-      'notifications_category_check',
-      sql`(category)::text = ANY ((ARRAY['DEADLINE'::character varying, 'INCIDENT'::character varying, 'APPROVAL'::character varying, 'EVIDENCE_EXPIRY'::character varying, 'REPORT_READY'::character varying, 'ASSIGNMENT'::character varying])::text[])`,
-    ),
-    check(
-      'notifications_channel_check',
-      sql`(channel)::text = ANY ((ARRAY['IN_APP'::character varying, 'EMAIL'::character varying])::text[])`,
-    ),
-  ],
-);
-
 export const kpiDefinitions = pgTable(
   'kpi_definitions',
   {
@@ -2393,6 +2243,309 @@ export const nis2ScopingAssessments = pgTable(
     check(
       'nis2_scoping_assessments_size_category_check',
       sql`(size_category)::text = ANY ((ARRAY['SMALL'::character varying, 'MEDIUM'::character varying, 'LARGE'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const trainingRecords = pgTable(
+  'training_records',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    userId: uuid('user_id').notNull(),
+    courseName: varchar('course_name', { length: 255 }).notNull(),
+    audience: varchar({ length: 20 }).notNull(),
+    completedAt: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
+    validUntil: date('valid_until'),
+    certificateEvidenceId: uuid('certificate_evidence_id'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    createdBy: uuid('created_by'),
+  },
+  (table) => [
+    index('idx_training_records_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('text_ops'),
+      table.audience.asc().nullsLast().op('text_ops'),
+    ),
+    foreignKey({
+      columns: [table.certificateEvidenceId],
+      foreignColumns: [evidences.id],
+      name: 'fk_training_certificate',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'training_records_created_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'training_records_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'training_records_user_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'training_records_audience_check',
+      sql`(audience)::text = ANY ((ARRAY['BOARD'::character varying, 'STAFF'::character varying, 'PRIVILEGED_IT'::character varying, 'DEVELOPERS'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const securityIncidents = pgTable(
+  'security_incidents',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    title: varchar({ length: 255 }).notNull(),
+    description: text().notNull(),
+    severity: varchar({ length: 20 }).notNull(),
+    significanceCriteria: jsonb('significance_criteria').default({}).notNull(),
+    isNis2Significant: boolean('is_nis2_significant').default(false).notNull(),
+    isPersonalDataBreach: boolean('is_personal_data_breach').default(false).notNull(),
+    gdprRiskLevel: varchar('gdpr_risk_level', { length: 20 }),
+    detectedAt: timestamp('detected_at', { withTimezone: true, mode: 'string' }).notNull(),
+    awareAt: timestamp('aware_at', { withTimezone: true, mode: 'string' }),
+    impactEndedAt: timestamp('impact_ended_at', { withTimezone: true, mode: 'string' }),
+    earlyWarningDueAt: timestamp('early_warning_due_at', { withTimezone: true, mode: 'string' }),
+    earlyWarningSubmittedAt: timestamp('early_warning_submitted_at', { withTimezone: true, mode: 'string' }),
+    notificationDueAt: timestamp('notification_due_at', { withTimezone: true, mode: 'string' }),
+    notificationSubmittedAt: timestamp('notification_submitted_at', { withTimezone: true, mode: 'string' }),
+    finalReportDueAt: timestamp('final_report_due_at', { withTimezone: true, mode: 'string' }),
+    finalReportSubmittedAt: timestamp('final_report_submitted_at', { withTimezone: true, mode: 'string' }),
+    status: varchar({ length: 30 }).default('OPEN').notNull(),
+    createdBy: uuid('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    gdprRole: varchar('gdpr_role', { length: 20 }).default('CONTROLLER').notNull(),
+    maliciousSuspected: boolean('malicious_suspected'),
+    crossBorderImpact: boolean('cross_border_impact'),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true, mode: 'string' }),
+    triagedAt: timestamp('triaged_at', { withTimezone: true, mode: 'string' }),
+  },
+  (table) => [
+    index('idx_security_incidents_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('uuid_ops'),
+      table.status.asc().nullsLast().op('text_ops'),
+    ),
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'security_incidents_created_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'security_incidents_organization_id_fkey',
+    }).onDelete('cascade'),
+    unique('security_incidents_id_organization_id_key').on(table.id, table.organizationId),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'security_incidents_gdpr_risk_level_check',
+      sql`(gdpr_risk_level)::text = ANY ((ARRAY['UNLIKELY'::character varying, 'RISK'::character varying, 'HIGH_RISK'::character varying])::text[])`,
+    ),
+    check(
+      'security_incidents_gdpr_role_check',
+      sql`(gdpr_role)::text = ANY ((ARRAY['CONTROLLER'::character varying, 'PROCESSOR'::character varying])::text[])`,
+    ),
+    check(
+      'security_incidents_severity_check',
+      sql`(severity)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying, 'CRITICAL'::character varying])::text[])`,
+    ),
+    check(
+      'security_incidents_status_check',
+      sql`(status)::text = ANY ((ARRAY['OPEN'::character varying, 'CONTAINED'::character varying, 'RESOLVED'::character varying, 'CLOSED'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const notifications = pgTable(
+  'notifications',
+  {
+    id: bigserial({ mode: 'bigint' }).primaryKey().notNull(),
+    userId: uuid('user_id').notNull(),
+    organizationId: uuid('organization_id'),
+    category: varchar({ length: 30 }).notNull(),
+    title: varchar({ length: 255 }).notNull(),
+    link: varchar({ length: 500 }),
+    channel: varchar({ length: 10 }).default('IN_APP').notNull(),
+    readAt: timestamp('read_at', { withTimezone: true, mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'notifications_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'notifications_user_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('notifications_owner', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(user_id = app_user_id())`,
+      withCheck: sql`(user_id = app_user_id())`,
+    }),
+    check(
+      'notifications_category_check',
+      sql`(category)::text = ANY ((ARRAY['DEADLINE'::character varying, 'INCIDENT'::character varying, 'APPROVAL'::character varying, 'EVIDENCE_EXPIRY'::character varying, 'REPORT_READY'::character varying, 'ASSIGNMENT'::character varying])::text[])`,
+    ),
+    check(
+      'notifications_channel_check',
+      sql`(channel)::text = ANY ((ARRAY['IN_APP'::character varying, 'EMAIL'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const vendors = pgTable(
+  'vendors',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    serviceCategory: varchar('service_category', { length: 100 }).notNull(),
+    isGroupShared: boolean('is_group_shared').default(false).notNull(),
+    tier: varchar({ length: 30 }).notNull(),
+    inherentRiskScore: integer('inherent_risk_score').notNull(),
+    residualRiskScore: integer('residual_risk_score'),
+    hasIso27001: boolean('has_iso27001').default(false).notNull(),
+    hasSoc2: boolean('has_soc2').default(false).notNull(),
+    contractClausesStatus: jsonb('contract_clauses_status').default({}).notNull(),
+    nextReviewDate: date('next_review_date'),
+    status: varchar({ length: 30 }).default('ACTIVE').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    dataAccessLevel: integer('data_access_level').default(1).notNull(),
+    operationalDependency: integer('operational_dependency').default(1).notNull(),
+    networkAccess: integer('network_access').default(1).notNull(),
+    businessProcessId: uuid('business_process_id'),
+    processesPersonalData: boolean('processes_personal_data').default(false).notNull(),
+    contactEmail: varchar('contact_email', { length: 255 }),
+    ownerUserId: uuid('owner_user_id'),
+  },
+  (table) => [
+    index('idx_vendors_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('text_ops'),
+      table.tier.asc().nullsLast().op('text_ops'),
+    ),
+    foreignKey({
+      columns: [table.businessProcessId],
+      foreignColumns: [businessProcesses.id],
+      name: 'vendors_business_process_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'vendors_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.ownerUserId],
+      foreignColumns: [users.id],
+      name: 'vendors_owner_user_id_fkey',
+    }).onDelete('set null'),
+    unique('vendors_id_organization_id_key').on(table.id, table.organizationId),
+    pgPolicy('group_shared_read', {
+      as: 'permissive',
+      for: 'select',
+      to: ['public'],
+      using: sql`(is_group_shared AND (organization_id = ANY (app_ancestor_org_ids())))`,
+    }),
+    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
+    check('vendors_data_access_level_check', sql`(data_access_level >= 1) AND (data_access_level <= 5)`),
+    check(
+      'vendors_inherent_risk_score_check',
+      sql`(inherent_risk_score >= 1) AND (inherent_risk_score <= 25)`,
+    ),
+    check('vendors_network_access_check', sql`(network_access >= 1) AND (network_access <= 5)`),
+    check(
+      'vendors_operational_dependency_check',
+      sql`(operational_dependency >= 1) AND (operational_dependency <= 5)`,
+    ),
+    check(
+      'vendors_residual_risk_score_check',
+      sql`(residual_risk_score >= 1) AND (residual_risk_score <= 25)`,
+    ),
+    check(
+      'vendors_status_check',
+      sql`(status)::text = ANY ((ARRAY['ONBOARDING'::character varying, 'ACTIVE'::character varying, 'UNDER_REVIEW'::character varying, 'OFFBOARDED'::character varying])::text[])`,
+    ),
+    check(
+      'vendors_tier_check',
+      sql`(tier)::text = ANY ((ARRAY['TIER_1_CRITICAL'::character varying, 'TIER_2_HIGH'::character varying, 'TIER_3_STANDARD'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const vendorAssuranceReports = pgTable(
+  'vendor_assurance_reports',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    vendorId: uuid('vendor_id').notNull(),
+    reportType: varchar('report_type', { length: 30 }).notNull(),
+    issuer: varchar({ length: 255 }),
+    periodStart: date('period_start'),
+    periodEnd: date('period_end'),
+    validUntil: date('valid_until'),
+    opinion: varchar({ length: 20 }),
+    exceptionsNoted: text('exceptions_noted'),
+    cuecs: jsonb().default([]).notNull(),
+    reviewedBy: uuid('reviewed_by'),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true, mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_vendor_assurance_vendor').using('btree', table.vendorId.asc().nullsLast().op('uuid_ops')),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'vendor_assurance_reports_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.reviewedBy],
+      foreignColumns: [users.id],
+      name: 'vendor_assurance_reports_reviewed_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.organizationId, table.vendorId],
+      foreignColumns: [vendors.id, vendors.organizationId],
+      name: 'vendor_assurance_reports_vendor_id_organization_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('group_shared_read', {
+      as: 'permissive',
+      for: 'select',
+      to: ['public'],
+      using: sql`((organization_id = ANY (app_ancestor_org_ids())) AND (EXISTS ( SELECT 1
+   FROM vendors v
+  WHERE ((v.id = vendor_assurance_reports.vendor_id) AND v.is_group_shared))))`,
+    }),
+    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
+    check(
+      'vendor_assurance_reports_opinion_check',
+      sql`(opinion)::text = ANY ((ARRAY['UNQUALIFIED'::character varying, 'QUALIFIED'::character varying, 'ADVERSE'::character varying, 'DISCLAIMER'::character varying, 'NOT_APPLICABLE'::character varying])::text[])`,
+    ),
+    check(
+      'vendor_assurance_reports_report_type_check',
+      sql`(report_type)::text = ANY ((ARRAY['SOC2_TYPE_I'::character varying, 'SOC2_TYPE_II'::character varying, 'ISO27001_CERTIFICATE'::character varying, 'ISO27701_CERTIFICATE'::character varying, 'PENTEST'::character varying, 'OTHER'::character varying])::text[])`,
     ),
   ],
 );
