@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
 import { organizations } from '../../db/generated/schema';
+import { FrameworksService } from '../frameworks/frameworks.service';
 import { orgLabel } from './org-path';
 import { ORG_COLUMNS, OrganizationsService, type OrgInput } from './organizations.service';
 
@@ -17,10 +18,15 @@ export class PlatformService {
     private readonly ctx: RequestContext,
     private readonly audit: AuditService,
     private readonly orgs: OrganizationsService,
+    private readonly frameworks: FrameworksService,
   ) {}
 
   listHoldings() {
-    return this.ctx.db.select(ORG_COLUMNS).from(organizations).where(isNull(organizations.parentId)).orderBy(asc(organizations.name));
+    return this.ctx.db
+      .select(ORG_COLUMNS)
+      .from(organizations)
+      .where(isNull(organizations.parentId))
+      .orderBy(asc(organizations.name));
   }
 
   async createHolding(input: OrgInput) {
@@ -38,18 +44,34 @@ export class PlatformService {
       contactPoint: input.contactPoint ?? null,
     });
     const [org] = await this.ctx.db.select(ORG_COLUMNS).from(organizations).where(eq(organizations.id, id));
-    await this.audit.record({ action: 'HOLDING_CREATED', entityType: 'organization', entityId: id, organizationId: null, after: org });
+    await this.audit.record({
+      action: 'HOLDING_CREATED',
+      entityType: 'organization',
+      entityId: id,
+      organizationId: null,
+      after: org,
+    });
+    await this.ctx.extendOrgIds([id]);
+    await this.frameworks.ensureDefaults(id, null);
     return org;
   }
 
-  async addHoldingAdmin(holdingId: string, input: { email: string; fullName?: string; initialPassword?: string }) {
+  async addHoldingAdmin(
+    holdingId: string,
+    input: { email: string; fullName?: string; initialPassword?: string },
+  ) {
     const [holding] = await this.ctx.db
       .select({ id: organizations.id })
       .from(organizations)
-      .where(and(eq(organizations.id, holdingId), isNull(organizations.parentId), eq(organizations.orgType, 'HOLDING')));
+      .where(
+        and(
+          eq(organizations.id, holdingId),
+          isNull(organizations.parentId),
+          eq(organizations.orgType, 'HOLDING'),
+        ),
+      );
     if (!holding) throw new NotFoundException('Holding não encontrada');
     await this.ctx.extendOrgIds([holdingId]);
     return this.orgs.addMember(holdingId, { ...input, role: 'HOLDING_ADMIN', inheritToChildren: true });
   }
 }
-

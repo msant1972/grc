@@ -22,7 +22,10 @@ export class PlatformController {
   }
 
   @Post(':holdingId/admins')
-  addAdmin(@Param('holdingId', UuidPipe) holdingId: string, @Body(new ZodPipe(HoldingAdminSchema)) body: z.infer<typeof HoldingAdminSchema>) {
+  addAdmin(
+    @Param('holdingId', UuidPipe) holdingId: string,
+    @Body(new ZodPipe(HoldingAdminSchema)) body: z.infer<typeof HoldingAdminSchema>,
+  ) {
     return this.platform.addHoldingAdmin(holdingId, body);
   }
 }

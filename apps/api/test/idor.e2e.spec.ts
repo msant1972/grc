@@ -24,8 +24,27 @@ beforeAll(async () => {
   ids = await fixtureIds();
   routes = listRoutes(app);
   bResources = await asSystem(async (db) => {
-    const assignment = await db.query<{ id: string }>(`SELECT id FROM user_organization_roles WHERE organization_id = $1 LIMIT 1`, [ids.org.B]);
-    return { assignmentId: assignment.rows[0]!.id, holdingId: ids.org.H };
+    const assignment = await db.query<{ id: string }>(
+      `SELECT id FROM user_organization_roles WHERE organization_id = $1 LIMIT 1`,
+      [ids.org.B],
+    );
+    // Um controlo de B (para PATCH /controls/:controlId através de A)
+    await db.query(
+      `INSERT INTO organization_controls (organization_id, control_id)
+       SELECT $1, fc.id FROM framework_controls fc WHERE fc.control_code = 'A.8.8' ON CONFLICT DO NOTHING`,
+      [ids.org.B],
+    );
+    const control = await db.query<{ id: string }>(
+      `SELECT oc.id FROM organization_controls oc JOIN framework_controls fc ON fc.id = oc.control_id
+        WHERE oc.organization_id = $1 AND fc.control_code = 'A.8.8'`,
+      [ids.org.B],
+    );
+    return {
+      assignmentId: assignment.rows[0]!.id,
+      holdingId: ids.org.H,
+      controlId: control.rows[0]!.id,
+      code: 'ISO27001_2022',
+    };
   });
 });
 afterAll(async () => {
@@ -33,7 +52,9 @@ afterAll(async () => {
 });
 
 function fill(path: string, orgId: string): string {
-  return path.replace(/:(\w+)/g, (_m, name: string) => (name === 'orgId' ? orgId : (bResources[name] ?? randomUUID())));
+  return path.replace(/:(\w+)/g, (_m, name: string) =>
+    name === 'orgId' ? orgId : (bResources[name] ?? randomUUID()),
+  );
 }
 
 function send(method: string, url: string, token: string, headers: Record<string, string> = {}) {
@@ -86,7 +107,9 @@ describe('IDOR — isolamento entre sub-empresas em todas as rotas', () => {
     }
     expect(failures).toEqual([]);
     // O recurso de B continua intacto
-    const still = await asSystem((db) => db.query(`SELECT 1 FROM user_organization_roles WHERE id = $1`, [bResources.assignmentId]));
+    const still = await asSystem((db) =>
+      db.query(`SELECT 1 FROM user_organization_roles WHERE id = $1`, [bResources.assignmentId]),
+    );
     expect(still.rowCount).toBe(1);
   });
 

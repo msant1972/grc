@@ -203,6 +203,8 @@ export const frameworks = pgTable(
     version: varchar({ length: 50 }).notNull(),
     frameworkType: varchar('framework_type', { length: 20 }).notNull(),
     isPivot: boolean('is_pivot').default(false).notNull(),
+    shortName: varchar('short_name', { length: 50 }),
+    description: text(),
   },
   (table) => [
     uniqueIndex('uq_frameworks_single_pivot')
@@ -360,6 +362,10 @@ export const organizationControls = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
   },
   (table) => [
+    index('idx_organization_controls_control').using(
+      'btree',
+      table.controlId.asc().nullsLast().op('uuid_ops'),
+    ),
     foreignKey({
       columns: [table.controlId],
       foreignColumns: [frameworkControls.id],
@@ -1244,6 +1250,96 @@ export const processingActivities = pgTable(
   ],
 );
 
+export const frameworkControls = pgTable(
+  'framework_controls',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    frameworkId: uuid('framework_id').notNull(),
+    parentControlId: uuid('parent_control_id'),
+    controlCode: varchar('control_code', { length: 50 }).notNull(),
+    domain: varchar({ length: 255 }).notNull(),
+    title: varchar({ length: 500 }).notNull(),
+    description: text().notNull(),
+    tscCategory: varchar('tsc_category', { length: 30 }),
+    regulatoryWeight: integer('regulatory_weight').default(50).notNull(),
+    sortOrder: integer('sort_order').default(0).notNull(),
+    ownControl: boolean('own_control').default(false).notNull(),
+  },
+  (table) => [
+    index('idx_framework_controls_parent').using(
+      'btree',
+      table.parentControlId.asc().nullsLast().op('uuid_ops'),
+    ),
+    foreignKey({
+      columns: [table.frameworkId],
+      foreignColumns: [frameworks.id],
+      name: 'framework_controls_framework_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.parentControlId],
+      foreignColumns: [table.id],
+      name: 'framework_controls_parent_control_id_fkey',
+    }).onDelete('cascade'),
+    unique('framework_controls_framework_id_control_code_key').on(table.controlCode, table.frameworkId),
+    check(
+      'framework_controls_regulatory_weight_check',
+      sql`(regulatory_weight >= 1) AND (regulatory_weight <= 100)`,
+    ),
+    check(
+      'framework_controls_tsc_category_check',
+      sql`(tsc_category)::text = ANY ((ARRAY['SECURITY'::character varying, 'AVAILABILITY'::character varying, 'PROCESSING_INTEGRITY'::character varying, 'CONFIDENTIALITY'::character varying, 'PRIVACY'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const organizationFrameworks = pgTable(
+  'organization_frameworks',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    frameworkId: uuid('framework_id').notNull(),
+    scopeStatement: text('scope_statement'),
+    soc2Categories: varchar('soc2_categories', { length: 30 }).array(),
+    targetScore: numeric('target_score', { precision: 5, scale: 2 }).default('85').notNull(),
+    targetDate: date('target_date'),
+    certificationStatus: varchar('certification_status', { length: 30 }).default('NOT_STARTED').notNull(),
+    certifiedUntil: date('certified_until'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    scopeOrigin: varchar('scope_origin', { length: 30 }).default('LOCAL').notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.frameworkId],
+      foreignColumns: [frameworks.id],
+      name: 'organization_frameworks_framework_id_fkey',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'organization_frameworks_organization_id_fkey',
+    }).onDelete('cascade'),
+    unique('organization_frameworks_organization_id_framework_id_key').on(
+      table.frameworkId,
+      table.organizationId,
+    ),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'organization_frameworks_certification_status_check',
+      sql`(certification_status)::text = ANY ((ARRAY['NOT_STARTED'::character varying, 'READINESS'::character varying, 'AUDIT_SCHEDULED'::character varying, 'CERTIFIED'::character varying, 'ATTESTED'::character varying, 'EXPIRED'::character varying, 'NOT_APPLICABLE'::character varying])::text[])`,
+    ),
+    check(
+      'organization_frameworks_scope_origin_check',
+      sql`(scope_origin)::text = ANY ((ARRAY['MANDATORY_GROUP'::character varying, 'RECOMMENDED_GROUP'::character varying, 'LOCAL'::character varying])::text[])`,
+    ),
+  ],
+);
+
 export const userOrganizationRoles = pgTable(
   'user_organization_roles',
   {
@@ -1282,86 +1378,6 @@ export const userOrganizationRoles = pgTable(
     check(
       'user_organization_roles_role_check',
       sql`(role)::text = ANY ((ARRAY['HOLDING_ADMIN'::character varying, 'HOLDING_CISO'::character varying, 'HOLDING_BOARD_MEMBER'::character varying, 'HOLDING_AUDITOR'::character varying, 'SUBSIDIARY_ADMIN'::character varying, 'SUBSIDIARY_CISO'::character varying, 'ENTITY_BOARD_MEMBER'::character varying, 'CONTROL_OWNER'::character varying, 'INCIDENT_RESPONDER'::character varying, 'DPO'::character varying, 'ENTITY_AUDITOR'::character varying])::text[])`,
-    ),
-  ],
-);
-
-export const frameworkControls = pgTable(
-  'framework_controls',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    frameworkId: uuid('framework_id').notNull(),
-    parentControlId: uuid('parent_control_id'),
-    controlCode: varchar('control_code', { length: 50 }).notNull(),
-    domain: varchar({ length: 255 }).notNull(),
-    title: varchar({ length: 500 }).notNull(),
-    description: text().notNull(),
-    tscCategory: varchar('tsc_category', { length: 30 }),
-    regulatoryWeight: integer('regulatory_weight').default(50).notNull(),
-    sortOrder: integer('sort_order').default(0).notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.frameworkId],
-      foreignColumns: [frameworks.id],
-      name: 'framework_controls_framework_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.parentControlId],
-      foreignColumns: [table.id],
-      name: 'framework_controls_parent_control_id_fkey',
-    }).onDelete('cascade'),
-    unique('framework_controls_framework_id_control_code_key').on(table.controlCode, table.frameworkId),
-    check(
-      'framework_controls_regulatory_weight_check',
-      sql`(regulatory_weight >= 1) AND (regulatory_weight <= 100)`,
-    ),
-    check(
-      'framework_controls_tsc_category_check',
-      sql`(tsc_category)::text = ANY ((ARRAY['SECURITY'::character varying, 'AVAILABILITY'::character varying, 'PROCESSING_INTEGRITY'::character varying, 'CONFIDENTIALITY'::character varying, 'PRIVACY'::character varying])::text[])`,
-    ),
-  ],
-);
-
-export const organizationFrameworks = pgTable(
-  'organization_frameworks',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    frameworkId: uuid('framework_id').notNull(),
-    scopeStatement: text('scope_statement'),
-    soc2Categories: varchar('soc2_categories', { length: 30 }).array(),
-    targetScore: numeric('target_score', { precision: 5, scale: 2 }).default('85').notNull(),
-    targetDate: date('target_date'),
-    certificationStatus: varchar('certification_status', { length: 30 }).default('NOT_STARTED').notNull(),
-    certifiedUntil: date('certified_until'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.frameworkId],
-      foreignColumns: [frameworks.id],
-      name: 'organization_frameworks_framework_id_fkey',
-    }).onDelete('restrict'),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'organization_frameworks_organization_id_fkey',
-    }).onDelete('cascade'),
-    unique('organization_frameworks_organization_id_framework_id_key').on(
-      table.frameworkId,
-      table.organizationId,
-    ),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check(
-      'organization_frameworks_certification_status_check',
-      sql`(certification_status)::text = ANY ((ARRAY['NOT_STARTED'::character varying, 'READINESS'::character varying, 'AUDIT_SCHEDULED'::character varying, 'CERTIFIED'::character varying, 'ATTESTED'::character varying, 'EXPIRED'::character varying, 'NOT_APPLICABLE'::character varying])::text[])`,
     ),
   ],
 );
@@ -2487,6 +2503,12 @@ export const controlMappings = pgTable(
     rationale: text(),
   },
   (table) => [
+    index('idx_control_mappings_source_active')
+      .using('btree', table.sourceControlId.asc().nullsLast().op('uuid_ops'))
+      .where(sql`is_active`),
+    index('idx_control_mappings_target')
+      .using('btree', table.targetControlId.asc().nullsLast().op('uuid_ops'))
+      .where(sql`is_active`),
     foreignKey({
       columns: [table.sourceControlId],
       foreignColumns: [frameworkControls.id],

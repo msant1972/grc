@@ -10,7 +10,9 @@ const OrgFields = {
   contactPoint: z.record(z.string(), z.unknown()).nullish(),
 };
 
-export const CreateChildSchema = z.object({ ...OrgFields, orgType: z.enum(['SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT']) }).strict();
+export const CreateChildSchema = z
+  .object({ ...OrgFields, orgType: z.enum(['SUB_HOLDING', 'SUBSIDIARY', 'BUSINESS_UNIT']) })
+  .strict();
 
 export const UpdateOrgSchema = z
   .object({ ...OrgFields, cyberOfficerUserId: z.uuid().nullish() })
@@ -19,7 +21,10 @@ export const UpdateOrgSchema = z
 
 export const CreateHoldingSchema = z.object({ ...OrgFields }).strict();
 
-export const PASSWORD_POLICY = z.string().min(12, 'A palavra-passe deve ter pelo menos 12 caracteres').max(256);
+export const PASSWORD_POLICY = z
+  .string()
+  .min(12, 'A palavra-passe deve ter pelo menos 12 caracteres')
+  .max(256);
 
 export const AddMemberSchema = z
   .object({

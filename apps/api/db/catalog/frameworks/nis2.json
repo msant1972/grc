@@ -1,0 +1,41 @@
+{
+  "framework": {
+    "code": "NIS2",
+    "name": "Diretiva (UE) 2022/2555 (NIS2)",
+    "shortName": "NIS2",
+    "version": "2022/2555",
+    "type": "REGULATION",
+    "isPivot": false,
+    "description": "Governação (Art. 20.º), medidas de gestão de riscos de cibersegurança (Art. 21.º) e obrigações de notificação de incidentes (Art. 23.º). Os prazos seguem o perfil regulatório da entidade (UE/PT). As descrições são resumos; consulte o texto oficial publicado no JO da UE."
+  },
+  "groups": [
+    { "code": "ART20", "title": "Art. 20.º — Governação" },
+    { "code": "ART21", "title": "Art. 21.º — Medidas de gestão de riscos de cibersegurança" },
+    { "code": "ART23", "title": "Art. 23.º — Obrigações de notificação" }
+  ],
+  "controls": [
+    { "code": "ART20.1", "group": "ART20", "weight": 80, "ownControl": true, "title": "Aprovação e supervisão das medidas pelos órgãos de gestão", "description": "Os órgãos de gestão aprovam as medidas de gestão de riscos de cibersegurança, supervisionam a sua aplicação e podem ser responsabilizados pelo incumprimento." },
+    { "code": "ART20.2", "group": "ART20", "weight": 70, "ownControl": true, "title": "Formação dos membros dos órgãos de gestão", "description": "Os membros dos órgãos de gestão frequentam formação regular em cibersegurança; a entidade incentiva formação semelhante para os colaboradores." },
+
+    { "code": "ART21.1", "group": "ART21", "weight": 70, "title": "Medidas técnicas, operacionais e organizativas proporcionais", "description": "Medidas adequadas e proporcionais para gerir os riscos à segurança das redes e sistemas, segundo uma abordagem que abrange todos os riscos, o estado da técnica e a dimensão da entidade." },
+    { "code": "ART21.2.A", "group": "ART21", "weight": 80, "title": "a) Políticas de análise de riscos e de segurança dos sistemas de informação", "description": "Políticas relativas à análise de riscos e à segurança dos sistemas de informação." },
+    { "code": "ART21.2.B", "group": "ART21", "weight": 80, "title": "b) Tratamento de incidentes", "description": "Prevenção, deteção, análise, contenção, resposta e recuperação de incidentes." },
+    { "code": "ART21.2.C", "group": "ART21", "weight": 80, "title": "c) Continuidade das atividades e gestão de crises", "description": "Gestão de cópias de segurança, recuperação de desastres e gestão de crises." },
+    { "code": "ART21.2.D", "group": "ART21", "weight": 80, "title": "d) Segurança da cadeia de abastecimento", "description": "Segurança da cadeia de abastecimento, incluindo os aspetos relativos às relações com fornecedores diretos e prestadores de serviços." },
+    { "code": "ART21.2.E", "group": "ART21", "weight": 80, "title": "e) Segurança na aquisição, desenvolvimento e manutenção", "description": "Segurança na aquisição, desenvolvimento e manutenção de redes e sistemas de informação, incluindo o tratamento e a divulgação de vulnerabilidades." },
+    { "code": "ART21.2.F", "group": "ART21", "weight": 80, "title": "f) Avaliação da eficácia das medidas", "description": "Políticas e procedimentos para avaliar a eficácia das medidas de gestão de riscos de cibersegurança." },
+    { "code": "ART21.2.G", "group": "ART21", "weight": 80, "title": "g) Ciber-higiene e formação", "description": "Práticas básicas de ciber-higiene e formação em cibersegurança." },
+    { "code": "ART21.2.H", "group": "ART21", "weight": 80, "title": "h) Criptografia e cifragem", "description": "Políticas e procedimentos relativos à utilização de criptografia e, se adequado, de cifragem." },
+    { "code": "ART21.2.I", "group": "ART21", "weight": 80, "title": "i) Recursos humanos, controlo de acessos e gestão de ativos", "description": "Segurança dos recursos humanos, políticas de controlo de acessos e gestão de ativos." },
+    { "code": "ART21.2.J", "group": "ART21", "weight": 80, "ownControl": true, "title": "j) Autenticação multifator e comunicações seguras", "description": "Autenticação multifator ou contínua, comunicações de voz, vídeo e texto seguras e sistemas de comunicação de emergência seguros, quando adequado." },
+    { "code": "ART21.3", "group": "ART21", "weight": 60, "title": "Vulnerabilidades específicas dos fornecedores", "description": "Ter em conta as vulnerabilidades específicas de cada fornecedor e a qualidade global dos produtos e práticas de cibersegurança, incluindo o desenvolvimento seguro." },
+    { "code": "ART21.4", "group": "ART21", "weight": 60, "title": "Medidas corretivas sem demora", "description": "Quando a entidade constate que não cumpre as medidas, toma sem demora injustificada as medidas corretivas necessárias." },
+
+    { "code": "ART23.1", "group": "ART23", "weight": 90, "ownControl": true, "title": "Notificação de incidentes significativos", "description": "Notificar sem demora injustificada o CSIRT ou a autoridade competente de qualquer incidente com impacto significativo e, quando adequado, os destinatários dos serviços." },
+    { "code": "ART23.2", "group": "ART23", "weight": 70, "ownControl": true, "title": "Comunicação de ciberameaças significativas aos destinatários", "description": "Comunicar aos destinatários potencialmente afetados por uma ciberameaça significativa as medidas que podem tomar em resposta." },
+    { "code": "ART23.4.A", "group": "ART23", "weight": 90, "ownControl": true, "title": "Alerta precoce (24 horas)", "description": "Alerta precoce no prazo de 24 horas após o conhecimento do incidente significativo, indicando se se suspeita de ato ilícito ou malicioso ou de impacto transfronteiriço." },
+    { "code": "ART23.4.B", "group": "ART23", "weight": 90, "ownControl": true, "title": "Notificação do incidente (72 horas)", "description": "Notificação no prazo de 72 horas com a avaliação inicial, a gravidade, o impacto e os indicadores de exposição disponíveis." },
+    { "code": "ART23.4.C", "group": "ART23", "weight": 70, "ownControl": true, "title": "Relatório intercalar", "description": "Relatório intercalar sobre atualizações relevantes, a pedido do CSIRT ou da autoridade competente." },
+    { "code": "ART23.4.D", "group": "ART23", "weight": 90, "ownControl": true, "title": "Relatório final (um mês)", "description": "Relatório final no prazo de um mês após a notificação, com descrição pormenorizada, causa provável, medidas de atenuação e impacto transfronteiriço." }
+  ]
+}

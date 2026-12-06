@@ -25,13 +25,19 @@ export class OrganizationsController {
 
   @RequirePermission('org.manage', 'write')
   @Post('children')
-  createChild(@Param('orgId', UuidPipe) orgId: string, @Body(new ZodPipe(CreateChildSchema)) body: z.infer<typeof CreateChildSchema>) {
+  createChild(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Body(new ZodPipe(CreateChildSchema)) body: z.infer<typeof CreateChildSchema>,
+  ) {
     return this.orgs.createChild(orgId, body);
   }
 
   @RequirePermission('org.manage', 'write')
   @Patch()
-  update(@Param('orgId', UuidPipe) orgId: string, @Body(new ZodPipe(UpdateOrgSchema)) body: z.infer<typeof UpdateOrgSchema>) {
+  update(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Body(new ZodPipe(UpdateOrgSchema)) body: z.infer<typeof UpdateOrgSchema>,
+  ) {
     return this.orgs.update(orgId, body);
   }
 
@@ -50,14 +56,20 @@ export class OrganizationsController {
 
   @RequirePermission('users.manage', 'write')
   @Post('members')
-  addMember(@Param('orgId', UuidPipe) orgId: string, @Body(new ZodPipe(AddMemberSchema)) body: z.infer<typeof AddMemberSchema>) {
+  addMember(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Body(new ZodPipe(AddMemberSchema)) body: z.infer<typeof AddMemberSchema>,
+  ) {
     return this.orgs.addMember(orgId, body);
   }
 
   @RequirePermission('users.manage', 'write')
   @Delete('members/:assignmentId')
   @HttpCode(204)
-  removeMember(@Param('orgId', UuidPipe) orgId: string, @Param('assignmentId', UuidPipe) assignmentId: string) {
+  removeMember(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Param('assignmentId', UuidPipe) assignmentId: string,
+  ) {
     return this.orgs.removeMember(orgId, assignmentId);
   }
 }

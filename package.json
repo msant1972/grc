@@ -11,6 +11,7 @@
     "typecheck": "pnpm -r typecheck",
     "db:migrate": "pnpm --filter @vciso/api db:migrate",
     "db:seed": "pnpm --filter @vciso/api db:seed",
+    "db:catalog": "pnpm --filter @vciso/api db:catalog",
     "format": "prettier --write ."
   },
   "devDependencies": {

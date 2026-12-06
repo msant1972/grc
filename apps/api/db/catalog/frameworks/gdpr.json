@@ -1,0 +1,63 @@
+{
+  "framework": {
+    "code": "GDPR",
+    "name": "RGPD — Regulamento (UE) 2016/679 e Lei n.º 58/2019",
+    "shortName": "RGPD",
+    "version": "2016/679 + Lei 58/2019",
+    "type": "REGULATION",
+    "isPivot": false,
+    "description": "Princípios, direitos dos titulares, obrigações do responsável e do subcontratante, segurança, violações de dados, AIPD, encarregado da proteção de dados e transferências internacionais. Autoridade de controlo em Portugal: CNPD. As descrições são resumos; consulte o texto oficial."
+  },
+  "groups": [
+    { "code": "CAP_II", "title": "Capítulo II — Princípios (Art. 5.º a 10.º)" },
+    { "code": "CAP_III", "title": "Capítulo III — Direitos do titular (Art. 12.º a 22.º)" },
+    { "code": "CAP_IV", "title": "Capítulo IV — Responsável pelo tratamento e subcontratante" },
+    { "code": "CAP_V", "title": "Capítulo V — Transferências internacionais (Art. 44.º a 49.º)" },
+    { "code": "LEI58", "title": "Lei n.º 58/2019 — Execução nacional" }
+  ],
+  "controls": [
+    { "code": "GDPR.ART5", "group": "CAP_II", "weight": 80, "ownControl": true, "title": "Art. 5.º — Princípios relativos ao tratamento", "description": "Licitude, lealdade e transparência; limitação das finalidades; minimização; exatidão; limitação da conservação; integridade e confidencialidade; responsabilidade." },
+    { "code": "GDPR.ART6", "group": "CAP_II", "weight": 80, "ownControl": true, "title": "Art. 6.º — Licitude do tratamento", "description": "Cada tratamento assenta num fundamento de licitude documentado (consentimento, contrato, obrigação jurídica, interesses vitais, interesse público ou interesses legítimos)." },
+    { "code": "GDPR.ART7", "group": "CAP_II", "ownControl": true, "title": "Art. 7.º — Condições aplicáveis ao consentimento", "description": "Demonstrar o consentimento, pedido de forma clara e distinta, e permitir retirá-lo tão facilmente como foi dado." },
+    { "code": "GDPR.ART8", "group": "CAP_II", "ownControl": true, "title": "Art. 8.º — Consentimento de crianças", "description": "Consentimento de crianças em serviços da sociedade da informação, com verificação razoável da autorização parental abaixo da idade legal." },
+    { "code": "GDPR.ART9", "group": "CAP_II", "weight": 70, "ownControl": true, "title": "Art. 9.º — Categorias especiais de dados", "description": "Tratamento de categorias especiais (saúde, biometria, origem étnica, etc.) apenas ao abrigo de uma das exceções previstas." },
+    { "code": "GDPR.ART10", "group": "CAP_II", "ownControl": true, "title": "Art. 10.º — Dados relativos a condenações penais", "description": "Tratamento de dados relativos a condenações penais e infrações apenas sob controlo de autoridade pública ou autorização legal." },
+
+    { "code": "GDPR.ART12", "group": "CAP_III", "weight": 70, "ownControl": true, "title": "Art. 12.º — Transparência e prazos de resposta", "description": "Informação concisa, transparente e acessível; resposta aos pedidos dos titulares no prazo de um mês, prorrogável por dois meses." },
+    { "code": "GDPR.ART13", "group": "CAP_III", "ownControl": true, "title": "Art. 13.º — Informação quando os dados são recolhidos junto do titular", "description": "Prestar no momento da recolha a informação exigida (responsável, finalidades, fundamento, destinatários, prazos, direitos)." },
+    { "code": "GDPR.ART14", "group": "CAP_III", "ownControl": true, "title": "Art. 14.º — Informação quando os dados não são recolhidos junto do titular", "description": "Prestar a informação exigida, incluindo a origem dos dados, num prazo razoável." },
+    { "code": "GDPR.ART15", "group": "CAP_III", "ownControl": true, "title": "Art. 15.º — Direito de acesso", "description": "Confirmar se os dados são tratados e facultar o acesso e uma cópia dos dados." },
+    { "code": "GDPR.ART16", "group": "CAP_III", "ownControl": true, "title": "Art. 16.º — Direito de retificação", "description": "Retificar sem demora injustificada os dados inexatos e completar os incompletos." },
+    { "code": "GDPR.ART17", "group": "CAP_III", "ownControl": true, "title": "Art. 17.º — Direito ao apagamento", "description": "Apagar os dados quando se verifique um dos motivos previstos (ex.: deixaram de ser necessários, retirada do consentimento)." },
+    { "code": "GDPR.ART18", "group": "CAP_III", "ownControl": true, "title": "Art. 18.º — Direito à limitação do tratamento", "description": "Limitar o tratamento nas situações previstas (ex.: contestação da exatidão)." },
+    { "code": "GDPR.ART19", "group": "CAP_III", "ownControl": true, "title": "Art. 19.º — Obrigação de notificação", "description": "Comunicar a retificação, o apagamento ou a limitação a cada destinatário a quem os dados tenham sido transmitidos." },
+    { "code": "GDPR.ART20", "group": "CAP_III", "ownControl": true, "title": "Art. 20.º — Direito de portabilidade", "description": "Fornecer os dados num formato estruturado, de uso corrente e de leitura automática e transmiti-los a outro responsável." },
+    { "code": "GDPR.ART21", "group": "CAP_III", "ownControl": true, "title": "Art. 21.º — Direito de oposição", "description": "Respeitar a oposição ao tratamento baseado em interesses legítimos ou público e, sempre, para comercialização direta." },
+    { "code": "GDPR.ART22", "group": "CAP_III", "ownControl": true, "title": "Art. 22.º — Decisões individuais automatizadas", "description": "Não sujeitar o titular a decisões exclusivamente automatizadas com efeitos significativos, salvo exceções com garantias adequadas." },
+
+    { "code": "GDPR.ART24", "group": "CAP_IV", "weight": 70, "ownControl": true, "title": "Art. 24.º — Responsabilidade do responsável pelo tratamento", "description": "Aplicar medidas técnicas e organizativas adequadas e poder demonstrar que o tratamento cumpre o regulamento." },
+    { "code": "GDPR.ART25", "group": "CAP_IV", "weight": 70, "ownControl": true, "title": "Art. 25.º — Proteção de dados desde a conceção e por defeito", "description": "Integrar medidas como a pseudonimização e a minimização desde a conceção e tratar por defeito apenas os dados necessários." },
+    { "code": "GDPR.ART28", "group": "CAP_IV", "weight": 70, "ownControl": true, "title": "Art. 28.º — Subcontratante", "description": "Recorrer apenas a subcontratantes com garantias suficientes, vinculados por contrato com o conteúdo previsto." },
+    { "code": "GDPR.ART30", "group": "CAP_IV", "weight": 70, "ownControl": true, "title": "Art. 30.º — Registo das atividades de tratamento", "description": "Manter um registo das atividades de tratamento (RoPA) com o conteúdo previsto e disponibilizá-lo à CNPD." },
+    { "code": "GDPR.ART32", "group": "CAP_IV", "weight": 90, "title": "Art. 32.º — Segurança do tratamento", "description": "Medidas técnicas e organizativas adequadas ao risco: pseudonimização e cifragem, confidencialidade, integridade, disponibilidade e resiliência, restabelecimento e testes regulares." },
+    { "code": "GDPR.ART33", "group": "CAP_IV", "weight": 90, "ownControl": true, "title": "Art. 33.º — Notificação de violações à autoridade de controlo (72 horas)", "description": "Notificar a CNPD sem demora injustificada e, sempre que possível, até 72 horas após o conhecimento, documentando todas as violações." },
+    { "code": "GDPR.ART34", "group": "CAP_IV", "weight": 80, "ownControl": true, "title": "Art. 34.º — Comunicação da violação ao titular", "description": "Comunicar a violação aos titulares sem demora injustificada quando seja suscetível de implicar um elevado risco." },
+    { "code": "GDPR.ART35", "group": "CAP_IV", "weight": 80, "ownControl": true, "title": "Art. 35.º — Avaliação de impacto sobre a proteção de dados (AIPD)", "description": "Realizar uma AIPD antes de tratamentos suscetíveis de implicar elevado risco, ouvindo o encarregado da proteção de dados." },
+    { "code": "GDPR.ART36", "group": "CAP_IV", "ownControl": true, "title": "Art. 36.º — Consulta prévia", "description": "Consultar a CNPD antes do tratamento quando a AIPD indicar elevado risco na ausência de medidas de atenuação." },
+    { "code": "GDPR.ART37", "group": "CAP_IV", "ownControl": true, "title": "Art. 37.º — Designação do encarregado da proteção de dados", "description": "Designar o EPD nos casos obrigatórios, publicar os contactos e comunicá-los à CNPD." },
+    { "code": "GDPR.ART38", "group": "CAP_IV", "ownControl": true, "title": "Art. 38.º — Posição do encarregado da proteção de dados", "description": "Envolver o EPD atempadamente, garantir recursos e independência e evitar conflitos de interesses." },
+    { "code": "GDPR.ART39", "group": "CAP_IV", "ownControl": true, "title": "Art. 39.º — Funções do encarregado da proteção de dados", "description": "Informar, aconselhar, controlar a conformidade, aconselhar sobre AIPD e cooperar com a CNPD." },
+
+    { "code": "GDPR.ART44", "group": "CAP_V", "ownControl": true, "title": "Art. 44.º — Princípio geral das transferências", "description": "Transferências para países terceiros ou organizações internacionais apenas nas condições do Capítulo V." },
+    { "code": "GDPR.ART45", "group": "CAP_V", "ownControl": true, "title": "Art. 45.º — Decisões de adequação", "description": "Transferências baseadas numa decisão de adequação da Comissão Europeia." },
+    { "code": "GDPR.ART46", "group": "CAP_V", "ownControl": true, "title": "Art. 46.º — Garantias adequadas", "description": "Transferências sujeitas a garantias adequadas (ex.: cláusulas contratuais-tipo) e a uma avaliação do impacto da transferência." },
+    { "code": "GDPR.ART47", "group": "CAP_V", "ownControl": true, "title": "Art. 47.º — Regras vinculativas aplicáveis às empresas", "description": "Regras vinculativas aprovadas para transferências dentro de um grupo empresarial." },
+    { "code": "GDPR.ART48", "group": "CAP_V", "ownControl": true, "title": "Art. 48.º — Transferências não autorizadas pelo direito da União", "description": "Decisões de tribunais ou autoridades de países terceiros só são reconhecidas com base num acordo internacional." },
+    { "code": "GDPR.ART49", "group": "CAP_V", "ownControl": true, "title": "Art. 49.º — Derrogações para situações específicas", "description": "Uso restrito e documentado das derrogações (ex.: consentimento explícito, execução de contrato)." },
+
+    { "code": "LEI58.ART16", "group": "LEI58", "ownControl": true, "title": "Consentimento de menores (13 anos)", "description": "Em Portugal, o consentimento direto de crianças para serviços da sociedade da informação é válido a partir dos 13 anos." },
+    { "code": "LEI58.ART19", "group": "LEI58", "ownControl": true, "title": "Videovigilância", "description": "Regras nacionais para sistemas de videovigilância (finalidades, localização das câmaras e conservação das imagens)." },
+    { "code": "LEI58.ART21", "group": "LEI58", "ownControl": true, "title": "Prazo de conservação", "description": "Conservação dos dados apenas pelo prazo previsto em lei ou necessário à finalidade." },
+    { "code": "LEI58.ART28", "group": "LEI58", "ownControl": true, "title": "Relações laborais", "description": "Regras nacionais para o tratamento de dados de trabalhadores, incluindo os limites ao consentimento e aos meios de vigilância à distância." }
+  ]
+}

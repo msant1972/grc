@@ -1,0 +1,27 @@
+{
+  "source": "GDPR",
+  "target": "ISO27001_2022",
+  "version": "1.0",
+  "note": "Mapeamento da plataforma (hub-and-spoke). A maioria das obrigações do RGPD são controlos próprios; o Art. 32.º é o que mais beneficia do Anexo A.",
+  "mappings": [
+    { "source": "GDPR.ART5", "targets": { "A.5.34": "PARTIAL", "A.5.33": "RELATED", "A.8.10": "RELATED" } },
+    { "source": "GDPR.ART9", "targets": { "A.5.34": "RELATED" } },
+    { "source": "GDPR.ART13", "targets": { "A.5.34": "RELATED" } },
+    { "source": "GDPR.ART17", "targets": { "A.8.10": "RELATED" } },
+    { "source": "GDPR.ART24", "targets": { "A.5.34": "PARTIAL", "A.5.1": "PARTIAL", "5.1": "RELATED" } },
+    { "source": "GDPR.ART25", "targets": { "A.8.25": "PARTIAL", "A.8.26": "PARTIAL", "A.8.11": "PARTIAL", "A.5.8": "PARTIAL", "A.8.27": "RELATED" } },
+    { "source": "GDPR.ART28", "targets": { "A.5.20": "FULL", "A.5.19": "PARTIAL", "A.5.21": "PARTIAL", "A.5.22": "PARTIAL" }, "rationale": "O conteúdo obrigatório do contrato (Art. 28.º, n.º 3) é verificado como controlo próprio." },
+    { "source": "GDPR.ART30", "targets": { "A.5.34": "PARTIAL", "A.5.9": "RELATED" } },
+    { "source": "GDPR.ART32", "targets": { "A.8.24": "FULL", "A.8.13": "PARTIAL", "A.5.29": "PARTIAL", "A.5.30": "PARTIAL", "A.8.11": "PARTIAL", "A.5.15": "PARTIAL", "A.8.5": "PARTIAL", "9.1": "PARTIAL" }, "rationale": "Medidas técnicas e organizativas: cifragem, pseudonimização, resiliência, restabelecimento e testes regulares." },
+    { "source": "GDPR.ART33", "targets": { "A.5.24": "PARTIAL", "A.5.26": "PARTIAL", "A.5.5": "PARTIAL" }, "rationale": "Preparação e resposta ISO; o prazo de 72 h e o registo de violações são obrigações próprias." },
+    { "source": "GDPR.ART34", "targets": { "A.5.26": "RELATED" } },
+    { "source": "GDPR.ART35", "targets": { "6.1.2": "PARTIAL", "A.5.34": "PARTIAL" } },
+    { "source": "GDPR.ART36", "targets": { "A.5.5": "RELATED" } },
+    { "source": "GDPR.ART37", "targets": { "A.5.2": "RELATED" } },
+    { "source": "GDPR.ART38", "targets": { "A.5.2": "RELATED" } },
+    { "source": "GDPR.ART39", "targets": { "A.5.2": "RELATED", "A.5.36": "RELATED" } },
+    { "source": "GDPR.ART44", "targets": { "A.5.14": "RELATED" } },
+    { "source": "GDPR.ART46", "targets": { "A.5.20": "RELATED", "A.5.14": "RELATED" } },
+    { "source": "LEI58.ART21", "targets": { "A.5.33": "RELATED", "A.8.10": "RELATED" } }
+  ]
+}

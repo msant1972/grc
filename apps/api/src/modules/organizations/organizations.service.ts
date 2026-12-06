@@ -1,10 +1,17 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
 import { organizations, userOrganizationRoles, users } from '../../db/generated/schema';
 import { hashPassword } from '../auth/password';
+import { FrameworksService } from '../frameworks/frameworks.service';
 import { scopesFor } from '../rbac/permissions';
 import { resolveInherit, ROLE_RULES, type OrgType, type Role } from '../rbac/roles';
 import { childPath } from './org-path';
@@ -59,10 +66,14 @@ export class OrganizationsService {
   constructor(
     private readonly ctx: RequestContext,
     private readonly audit: AuditService,
+    private readonly frameworks: FrameworksService,
   ) {}
 
   async get(orgId: string) {
-    const [org] = await this.ctx.db.select(ORG_COLUMNS).from(organizations).where(eq(organizations.id, orgId));
+    const [org] = await this.ctx.db
+      .select(ORG_COLUMNS)
+      .from(organizations)
+      .where(eq(organizations.id, orgId));
     if (!org) throw new NotFoundException('Organização não encontrada');
     return org;
   }
@@ -80,7 +91,9 @@ export class OrganizationsService {
   async createChild(parentId: string, input: OrgInput & { orgType: OrgType }) {
     const parent = await this.get(parentId);
     if (!CHILD_TYPES[parent.orgType as OrgType].includes(input.orgType)) {
-      throw new BadRequestException(`Uma organização ${parent.orgType} não pode ter filhas do tipo ${input.orgType}`);
+      throw new BadRequestException(
+        `Uma organização ${parent.orgType} não pode ter filhas do tipo ${input.orgType}`,
+      );
     }
     const id = randomUUID();
     // O id novo ainda não consta do alcance RLS calculado pelo guard: acrescenta-se para o RETURNING/leituras seguintes.
@@ -101,7 +114,14 @@ export class OrganizationsService {
       })
       .returning({ id: organizations.id });
     const org = await this.get(created!.id);
-    await this.audit.record({ action: 'ORG_CREATED', entityType: 'organization', entityId: id, organizationId: id, after: org });
+    await this.audit.record({
+      action: 'ORG_CREATED',
+      entityType: 'organization',
+      entityId: id,
+      organizationId: id,
+      after: org,
+    });
+    await this.frameworks.ensureDefaults(id, org.nis2Classification);
     return org;
   }
 
@@ -118,20 +138,32 @@ export class OrganizationsService {
     if (input.contactPoint !== undefined) patch.contactPoint = input.contactPoint;
     await this.ctx.db.update(organizations).set(patch).where(eq(organizations.id, orgId));
     const after = await this.get(orgId);
-    await this.audit.record({ action: 'ORG_UPDATED', entityType: 'organization', entityId: orgId, before, after });
+    await this.audit.record({
+      action: 'ORG_UPDATED',
+      entityType: 'organization',
+      entityId: orgId,
+      before,
+      after,
+    });
     return after;
   }
 
   async remove(orgId: string) {
     this.assertCanEditOrg();
     const org = await this.get(orgId);
-    if (org.orgType === 'HOLDING') throw new ForbiddenException('Uma Holding não pode ser removida por esta via');
+    if (org.orgType === 'HOLDING')
+      throw new ForbiddenException('Uma Holding não pode ser removida por esta via');
     const [{ n } = { n: 0 }] = await this.ctx.db
       .select({ n: sql<number>`count(*)::int` })
       .from(organizations)
       .where(eq(organizations.parentId, orgId));
     if (n > 0) throw new ConflictException('A organização tem filhas; remova-as primeiro');
-    await this.audit.record({ action: 'ORG_DELETED', entityType: 'organization', entityId: orgId, before: org });
+    await this.audit.record({
+      action: 'ORG_DELETED',
+      entityType: 'organization',
+      entityId: orgId,
+      before: org,
+    });
     await this.ctx.db.delete(organizations).where(eq(organizations.id, orgId));
   }
 
@@ -160,7 +192,9 @@ export class OrganizationsService {
     const org = await this.get(orgId);
     const rule = ROLE_RULES[input.role];
     if (!rule.allowedOrgTypes.includes(org.orgType as OrgType)) {
-      throw new BadRequestException(`O papel ${input.role} não pode ser atribuído numa organização ${org.orgType}`);
+      throw new BadRequestException(
+        `O papel ${input.role} não pode ser atribuído numa organização ${org.orgType}`,
+      );
     }
     const userId = await this.findOrCreateUser(input);
     const [assignment] = await this.ctx.db
@@ -173,7 +207,12 @@ export class OrganizationsService {
         expiresAt: input.expiresAt ?? null,
       })
       .returning();
-    await this.audit.record({ action: 'ROLE_ASSIGNED', entityType: 'user_organization_role', entityId: assignment!.id, after: assignment });
+    await this.audit.record({
+      action: 'ROLE_ASSIGNED',
+      entityType: 'user_organization_role',
+      entityId: assignment!.id,
+      after: assignment,
+    });
     return assignment;
   }
 
@@ -181,10 +220,18 @@ export class OrganizationsService {
     const [a] = await this.ctx.db
       .select()
       .from(userOrganizationRoles)
-      .where(and(eq(userOrganizationRoles.id, assignmentId), eq(userOrganizationRoles.organizationId, orgId)));
+      .where(
+        and(eq(userOrganizationRoles.id, assignmentId), eq(userOrganizationRoles.organizationId, orgId)),
+      );
     if (!a) throw new NotFoundException('Atribuição não encontrada');
-    if (a.userId === this.ctx.user.id) throw new ConflictException('Não pode remover os seus próprios papéis');
-    await this.audit.record({ action: 'ROLE_REVOKED', entityType: 'user_organization_role', entityId: a.id, before: a });
+    if (a.userId === this.ctx.user.id)
+      throw new ConflictException('Não pode remover os seus próprios papéis');
+    await this.audit.record({
+      action: 'ROLE_REVOKED',
+      entityType: 'user_organization_role',
+      entityId: a.id,
+      before: a,
+    });
     await this.ctx.db.delete(userOrganizationRoles).where(eq(userOrganizationRoles.id, a.id));
   }
 
@@ -202,7 +249,10 @@ export class OrganizationsService {
 
   private async findOrCreateUser(input: MemberInput): Promise<string> {
     const email = input.email.toLowerCase();
-    const [existing] = await this.ctx.db.select({ id: users.id }).from(users).where(eq(sql`lower(${users.email})`, email));
+    const [existing] = await this.ctx.db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(sql`lower(${users.email})`, email));
     if (existing) return existing.id;
     if (!input.fullName || !input.initialPassword) {
       throw new BadRequestException('Utilizador novo: fullName e initialPassword são obrigatórios');
@@ -211,7 +261,12 @@ export class OrganizationsService {
       .insert(users)
       .values({ email, fullName: input.fullName, passwordHash: await hashPassword(input.initialPassword) })
       .returning({ id: users.id });
-    await this.audit.record({ action: 'USER_CREATED', entityType: 'user', entityId: u!.id, after: { email, fullName: input.fullName } });
+    await this.audit.record({
+      action: 'USER_CREATED',
+      entityType: 'user',
+      entityId: u!.id,
+      after: { email, fullName: input.fullName },
+    });
     return u!.id;
   }
 }

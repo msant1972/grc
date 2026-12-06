@@ -12,6 +12,7 @@
     "test": "vitest run",
     "db:migrate": "tsx --env-file=.env src/db/migrate.ts",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
+    "db:catalog": "tsx --env-file=.env src/db/catalog-cli.ts",
     "db:pull": "drizzle-kit pull && node scripts/postpull.mjs && prettier --write src/db/generated >/dev/null"
   },
   "dependencies": {

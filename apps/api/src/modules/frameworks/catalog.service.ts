@@ -1,0 +1,122 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { asc, eq } from 'drizzle-orm';
+import { ROOT_DB } from '../../db/db.module';
+import { controlMappings, frameworkControls, frameworks } from '../../db/generated/schema';
+import type { Db } from '../../db/types';
+import type { CatalogControl, CatalogFramework, MappingStrength } from './scoring';
+
+const TTL_MS = 5 * 60_000;
+
+/**
+ * Leitura do catálogo normativo (global, sem RLS, só leitura para vciso_app), em cache de processo.
+ * Após `pnpm db:catalog` a cache renova-se no máximo em 5 minutos (ou com o reinício da API).
+ */
+@Injectable()
+export class CatalogService {
+  private cache: {
+    at: number;
+    byCode: Map<string, CatalogFramework>;
+    byId: Map<string, CatalogControl & { frameworkCode: string }>;
+  } | null = null;
+  private loading: Promise<NonNullable<CatalogService['cache']>> | null = null;
+
+  constructor(@Inject(ROOT_DB) private readonly db: Db) {}
+
+  async frameworks(): Promise<CatalogFramework[]> {
+    return [...(await this.load()).byCode.values()];
+  }
+
+  async framework(code: string): Promise<CatalogFramework> {
+    const fw = (await this.load()).byCode.get(code);
+    if (!fw) throw new NotFoundException(`Referencial desconhecido: ${code}`);
+    return fw;
+  }
+
+  async pivot(): Promise<CatalogFramework> {
+    const fw = (await this.frameworks()).find((f) => f.isPivot);
+    if (!fw) throw new NotFoundException('Catálogo sem referencial pivô (corra pnpm db:catalog)');
+    return fw;
+  }
+
+  async control(id: string) {
+    return (await this.load()).byId.get(id);
+  }
+
+  invalidate() {
+    this.cache = null;
+  }
+
+  private async load() {
+    if (this.cache && Date.now() - this.cache.at < TTL_MS) return this.cache;
+    this.loading ??= this.fetch().finally(() => (this.loading = null));
+    this.cache = await this.loading;
+    return this.cache;
+  }
+
+  private async fetch() {
+    const fws = await this.db
+      .select()
+      .from(frameworks)
+      .orderBy(asc(frameworks.isPivot), asc(frameworks.code));
+    const controls = await this.db.select().from(frameworkControls).orderBy(asc(frameworkControls.sortOrder));
+    const mappings = await this.db
+      .select({
+        source: controlMappings.sourceControlId,
+        target: controlMappings.targetControlId,
+        strength: controlMappings.mappingStrength,
+        version: controlMappings.mappingVersion,
+      })
+      .from(controlMappings)
+      .where(eq(controlMappings.isActive, true));
+
+    const byId = new Map<string, CatalogControl & { frameworkCode: string }>();
+    const byCode = new Map<string, CatalogFramework>();
+    // Pivô primeiro na ordem de apresentação.
+    for (const f of [...fws].sort((a, b) => Number(b.isPivot) - Number(a.isPivot))) {
+      byCode.set(f.code, {
+        id: f.id,
+        code: f.code,
+        name: f.name,
+        shortName: f.shortName ?? f.code,
+        version: f.version,
+        type: f.frameworkType,
+        isPivot: f.isPivot,
+        description: f.description,
+        groups: [],
+        requirements: [],
+        mappings: new Map(),
+        mappingVersion: null,
+      });
+    }
+    const fwById = new Map([...byCode.values()].map((f) => [f.id, f]));
+    for (const c of controls) {
+      const fw = fwById.get(c.frameworkId);
+      if (!fw) continue;
+      const ctl: CatalogControl = {
+        id: c.id,
+        code: c.controlCode,
+        title: c.title,
+        description: c.description,
+        domain: c.domain,
+        parentId: c.parentControlId,
+        tscCategory: c.tscCategory,
+        weight: c.regulatoryWeight,
+        sortOrder: c.sortOrder,
+        own: c.ownControl,
+      };
+      byId.set(c.id, { ...ctl, frameworkCode: fw.code });
+      (c.parentControlId ? fw.requirements : fw.groups).push(ctl);
+    }
+    for (const m of mappings) {
+      const src = byId.get(m.source);
+      const fw = src && byCode.get(src.frameworkCode);
+      if (!fw) continue;
+      fw.mappings.set(m.source, [
+        ...(fw.mappings.get(m.source) ?? []),
+        { targetId: m.target, strength: m.strength as MappingStrength },
+      ]);
+      fw.mappingVersion = m.version;
+    }
+    return { at: Date.now(), byCode, byId };
+  }
+}

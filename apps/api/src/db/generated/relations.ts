@@ -28,8 +28,8 @@ import {
   dataSubjectRequests,
   dpias,
   processingActivities,
-  userOrganizationRoles,
   organizationFrameworks,
+  userOrganizationRoles,
   securityFindings,
   remediationTasks,
   assets,
@@ -156,8 +156,8 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   dataSubjectRequests: many(dataSubjectRequests),
   dpias: many(dpias),
   processingActivities: many(processingActivities),
-  userOrganizationRoles: many(userOrganizationRoles),
   organizationFrameworks: many(organizationFrameworks),
+  userOrganizationRoles: many(userOrganizationRoles),
   remediationTasks: many(remediationTasks),
   risks: many(risks),
   soaSnapshots: many(soaSnapshots),
@@ -600,17 +600,6 @@ export const processingActivitiesRelations = relations(processingActivities, ({ 
   processingActivityVendors: many(processingActivityVendors),
 }));
 
-export const userOrganizationRolesRelations = relations(userOrganizationRoles, ({ one }) => ({
-  organization: one(organizations, {
-    fields: [userOrganizationRoles.organizationId],
-    references: [organizations.id],
-  }),
-  user: one(users, {
-    fields: [userOrganizationRoles.userId],
-    references: [users.id],
-  }),
-}));
-
 export const organizationFrameworksRelations = relations(organizationFrameworks, ({ one }) => ({
   framework: one(frameworks, {
     fields: [organizationFrameworks.frameworkId],
@@ -619,6 +608,17 @@ export const organizationFrameworksRelations = relations(organizationFrameworks,
   organization: one(organizations, {
     fields: [organizationFrameworks.organizationId],
     references: [organizations.id],
+  }),
+}));
+
+export const userOrganizationRolesRelations = relations(userOrganizationRoles, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [userOrganizationRoles.organizationId],
+    references: [organizations.id],
+  }),
+  user: one(users, {
+    fields: [userOrganizationRoles.userId],
+    references: [users.id],
   }),
 }));
 
