@@ -1,23 +1,48 @@
-import { useEffect, useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@radix-ui/react-tooltip';
+import { useEffect } from 'react';
+import { RouterProvider } from 'react-router';
+import { Spinner } from './components/ui/misc';
+import { LoginPage } from './features/auth/LoginPage';
+import { ApiError, refreshSession } from './lib/api';
+import { router } from './router';
+import { useSession } from './stores/session';
 
-/** Página provisória: o shell da aplicação (Topbar, OrgSwitcher, Sidebar) chega na Fase 2. */
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
 export function App() {
-  const [apiStatus, setApiStatus] = useState('a verificar…');
+  const status = useSession((s) => s.status);
 
+  // Arranque: tenta recuperar a sessão a partir do cookie de refresh (o access token não sobrevive a um reload).
   useEffect(() => {
-    fetch('/api/v1/health')
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((b: { status: string }) => setApiStatus(b.status))
-      .catch(() => setApiStatus('indisponível'));
+    void refreshSession().then((ok) => {
+      if (!ok) useSession.getState().clear();
+    });
   }, []);
 
+  // Ao terminar a sessão, limpa os dados em cache de outro utilizador.
+  useEffect(() => {
+    if (status === 'anonymous') queryClient.clear();
+  }, [status]);
+
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: 32 }}>
-      <h1>Plataforma GRC &amp; vCISO</h1>
-      <p>Fase 1 — base de dados, multi-tenancy, RBAC e autenticação.</p>
-      <p>
-        Estado da API: <strong>{apiStatus}</strong>
-      </p>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        {status === 'checking' && (
+          <div className="flex h-full items-center justify-center">
+            <Spinner className="size-6" />
+          </div>
+        )}
+        {status === 'anonymous' && <LoginPage />}
+        {status === 'authenticated' && <RouterProvider router={router} />}
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }

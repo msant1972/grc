@@ -16,7 +16,7 @@ const EnvSchema = z.object({
   MFA_KEY_FILE: z.string(),
   MFA_ISSUER: z.string().default('vCISO GRC'),
   /** Origem pública do frontend, usada na verificação de Origin (CSRF). */
-  APP_ORIGIN: z.string().url().default('http://localhost:5173'),
+  APP_ORIGIN: z.string().url().default('http://127.0.0.1:5173'),
   /** Em dev sobre http, os cookies não podem ser Secure. */
   COOKIE_SECURE: z
     .enum(['true', 'false'])

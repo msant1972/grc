@@ -11,6 +11,7 @@ import { TenantTxInterceptor } from './common/interceptors/tenant-tx.interceptor
 import { DbModule } from './db/db.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
+import { IncidentsModule } from './modules/incidents/incidents.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { RbacModule } from './modules/rbac/rbac.module';
 
@@ -22,6 +23,7 @@ import { RbacModule } from './modules/rbac/rbac.module';
     AuthModule,
     RbacModule,
     OrganizationsModule,
+    IncidentsModule,
   ],
   controllers: [HealthController],
   providers: [

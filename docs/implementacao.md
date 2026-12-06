@@ -67,6 +67,41 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - **IDOR**: percorre todas as rotas registadas no Nest e confirma 403/404 para utilizadores da sub-empresa A contra B
   e contra a Holding. Foi validado com uma mutação: com um guard defeituoso, a suite falha.
 
+## Fase 2 — Design system e shell
+
+### Frontend (`apps/web`)
+- React 19, Vite 8, Tailwind v4 (tokens da secção 5.1 em `src/styles/globals.css`, modo claro e escuro),
+  TanStack Query, zustand, primitivas Radix, lucide-react, Inter e JetBrains Mono (self-hosted via @fontsource).
+- O access token fica só em memória. Ao carregar a página faz-se um refresh pelo cookie `vciso_rt`, e há um retry
+  automático em caso de 401 (single-flight).
+- Login em três passos: credenciais → inscrição MFA (QR e chave manual) → código TOTP.
+- Shell:
+  - Topbar com OrgSwitcher (árvore com pesquisa) e o selo de contexto ("Vista Consolidada de Grupo (N Entidades)" ou
+    "Contexto Local … [NIS2: …]").
+  - Paleta de comandos `Ctrl+K`.
+  - Menu do utilizador com o tema (claro, escuro ou sistema), guardado em `users.ui_theme`.
+- Sidebar com as 4 secções da especificação, filtrada pela matriz `GET /me/permissions`: um item sem permissão fica
+  oculto e um item só de leitura mostra um ícone de olho.
+- Banner de crise: barra vermelha com uma contagem decrescente do prazo regulatório mais próximo.
+- Páginas implementadas: dashboard (boas-vindas, próximos passos e escala de desempenho), Estrutura Societária
+  (árvore, detalhe, membros, criar entidade e atribuir papéis, respeitando as regras da tabela 3.3) e Plataforma
+  (super-admin: holdings e primeiro administrador).
+- Os restantes itens da navegação mostram uma página "em construção" que indica a fase em que chegam.
+
+### API
+- `PATCH /me/preferences {uiTheme}`.
+- `GET /organizations/:orgId/incidents/active-deadlines`: submissões regulatórias por entregar dos incidentes
+  significativos ou violações em aberto, que alimentam o banner de crise. Devolve uma lista vazia aos papéis sem
+  acesso a incidentes.
+- `APP_ORIGIN` passa a `http://127.0.0.1:5173` por omissão. É a origem do Vite, que encaminha `/api` para a API, o que
+  mantém os cookies SameSite=Strict na mesma origem.
+
+### Verificação
+- `pnpm test`: 44 testes, incluindo `shell-api.e2e.spec.ts`. As novas rotas ficam cobertas automaticamente pela
+  suite IDOR.
+- Percurso no browser com Playwright (login com MFA, troca de entidade, estrutura, pesquisa, modo escuro, banner de
+  crise e vista de um CISO local), sem erros na consola.
+
 ## Pontos em aberto
 - Domínio público e certificado TLS (Fase 8).
 - Destino externo dos backups cifrados (secção 10).

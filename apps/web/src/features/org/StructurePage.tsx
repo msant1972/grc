@@ -1,0 +1,385 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Building2, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { orgIcon } from '../../components/OrgSwitcher';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import { Card, CardBody, CardHeader, CardTitle } from '../../components/ui/card';
+import { Dialog, DialogContent } from '../../components/ui/dialog';
+import { Field, Input, Select } from '../../components/ui/input';
+import { EmptyState, ErrorText, Spinner, Tooltip } from '../../components/ui/misc';
+import { usePermission } from '../../hooks/useMe';
+import { api, ApiError } from '../../lib/api';
+import { NIS2_LABELS, ORG_TYPE_LABELS, ROLE_LABELS, type Member, type Organization, type OrgType, type Role } from '../../lib/types';
+import { cn } from '../../lib/utils';
+import { useTenant } from '../../stores/session';
+import { PageHeader } from '../placeholder/ComingSoon';
+import { CHILD_TYPES, ROLE_RULES } from './roleRules';
+
+// Pedidos com :orgId no URL não levam X-Organization-Id (o URL já define a organização).
+const orgApi = <T,>(path: string, opts: Parameters<typeof api>[1] = {}) => api<T>(path, { ...opts, tenant: false });
+
+export function StructurePage() {
+  const activeOrgId = useTenant((s) => s.activeOrgId);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const orgManage = usePermission('org.manage');
+  const usersManage = usePermission('users.manage');
+
+  const tree = useQuery({
+    queryKey: ['org-tree', activeOrgId],
+    queryFn: () => orgApi<Organization[]>(`/organizations/${activeOrgId}/tree`),
+    enabled: !!activeOrgId,
+  });
+
+  useEffect(() => setSelectedId(activeOrgId), [activeOrgId]);
+  const selected = tree.data?.find((o) => o.id === selectedId) ?? tree.data?.[0];
+  const rootDepth = tree.data?.[0]?.path.split('.').length ?? 1;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Estrutura Societária" subtitle="Entidades do grupo, utilizadores e papéis (RBAC hierárquico)." />
+      <div className="grid gap-6 lg:grid-cols-[minmax(280px,380px)_1fr]">
+        <Card className="self-start">
+          <CardHeader>
+            <CardTitle>Entidades</CardTitle>
+            {orgManage.write && selected && <NewOrgDialog parent={selected} />}
+          </CardHeader>
+          <div className="py-1.5">
+            {tree.isLoading && (
+              <div className="flex justify-center py-8">
+                <Spinner />
+              </div>
+            )}
+            {tree.data?.map((o) => {
+              const Icon = orgIcon(o.orgType);
+              const indent = o.path.split('.').length - rootDepth;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => setSelectedId(o.id)}
+                  className={cn(
+                    'flex w-full items-center gap-2 py-2 pr-4 text-left text-sm hover:bg-muted',
+                    selected?.id === o.id && 'bg-primary-soft',
+                  )}
+                  style={{ paddingLeft: 16 + indent * 18 }}
+                >
+                  <Icon className={cn('size-4 shrink-0', o.orgType === 'HOLDING' ? 'text-primary' : 'text-fg-muted')} aria-hidden />
+                  <span className="min-w-0 flex-1 truncate text-fg">{o.name}</span>
+                  {o.nis2Classification === 'ESSENTIAL' && <Badge tone="critical">Essencial</Badge>}
+                  {o.nis2Classification === 'IMPORTANT' && <Badge tone="warning">Importante</Badge>}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+
+        {selected ? (
+          <div className="space-y-6">
+            <OrgDetails org={selected} />
+            {usersManage.write ? (
+              <MembersCard org={selected} />
+            ) : (
+              <Card>
+                <EmptyState icon={Users} title="Gestão de utilizadores">
+                  O seu papel não permite gerir utilizadores nesta entidade.
+                </EmptyState>
+              </Card>
+            )}
+          </div>
+        ) : (
+          !tree.isLoading && (
+            <Card>
+              <EmptyState icon={Building2} title="Sem entidades">
+                Não há entidades acessíveis neste contexto.
+              </EmptyState>
+            </Card>
+          )
+        )}
+      </div>
+    </div>
+  );
+}
+
+function OrgDetails({ org }: { org: Organization }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{org.name}</CardTitle>
+        <Badge tone="neutral">{ORG_TYPE_LABELS[org.orgType]}</Badge>
+      </CardHeader>
+      <CardBody>
+        <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+          <Item label="NIF" value={org.taxId} mono />
+          <Item label="Setor" value={org.sector} />
+          <Item label="Classificação NIS2" value={org.nis2Classification ? NIS2_LABELS[org.nis2Classification] : 'Por avaliar'} />
+          <Item label="Perfil regulatório" value={org.regulatoryProfile === 'PT' ? 'Portugal (DL 125/2025)' : 'União Europeia'} />
+          <Item label="Apetite ao risco" value={`≤ ${org.riskAppetiteThreshold}`} mono />
+          <Item label="Identificador" value={org.id} mono small />
+        </dl>
+      </CardBody>
+    </Card>
+  );
+}
+
+function Item({ label, value, mono, small }: { label: string; value: string | null; mono?: boolean; small?: boolean }) {
+  return (
+    <div>
+      <dt className="text-xs text-fg-muted">{label}</dt>
+      <dd className={cn('mt-0.5 text-fg', mono && 'font-mono', small && 'text-xs break-all')}>{value || '—'}</dd>
+    </div>
+  );
+}
+
+function MembersCard({ org }: { org: Organization }) {
+  const qc = useQueryClient();
+  const members = useQuery({
+    queryKey: ['members', org.id],
+    queryFn: () => orgApi<Member[]>(`/organizations/${org.id}/members`),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => orgApi<void>(`/organizations/${org.id}/members/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['members', org.id] }),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Utilizadores e papéis</CardTitle>
+        <AddMemberDialog org={org} />
+      </CardHeader>
+      {members.error && (
+        <div className="p-4">
+          <ErrorText>{(members.error as Error).message}</ErrorText>
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border text-left text-xs text-fg-muted">
+              <th className="px-5 py-2.5 font-medium">Utilizador</th>
+              <th className="px-3 py-2.5 font-medium">Papel</th>
+              <th className="px-3 py-2.5 font-medium">Alcance</th>
+              <th className="px-3 py-2.5 font-medium">MFA</th>
+              <th className="w-12 px-3 py-2.5" />
+            </tr>
+          </thead>
+          <tbody>
+            {members.data?.map((m) => (
+              <tr key={m.id} className="border-b border-border last:border-0">
+                <td className="px-5 py-2.5">
+                  <div className="font-medium text-fg">{m.fullName}</div>
+                  <div className="text-xs text-fg-muted">{m.email}</div>
+                </td>
+                <td className="px-3 py-2.5 text-fg">{ROLE_LABELS[m.role]}</td>
+                <td className="px-3 py-2.5">
+                  <Badge tone={m.inheritToChildren ? 'primary' : 'neutral'}>{m.inheritToChildren ? 'Sub-árvore' : 'Local'}</Badge>
+                </td>
+                <td className="px-3 py-2.5">
+                  {m.mfaEnabled ? (
+                    <Badge tone="success">
+                      <ShieldCheck className="size-3" /> Ativo
+                    </Badge>
+                  ) : (
+                    <Badge tone="warning">Pendente</Badge>
+                  )}
+                </td>
+                <td className="px-3 py-2.5 text-right">
+                  <Tooltip content="Remover papel">
+                    <button
+                      type="button"
+                      className="rounded p-1.5 text-fg-muted hover:bg-critical-soft hover:text-critical"
+                      onClick={() => {
+                        if (confirm(`Remover o papel "${ROLE_LABELS[m.role]}" de ${m.fullName}?`)) remove.mutate(m.id);
+                      }}
+                      aria-label={`Remover papel de ${m.fullName}`}
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </Tooltip>
+                </td>
+              </tr>
+            ))}
+            {members.data?.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-5 py-8 text-center text-fg-muted">
+                  Ainda não há utilizadores atribuídos a esta entidade.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {remove.error && (
+        <div className="p-4">
+          <ErrorText>{(remove.error as Error).message}</ErrorText>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function NewOrgDialog({ parent }: { parent: Organization }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const types = CHILD_TYPES[parent.orgType];
+  const [form, setForm] = useState({ name: '', orgType: types[0] as OrgType, taxId: '', sector: '' });
+  const create = useMutation({
+    mutationFn: () =>
+      orgApi<Organization>(`/organizations/${parent.id}/children`, {
+        method: 'POST',
+        body: { name: form.name, orgType: form.orgType, taxId: form.taxId || null, sector: form.sector || null },
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['org-tree'] });
+      void qc.invalidateQueries({ queryKey: ['me'] });
+      setOpen(false);
+      setForm({ name: '', orgType: types[0] as OrgType, taxId: '', sector: '' });
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+        <Plus /> Nova entidade
+      </Button>
+      <DialogContent title="Nova entidade" description={`Será criada como filha de ${parent.name}.`}>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            create.mutate();
+          }}
+        >
+          <Field label="Nome" htmlFor="org-name">
+            <Input id="org-name" required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
+          </Field>
+          <Field label="Tipo" htmlFor="org-type">
+            <Select id="org-type" value={form.orgType} onChange={(e) => setForm({ ...form, orgType: e.target.value as OrgType })}>
+              {types.map((t) => (
+                <option key={t} value={t}>
+                  {ORG_TYPE_LABELS[t]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="NIF" htmlFor="org-tax">
+              <Input id="org-tax" value={form.taxId} onChange={(e) => setForm({ ...form, taxId: e.target.value })} />
+            </Field>
+            <Field label="Setor" htmlFor="org-sector" hint="Por omissão, o da entidade-mãe.">
+              <Input id="org-sector" value={form.sector} onChange={(e) => setForm({ ...form, sector: e.target.value })} />
+            </Field>
+          </div>
+          <ErrorText>{create.error instanceof ApiError ? create.error.message : create.error ? 'Erro inesperado' : undefined}</ErrorText>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={create.isPending}>
+              Criar entidade
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AddMemberDialog({ org }: { org: Organization }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const roles = useMemo(() => (Object.keys(ROLE_RULES) as Role[]).filter((r) => ROLE_RULES[r].orgTypes.includes(org.orgType)), [org.orgType]);
+  const empty = { email: '', fullName: '', initialPassword: '', role: roles[0] as Role, inheritToChildren: false };
+  const [form, setForm] = useState(empty);
+  const rule = ROLE_RULES[form.role];
+
+  const add = useMutation({
+    mutationFn: () =>
+      orgApi<Member>(`/organizations/${org.id}/members`, {
+        method: 'POST',
+        body: {
+          email: form.email,
+          role: form.role,
+          inheritToChildren: rule.inherit === 'OPTIONAL' ? form.inheritToChildren : undefined,
+          ...(form.fullName ? { fullName: form.fullName } : {}),
+          ...(form.initialPassword ? { initialPassword: form.initialPassword } : {}),
+        },
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['members', org.id] });
+      setOpen(false);
+      setForm(empty);
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button size="sm" onClick={() => setOpen(true)}>
+        <Plus /> Atribuir papel
+      </Button>
+      <DialogContent title="Atribuir papel" description={`Em ${org.name}. Se o utilizador ainda não existir, é criado e configura o MFA no primeiro login.`}>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add.mutate();
+          }}
+        >
+          <Field label="Email" htmlFor="m-email">
+            <Input id="m-email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoFocus />
+          </Field>
+          <Field label="Papel" htmlFor="m-role">
+            <Select id="m-role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
+              {roles.map((r) => (
+                <option key={r} value={r}>
+                  {ROLE_LABELS[r]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {rule.inherit === 'OPTIONAL' ? (
+            <label className="flex items-center gap-2 text-sm text-fg">
+              <input
+                type="checkbox"
+                checked={form.inheritToChildren}
+                onChange={(e) => setForm({ ...form, inheritToChildren: e.target.checked })}
+                className="size-4 accent-[var(--brand-primary)]"
+              />
+              Aplicar também às entidades descendentes
+            </label>
+          ) : (
+            <p className="text-xs text-fg-muted">
+              Alcance: {rule.inherit === 'ALWAYS' ? 'toda a sub-árvore (definido pelo papel)' : 'apenas esta entidade (definido pelo papel)'}
+            </p>
+          )}
+          <fieldset className="space-y-3 rounded-md border border-border p-3">
+            <legend className="px-1 text-xs text-fg-muted">Apenas para utilizadores novos</legend>
+            <Field label="Nome completo" htmlFor="m-name">
+              <Input id="m-name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
+            </Field>
+            <Field label="Palavra-passe inicial" htmlFor="m-pw" hint="Mínimo 12 caracteres. Comunique-a ao utilizador por um canal seguro.">
+              <Input
+                id="m-pw"
+                type="password"
+                autoComplete="new-password"
+                minLength={12}
+                value={form.initialPassword}
+                onChange={(e) => setForm({ ...form, initialPassword: e.target.value })}
+              />
+            </Field>
+          </fieldset>
+          <ErrorText>{add.error instanceof ApiError ? add.error.message : add.error ? 'Erro inesperado' : undefined}</ErrorText>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={add.isPending}>
+              Atribuir
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

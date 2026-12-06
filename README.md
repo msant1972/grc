@@ -8,7 +8,7 @@ Especificação: [docs/vciso3.md](docs/vciso3.md). Estado e decisões de impleme
 | Fase | Conteúdo | Estado |
 | :--- | :--- | :--- |
 | 1 | Base de dados, multi-tenancy (RLS), RBAC hierárquico, autenticação com MFA | ✅ Concluída |
-| 2 | Design system e shell da aplicação | Por fazer |
+| 2 | Design system e shell da aplicação | ✅ Concluída |
 | 3–7 | Módulos funcionais, reporting e dashboards | Por fazer |
 | 8 | Deploy bare-metal (Nginx, PM2, TLS, backups) | Por fazer |
 
@@ -19,7 +19,7 @@ apps/api   NestJS 11 + Drizzle (PostgreSQL), prefixo /api/v1
   db/migrations/   SQL — fonte de verdade do esquema (aplicado por ordem, imutável)
   src/db/generated Schema Drizzle gerado por introspeção (pnpm db:pull)
   test/            Vitest: RLS, imutabilidade, autenticação, RBAC, IDOR em todas as rotas
-apps/web   React + Vite (esqueleto)
+apps/web   React 19 + Vite + Tailwind v4: login com MFA, shell (OrgSwitcher, banner de crise, sidebar RBAC, tema), estrutura societária
 deploy/db  Bootstrap dos roles e bases PostgreSQL
 ```
 

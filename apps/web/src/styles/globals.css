@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Modo escuro por classe (.dark no <html>), controlado pela preferência do utilizador. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Tokens semânticos — docs/vciso3.md, secção 5.1
+   ========================================================================== */
+:root {
+  /* Superfícies (Light — "Padrão Executivo") */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Sidebar institucional (igual nos dois modos) */
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #f1f5f9;
+  --sidebar-muted: #94a3b8;
+  --sidebar-active: #1e293b;
+  --sidebar-indicator: #2563eb;
+
+  /* Marca */
+  --brand-primary: #1d4ed8;
+  --brand-primary-hover: #1e40af;
+  --brand-primary-soft: #eff6ff;
+  --brand-accent: #4f46e5; /* exclusivo para recomendações do motor vCISO */
+  --brand-accent-soft: #eef2ff;
+
+  /* Semântica de conformidade e risco (obrigatoriamente consistente) */
+  --status-success: #059669;
+  --status-success-soft: #ecfdf5;
+  --status-warning: #d97706;
+  --status-warning-soft: #fffbeb;
+  --status-high: #ea580c;
+  --status-high-soft: #fff7ed;
+  --status-critical: #dc2626;
+  --status-critical-soft: #fef2f2;
+  --status-neutral: #64748b;
+  --status-neutral-soft: #f1f5f9;
+
+  /* Escala de desempenho de 5 níveis (gauges, heatmaps, ratings) */
+  --level-5: #059669;
+  --level-4: #84cc16;
+  --level-3: #f59e0b;
+  --level-2: #ea580c;
+  --level-1: #b91c1c;
+  --level-na: #cbd5e1;
+  --level-5-text: #047857;
+  --level-4-text: #4d7c0f;
+  --level-3-text: #b45309;
+  --level-2-text: #c2410c;
+  --level-1-text: #b91c1c;
+  --level-na-text: #64748b;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Dark — "SOC / Sala de Crise" */
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-muted: #1e293b;
+  --border: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --brand-primary-soft: rgb(29 78 216 / 0.18);
+  --brand-accent-soft: rgb(79 70 229 / 0.18);
+  --status-success-soft: rgb(5 150 105 / 0.16);
+  --status-warning-soft: rgb(217 119 6 / 0.16);
+  --status-high-soft: rgb(234 88 12 / 0.16);
+  --status-critical-soft: rgb(220 38 38 / 0.16);
+  --status-neutral-soft: rgb(100 116 139 / 0.18);
+
+  /* Tons de texto dos níveis com contraste suficiente sobre fundo escuro */
+  --level-5-text: #34d399;
+  --level-4-text: #a3e635;
+  --level-3-text: #fbbf24;
+  --level-2-text: #fb923c;
+  --level-1-text: #f87171;
+  --level-na-text: #94a3b8;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-muted: var(--bg-muted);
+  --color-border: var(--border);
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+
+  --color-sidebar: var(--sidebar-bg);
+  --color-sidebar-fg: var(--sidebar-text);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-indicator: var(--sidebar-indicator);
+
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-primary-soft: var(--brand-primary-soft);
+  --color-accent: var(--brand-accent);
+  --color-accent-soft: var(--brand-accent-soft);
+
+  --color-success: var(--status-success);
+  --color-success-soft: var(--status-success-soft);
+  --color-warning: var(--status-warning);
+  --color-warning-soft: var(--status-warning-soft);
+  --color-high: var(--status-high);
+  --color-high-soft: var(--status-high-soft);
+  --color-critical: var(--status-critical);
+  --color-critical-soft: var(--status-critical-soft);
+  --color-neutral: var(--status-neutral);
+  --color-neutral-soft: var(--status-neutral-soft);
+
+  --color-level-5: var(--level-5);
+  --color-level-4: var(--level-4);
+  --color-level-3: var(--level-3);
+  --color-level-2: var(--level-2);
+  --color-level-1: var(--level-1);
+  --color-level-na: var(--level-na);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-canvas text-fg font-sans antialiased;
+  }
+  /* Dados técnicos: códigos de controlo, hashes, temporizadores, KPIs (secção 5.2) */
+  .font-mono,
+  code,
+  kbd {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
