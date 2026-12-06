@@ -142,6 +142,7 @@ export const NAV: NavSection[] = [
         label: 'Tarefas',
         to: '/tasks',
         icon: ListTodo,
+        actions: ['frameworks.scope', 'heatmaps.entity.view'],
         phase: 4,
         description: 'Tarefas de remediação, pedidos de auditoria e controlos recorrentes.',
       },

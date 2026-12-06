@@ -39,15 +39,81 @@ beforeAll(async () => {
         WHERE oc.organization_id = $1 AND fc.control_code = 'A.8.8'`,
       [ids.org.B],
     );
+    const B = ids.org.B;
+    const one = async (q: string, params: unknown[] = []) =>
+      (await db.query<{ id: string }>(q, params)).rows[0]!.id;
+    const matrix = JSON.stringify({
+      FINANCIAL: [1, 2, 3, 4, 5],
+      OPERATIONAL: [1, 1, 2, 3, 4],
+      LEGAL_REGULATORY: [1, 1, 1, 2, 3],
+      REPUTATIONAL: [1, 1, 2, 2, 3],
+    });
+    const processId = await one(
+      `INSERT INTO business_processes (organization_id, name, mtpd_hours, rto_hours, rpo_hours, criticality, impact_matrix)
+       VALUES ($1, 'IDOR processo', 72, 54, 54, 'MEDIUM', $2) RETURNING id`,
+      [B, matrix],
+    );
+    const assetId = await one(
+      `INSERT INTO assets (organization_id, name, asset_type) VALUES ($1, 'IDOR ativo', 'SOFTWARE') RETURNING id`,
+      [B],
+    );
+    const riskId = await one(
+      `INSERT INTO risks (organization_id, title, inherent_likelihood, inherent_impact) VALUES ($1, 'IDOR risco', 3, 3) RETURNING id`,
+      [B],
+    );
+    const exceptionId = await one(
+      `INSERT INTO control_exceptions (organization_id, organization_control_id, justification, expires_at)
+       VALUES ($1, $2, 'IDOR exceção com justificação', current_date + 30) RETURNING id`,
+      [B, control.rows[0]!.id],
+    );
+    const assessmentId = await one(
+      `INSERT INTO maturity_assessments (organization_id, framework_id, title)
+       SELECT $1, id, 'IDOR diagnóstico' FROM frameworks WHERE is_pivot RETURNING id`,
+      [B],
+    );
+    const taskId = await one(
+      `INSERT INTO remediation_tasks (organization_id, title, action_plan, priority_score, wave)
+       VALUES ($1, 'IDOR tarefa', 'plano', 50, 'WAVE_1_30D') RETURNING id`,
+      [B],
+    );
+    const scopingId = await one(
+      `INSERT INTO nis2_scoping_assessments (organization_id, annex, result, rationale)
+       VALUES ($1, 'ANNEX_I', 'IMPORTANT', 'IDOR') RETURNING id`,
+      [B],
+    );
+    const snapshotId = await one(
+      `INSERT INTO soa_snapshots (organization_id, version_label, snapshot_data, sha256_hash)
+       VALUES ($1, 'idor-' || substr(md5(random()::text), 1, 8), '{}', repeat('0', 64)) RETURNING id`,
+      [B],
+    );
     return {
       assignmentId: assignment.rows[0]!.id,
       holdingId: ids.org.H,
       controlId: control.rows[0]!.id,
       code: 'ISO27001_2022',
+      processId,
+      assetId,
+      riskId,
+      exceptionId,
+      assessmentId,
+      taskId,
+      scopingId,
+      snapshotId,
     };
   });
 });
 afterAll(async () => {
+  // Os snapshots da SoA e as versões de enquadramento são imutáveis e ficam (a base de testes é recriada a cada corrida).
+  if (bResources) {
+    await asSystem(async (db) => {
+      await db.query('DELETE FROM control_exceptions WHERE id = $1', [bResources.exceptionId]);
+      await db.query('DELETE FROM remediation_tasks WHERE id = $1', [bResources.taskId]);
+      await db.query('DELETE FROM maturity_assessments WHERE id = $1', [bResources.assessmentId]);
+      await db.query('DELETE FROM risks WHERE id = $1', [bResources.riskId]);
+      await db.query('DELETE FROM assets WHERE id = $1', [bResources.assetId]);
+      await db.query('DELETE FROM business_processes WHERE id = $1', [bResources.processId]);
+    });
+  }
   await app?.close();
 });
 
@@ -57,12 +123,31 @@ function fill(path: string, orgId: string): string {
   );
 }
 
-function send(method: string, url: string, token: string, headers: Record<string, string> = {}) {
+/**
+ * Corpos válidos para as rotas cujo esquema exige campos: sem eles a validação devolveria 400 antes de o serviço
+ * procurar o recurso, e o teste deixaria de exercer o isolamento.
+ */
+const SAMPLE_BODIES: { match: RegExp; body: object }[] = [
+  { match: /\/risks\/:riskId\/controls$/, body: { organizationControlIds: [] } },
+  {
+    match: /\/risks\/:riskId\/accept$/,
+    body: { justification: 'Aceitação de teste com justificação suficiente' },
+  },
+  { match: /\/exceptions\/:exceptionId\/decision$/, body: { decision: 'APPROVED' } },
+  {
+    match: /\/nis2-scoping\/:scopingId\/authority$/,
+    body: { qualification: 'ESSENTIAL', decidedAt: '2026-01-01' },
+  },
+  { match: /\/soa\/controls\/:controlId$/, body: { isApplicable: true } },
+];
+
+function send(method: string, url: string, token: string, headers: Record<string, string> = {}, path = '') {
   const agent = request(app.getHttpServer());
   const m = method.toLowerCase() as 'get' | 'post' | 'put' | 'patch' | 'delete';
   let req = agent[m](url).set('authorization', `Bearer ${token}`);
   for (const [k, v] of Object.entries(headers)) req = req.set(k, v);
-  return ['post', 'put', 'patch'].includes(m) ? req.send({}) : req;
+  const body = SAMPLE_BODIES.find((b) => b.match.test(path))?.body ?? {};
+  return ['post', 'put', 'patch'].includes(m) ? req.send(body) : req;
 }
 
 describe('IDOR — isolamento entre sub-empresas em todas as rotas', () => {
@@ -78,7 +163,7 @@ describe('IDOR — isolamento entre sub-empresas em todas as rotas', () => {
       for (const r of routes.filter((x) => x.path.includes(':orgId'))) {
         const url = fill(r.path, ids.org.B);
         for (const headers of [{}, { 'x-organization-id': ids.org.B }] as Record<string, string>[]) {
-          const res = await send(r.method, url, token, headers);
+          const res = await send(r.method, url, token, headers, r.path);
           if (![403, 404].includes(res.status)) failures.push(`${user} ${r.method} ${url} -> ${res.status}`);
         }
       }
@@ -102,7 +187,7 @@ describe('IDOR — isolamento entre sub-empresas em todas as rotas', () => {
     const token = await tokenFor(app, 'aAdmin'); // tem users.manage em A
     for (const r of routes.filter((x) => x.path.includes(':orgId') && /:(?!orgId)\w+/.test(x.path))) {
       const url = fill(r.path, ids.org.A);
-      const res = await send(r.method, url, token);
+      const res = await send(r.method, url, token, {}, r.path);
       if (![403, 404].includes(res.status)) failures.push(`${r.method} ${url} -> ${res.status}`);
     }
     expect(failures).toEqual([]);

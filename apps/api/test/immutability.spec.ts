@@ -34,17 +34,25 @@ describe('Imutabilidade na base de dados', () => {
         );
         const id = v.rows[0]!.id;
         await db.query('SAVEPOINT s');
-        await expect(db.query(`UPDATE policy_versions SET content_markdown = 'alterado' WHERE id = $1`, [id])).rejects.toThrow(/imutáveis/);
+        await expect(
+          db.query(`UPDATE policy_versions SET content_markdown = 'alterado' WHERE id = $1`, [id]),
+        ).rejects.toThrow(/imutáveis/);
         await db.query('ROLLBACK TO SAVEPOINT s');
-        await expect(db.query(`UPDATE policy_versions SET status = 'DRAFT' WHERE id = $1`, [id])).rejects.toThrow(/imutáveis/);
+        await expect(
+          db.query(`UPDATE policy_versions SET status = 'DRAFT' WHERE id = $1`, [id]),
+        ).rejects.toThrow(/imutáveis/);
         await db.query('ROLLBACK TO SAVEPOINT s');
-        await expect(db.query(`DELETE FROM policy_versions WHERE id = $1`, [id])).rejects.toThrow(/não podem ser removidas/);
+        await expect(db.query(`DELETE FROM policy_versions WHERE id = $1`, [id])).rejects.toThrow(
+          /não podem ser removidas/,
+        );
         await db.query('ROLLBACK TO SAVEPOINT s');
 
         await db.query(`UPDATE policy_versions SET status = 'PUBLISHED' WHERE id = $1`, [id]);
         await db.query(`UPDATE policy_versions SET status = 'ARCHIVED' WHERE id = $1`, [id]);
         await db.query('SAVEPOINT s2');
-        await expect(db.query(`UPDATE policy_versions SET status = 'PUBLISHED' WHERE id = $1`, [id])).rejects.toThrow(/imutáveis/);
+        await expect(
+          db.query(`UPDATE policy_versions SET status = 'PUBLISHED' WHERE id = $1`, [id]),
+        ).rejects.toThrow(/imutáveis/);
       } finally {
         await db.query('ROLLBACK');
       }
@@ -57,10 +65,12 @@ describe('Imutabilidade na base de dados', () => {
       await db.query('BEGIN');
       try {
         const s = await db.query<{ id: string }>(
-          `INSERT INTO soa_snapshots (organization_id, version_label, snapshot_data, sha256_hash) VALUES ($1, 'v1', '{}', repeat('b', 64)) RETURNING id`,
+          `INSERT INTO soa_snapshots (organization_id, version_label, snapshot_data, sha256_hash) VALUES ($1, 'imm-test', '{}', repeat('b', 64)) RETURNING id`,
           [org.A],
         );
-        await expect(db.query(`UPDATE soa_snapshots SET version_label = 'v2' WHERE id = $1`, [s.rows[0]!.id])).rejects.toThrow(/append-only/);
+        await expect(
+          db.query(`UPDATE soa_snapshots SET version_label = 'v2' WHERE id = $1`, [s.rows[0]!.id]),
+        ).rejects.toThrow(/append-only/);
       } finally {
         await db.query('ROLLBACK');
       }

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
 import { CrisisBanner } from '../components/CrisisBanner';
+import { StepUpDialog } from '../components/StepUpDialog';
 import { Spinner } from '../components/ui/misc';
 import { useMe } from '../hooks/useMe';
 import { useTheme } from '../hooks/useTheme';
@@ -42,6 +43,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      <StepUpDialog />
     </div>
   );
 }

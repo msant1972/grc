@@ -1,14 +1,13 @@
 import { relations } from 'drizzle-orm/relations';
 import {
   users,
-  nis2ScopingAssessments,
   organizations,
   userSessions,
   maturityAssessments,
+  frameworks,
   assessmentResponses,
   frameworkControls,
   businessProcesses,
-  frameworks,
   organizationControls,
   controlExceptions,
   risks,
@@ -48,6 +47,7 @@ import {
   kpiMeasurements,
   reportDefinitions,
   reportRuns,
+  nis2ScopingAssessments,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -55,23 +55,73 @@ import {
   controlMappings,
 } from './schema';
 
-export const nis2ScopingAssessmentsRelations = relations(nis2ScopingAssessments, ({ one }) => ({
+export const organizationsRelations = relations(organizations, ({ one, many }) => ({
   user: one(users, {
-    fields: [nis2ScopingAssessments.decidedBy],
+    fields: [organizations.cyberOfficerUserId],
     references: [users.id],
   }),
   organization: one(organizations, {
-    fields: [nis2ScopingAssessments.organizationId],
+    fields: [organizations.parentId],
     references: [organizations.id],
+    relationName: 'organizations_parentId_organizations_id',
   }),
+  organizations: many(organizations, {
+    relationName: 'organizations_parentId_organizations_id',
+  }),
+  maturityAssessments: many(maturityAssessments),
+  assessmentResponses: many(assessmentResponses),
+  businessProcesses: many(businessProcesses),
+  organizationControls: many(organizationControls),
+  controlExceptions: many(controlExceptions),
+  controlTests: many(controlTests),
+  policies: many(policies),
+  managementReviews: many(managementReviews),
+  policyAcknowledgments: many(policyAcknowledgments),
+  policyLocalAddenda: many(policyLocalAddenda),
+  policyVersions: many(policyVersions),
+  securityIncidents: many(securityIncidents),
+  securityObjectives: many(securityObjectives),
+  evidenceCollectors: many(evidenceCollectors),
+  evidences: many(evidences),
+  incidentSubmissions: many(incidentSubmissions),
+  auditRequests: many(auditRequests),
+  audits: many(audits),
+  dataSubjectRequests: many(dataSubjectRequests),
+  dpias: many(dpias),
+  processingActivities: many(processingActivities),
+  organizationFrameworks: many(organizationFrameworks),
+  userOrganizationRoles: many(userOrganizationRoles),
+  remediationTasks: many(remediationTasks),
+  risks: many(risks),
+  soaSnapshots: many(soaSnapshots),
+  trainingRecords: many(trainingRecords),
+  incidentTimelineEntries: many(incidentTimelineEntries),
+  vendorAssessments: many(vendorAssessments),
+  vendors: many(vendors),
+  auditFindings: many(auditFindings),
+  complianceSnapshots: many(complianceSnapshots),
+  externalAssets: many(externalAssets),
+  riskQuantifications: many(riskQuantifications),
+  securityFindings: many(securityFindings),
+  securityRatings: many(securityRatings),
+  notifications: many(notifications),
+  kpiDefinitions: many(kpiDefinitions),
+  assets: many(assets),
+  kpiMeasurements: many(kpiMeasurements),
+  reportDefinitions: many(reportDefinitions),
+  reportRuns: many(reportRuns),
+  nis2ScopingAssessments: many(nis2ScopingAssessments),
+  controlEvidences: many(controlEvidences),
+  processingActivityControls: many(processingActivityControls),
+  riskControlLinks: many(riskControlLinks),
+  processingActivityVendors: many(processingActivityVendors),
 }));
 
 export const usersRelations = relations(users, ({ many }) => ({
-  nis2ScopingAssessments: many(nis2ScopingAssessments),
   organizations: many(organizations),
   userSessions: many(userSessions),
-  businessProcesses: many(businessProcesses),
   maturityAssessments: many(maturityAssessments),
+  businessProcesses: many(businessProcesses),
   organizationControls: many(organizationControls),
   controlExceptions_approvedBy: many(controlExceptions, {
     relationName: 'controlExceptions_approvedBy_users_id',
@@ -119,68 +169,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   assets: many(assets),
   reportDefinitions: many(reportDefinitions),
   reportRuns: many(reportRuns),
-}));
-
-export const organizationsRelations = relations(organizations, ({ one, many }) => ({
   nis2ScopingAssessments: many(nis2ScopingAssessments),
-  user: one(users, {
-    fields: [organizations.cyberOfficerUserId],
-    references: [users.id],
-  }),
-  organization: one(organizations, {
-    fields: [organizations.parentId],
-    references: [organizations.id],
-    relationName: 'organizations_parentId_organizations_id',
-  }),
-  organizations: many(organizations, {
-    relationName: 'organizations_parentId_organizations_id',
-  }),
-  assessmentResponses: many(assessmentResponses),
-  businessProcesses: many(businessProcesses),
-  maturityAssessments: many(maturityAssessments),
-  organizationControls: many(organizationControls),
-  controlExceptions: many(controlExceptions),
-  controlTests: many(controlTests),
-  policies: many(policies),
-  managementReviews: many(managementReviews),
-  policyAcknowledgments: many(policyAcknowledgments),
-  policyLocalAddenda: many(policyLocalAddenda),
-  policyVersions: many(policyVersions),
-  securityIncidents: many(securityIncidents),
-  securityObjectives: many(securityObjectives),
-  evidenceCollectors: many(evidenceCollectors),
-  evidences: many(evidences),
-  incidentSubmissions: many(incidentSubmissions),
-  auditRequests: many(auditRequests),
-  audits: many(audits),
-  dataSubjectRequests: many(dataSubjectRequests),
-  dpias: many(dpias),
-  processingActivities: many(processingActivities),
-  organizationFrameworks: many(organizationFrameworks),
-  userOrganizationRoles: many(userOrganizationRoles),
-  remediationTasks: many(remediationTasks),
-  risks: many(risks),
-  soaSnapshots: many(soaSnapshots),
-  trainingRecords: many(trainingRecords),
-  incidentTimelineEntries: many(incidentTimelineEntries),
-  vendorAssessments: many(vendorAssessments),
-  vendors: many(vendors),
-  auditFindings: many(auditFindings),
-  complianceSnapshots: many(complianceSnapshots),
-  externalAssets: many(externalAssets),
-  riskQuantifications: many(riskQuantifications),
-  securityFindings: many(securityFindings),
-  securityRatings: many(securityRatings),
-  notifications: many(notifications),
-  kpiDefinitions: many(kpiDefinitions),
-  assets: many(assets),
-  kpiMeasurements: many(kpiMeasurements),
-  reportDefinitions: many(reportDefinitions),
-  reportRuns: many(reportRuns),
-  controlEvidences: many(controlEvidences),
-  processingActivityControls: many(processingActivityControls),
-  riskControlLinks: many(riskControlLinks),
-  processingActivityVendors: many(processingActivityVendors),
 }));
 
 export const userSessionsRelations = relations(userSessions, ({ one, many }) => ({
@@ -198,6 +187,31 @@ export const userSessionsRelations = relations(userSessions, ({ one, many }) => 
   }),
 }));
 
+export const maturityAssessmentsRelations = relations(maturityAssessments, ({ one, many }) => ({
+  user: one(users, {
+    fields: [maturityAssessments.createdBy],
+    references: [users.id],
+  }),
+  framework: one(frameworks, {
+    fields: [maturityAssessments.frameworkId],
+    references: [frameworks.id],
+  }),
+  organization: one(organizations, {
+    fields: [maturityAssessments.organizationId],
+    references: [organizations.id],
+  }),
+  assessmentResponses: many(assessmentResponses),
+  remediationTasks: many(remediationTasks),
+}));
+
+export const frameworksRelations = relations(frameworks, ({ many }) => ({
+  maturityAssessments: many(maturityAssessments),
+  audits: many(audits),
+  frameworkControls: many(frameworkControls),
+  organizationFrameworks: many(organizationFrameworks),
+  complianceSnapshots: many(complianceSnapshots),
+}));
+
 export const assessmentResponsesRelations = relations(assessmentResponses, ({ one }) => ({
   maturityAssessment: one(maturityAssessments, {
     fields: [assessmentResponses.organizationId],
@@ -209,22 +223,6 @@ export const assessmentResponsesRelations = relations(assessmentResponses, ({ on
   }),
   organization: one(organizations, {
     fields: [assessmentResponses.organizationId],
-    references: [organizations.id],
-  }),
-}));
-
-export const maturityAssessmentsRelations = relations(maturityAssessments, ({ one, many }) => ({
-  assessmentResponses: many(assessmentResponses),
-  user: one(users, {
-    fields: [maturityAssessments.createdBy],
-    references: [users.id],
-  }),
-  framework: one(frameworks, {
-    fields: [maturityAssessments.frameworkId],
-    references: [frameworks.id],
-  }),
-  organization: one(organizations, {
-    fields: [maturityAssessments.organizationId],
     references: [organizations.id],
   }),
 }));
@@ -268,14 +266,6 @@ export const businessProcessesRelations = relations(businessProcesses, ({ one, m
   processingActivities: many(processingActivities),
   riskQuantifications: many(riskQuantifications),
   assets: many(assets),
-}));
-
-export const frameworksRelations = relations(frameworks, ({ many }) => ({
-  maturityAssessments: many(maturityAssessments),
-  audits: many(audits),
-  frameworkControls: many(frameworkControls),
-  organizationFrameworks: many(organizationFrameworks),
-  complianceSnapshots: many(complianceSnapshots),
 }));
 
 export const organizationControlsRelations = relations(organizationControls, ({ one, many }) => ({
@@ -627,6 +617,10 @@ export const remediationTasksRelations = relations(remediationTasks, ({ one }) =
     fields: [remediationTasks.securityFindingId],
     references: [securityFindings.id],
   }),
+  maturityAssessment: one(maturityAssessments, {
+    fields: [remediationTasks.organizationId],
+    references: [maturityAssessments.id],
+  }),
   user: one(users, {
     fields: [remediationTasks.assigneeId],
     references: [users.id],
@@ -874,6 +868,17 @@ export const reportRunsRelations = relations(reportRuns, ({ one }) => ({
   user: one(users, {
     fields: [reportRuns.requestedBy],
     references: [users.id],
+  }),
+}));
+
+export const nis2ScopingAssessmentsRelations = relations(nis2ScopingAssessments, ({ one }) => ({
+  user: one(users, {
+    fields: [nis2ScopingAssessments.decidedBy],
+    references: [users.id],
+  }),
+  organization: one(organizations, {
+    fields: [nis2ScopingAssessments.organizationId],
+    references: [organizations.id],
   }),
 }));
 

@@ -188,9 +188,121 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - Percurso no browser com Playwright (Holding e TechLogística, matriz NIS2/ISO/SOC 2, painel do controlo, modo
   escuro) sem erros de consola nem de rede.
 
+## Fase 4 — Motor vCISO, BIA, riscos e SoA
+
+### Base de dados (`0007_vciso_core.sql`)
+- `organizations` ganha os dados próprios de dimensão (`employees`, `annual_turnover_eur`, `balance_sheet_eur`).
+- `nis2_scoping_assessments` guarda versões imutáveis: o trigger `protect_nis2_scoping` impede DELETE e só deixa
+  registar uma vez a qualificação da autoridade (`authority_qualification`/`authority_decision_at`).
+- `nis2_group_figures(org)` (SECURITY DEFINER, dono `vciso_system`) devolve só os totais da árvore desde a raiz: o efeito de
+  grupo funciona sem que um CISO local veja os dados das entidades irmãs.
+- O diagnóstico guarda as respostas do questionário. As tarefas de remediação ligam-se ao diagnóstico
+  (`ON DELETE SET NULL (assessment_id)`) e registam a maturidade atual e o alvo.
+- Os riscos ganham o plano de tratamento e a fundamentação da aceitação. As exceções ganham as notas da decisão. Os
+  snapshots da SoA têm `UNIQUE(organization_id, version_label)`.
+
+### Enquadramento NIS2 (`vciso/nis2-scoping.ts`)
+- Dimensão (Rec. 2003/361/CE):
+  - pequena: < 50 efetivos e (volume ≤ 10 M€ ou balanço ≤ 10 M€);
+  - média: < 250 efetivos e (volume ≤ 50 M€ ou balanço ≤ 43 M€);
+  - grande: o resto.
+- Classificação (Art. 2.º e 3.º):
+  - Anexo I e grande → essencial;
+  - Anexo I ou II, média ou grande → importante;
+  - pequena ou fora dos anexos → fora do âmbito;
+  - os critérios independentes da dimensão (QTSP, TLD, DNS, administração pública central, entidade crítica, designação
+    pelo Estado-Membro, rede pública de comunicações, prestador único) prevalecem.
+- O **efeito de grupo** é o comportamento por omissão. Desligá-lo exige uma justificação de independência
+  (≥ 20 caracteres, considerando 16).
+- A qualificação da autoridade prevalece sobre o resultado calculado.
+- Correr o enquadramento exige «Gerir âmbito» (escrita). O resultado atualiza `nis2_classification` e ativa a NIS2.
+
+### Diagnóstico e plano de remediação (`vciso/assessments.service.ts`, `vciso/roadmap.ts`)
+- Os itens do diagnóstico são os controlos que o referencial instancia (no pivô, os 118 requisitos).
+- Questionário (`db/catalog/questionnaires/iso27001.json`):
+  - 24 perguntas em linguagem de negócio;
+  - cobre cada código ISO exatamente uma vez;
+  - a resposta a uma pergunta pré-preenche os controlos dessa pergunta, e a resposta por controlo prevalece.
+- Ao concluir, o estado de implementação é pré-preenchido:
+  - 0 → NOT_STARTED;
+  - 1–2 → IN_PROGRESS;
+  - ≥ 3 → NEEDS_REVIEW, ou IMPLEMENTED só com evidência válida;
+  - um controlo já efetivamente implementado nunca desce de estado.
+- PriorityScore = W_reg×0,40 + W_risco×0,35 + (lacuna/5×100)×0,25, com:
+  - W_reg = o maior entre o peso do controlo e os pesos dos requisitos em âmbito que o mapeiam FULL/PARTIAL;
+  - W_risco = o maior risco não fechado ligado ao controlo (residual, ou inerente), /25×100.
+- Severidade: ≥ 75 crítica, ≥ 50 alta, ≥ 25 média.
+- Vagas (critério da plataforma; a especificação só define o propósito de cada uma):
+  - vaga 1: prioridade ≥ 50, ou governação (cláusulas, A.5, A.6) a 1 nível do alvo;
+  - vaga 2: prioridade ≥ 40, ou controlos A.8 com lacuna ≥ 2;
+  - vaga 3: o resto;
+  - prazos de 30, 90 e 180 dias.
+- Regenerar o plano substitui as tarefas TODO e preserva as que já estão em curso. O responsável por omissão é o
+  responsável do controlo.
+- Tarefas: com alcance ASSIGNED (CONTROL_OWNER), um utilizador só altera o estado das suas próprias tarefas.
+
+### BIA, ativos e riscos (`risks/`)
+- Matriz de impacto: 4 dimensões × janelas de 1 h, 4 h, 24 h, 72 h e 7 dias, com impacto 1–5 que não pode diminuir no
+  tempo.
+- MTPD = primeira janela com impacto ≥ 4 (168 h se nenhuma o atinge).
+- RTO sugerido = 75 % do MTPD, nunca acima dele; RPO por omissão = RTO.
+- Criticidade do processo: MTPD ≤ 4 h crítica, ≤ 24 h alta, ≤ 72 h média.
+- Ativos: criticidade = máx(C, I, D). O processo e o responsável são validados dentro da entidade.
+- Riscos:
+  - níveis P×I: 1–4 baixo, 5–9 médio, 10–16 alto, 17–25 crítico;
+  - heatmap 5×5 inerente/residual;
+  - ligação a `organization_controls` da própria entidade.
+- Aceitação do risco:
+  - só o proprietário do risco a pode fazer (6.1.3 f);
+  - acima do `risk_appetite_threshold` da entidade, fica pendente até ser aprovada por um HOLDING_CISO;
+  - reavaliar P/I ou mudar a estratégia de um risco aceite revoga a aceitação.
+
+### Exceções
+- Pedidas com alcance REQUEST ou superior; o prazo é de no máximo 12 meses e cada controlo tem no máximo uma exceção ativa.
+- Aprovadas com alcance LOCAL ou GROUP, com segregação (quem pede não aprova). Os controlos MANDATORY_GROUP exigem
+  aprovação de grupo.
+- O worker (`src/jobs/exceptions-expiry.ts`, pg-boss) corre diariamente às 00:15 (Europe/Lisbon) e ao arrancar,
+  como `vciso_system`:
+  - expira as exceções vencidas e notifica o requerente e o aprovador;
+  - avisa uma vez, 14 dias antes da expiração.
+
+### Declaração de Aplicabilidade
+- Lista os 93 controlos do Anexo A.
+- Exclusões:
+  - exigem justificação (≥ 20 caracteres);
+  - são bloqueadas (409) nos controlos que um requisito NIS2 em âmbito mapeia FULL/PARTIAL;
+  - num controlo MANDATORY_GROUP só são permitidas com alcance de grupo.
+- Publicação:
+  - exige «Aprovar Políticas/SoA locais» e MFA recente (`@RequireFreshMfa`, 5 min);
+  - cria um snapshot `vN` com SHA-256 sobre JSON canónico (chaves ordenadas);
+  - a integridade é verificada ao ler e a exportação inclui o hash. Exportação em CSV (`;`, BOM UTF-8) e JSON; a
+    exportação em PDF fica para a Fase 7.
+
+### Frontend
+- Step-up MFA global: o `api()` deteta o 401 `MFA_STEP_UP_REQUIRED`, abre o `StepUpDialog` (`POST /auth/step-up`) e
+  repete o pedido. Esse 401 não provoca refresh da sessão.
+- Páginas novas:
+  - `/vciso`: enquadramento NIS2 com histórico, diagnóstico com questionário e grelha, e plano em 3 vagas;
+  - `/assets`: BIA com matriz editável e MTPD/RTO calculados ao vivo, e inventário de ativos;
+  - `/risks`: heatmap 5×5 clicável que filtra o registo, e painel com aceitação e controlos;
+  - `/risk-quantification`: exceções (a quantificação fica para a Fase 7);
+  - `/soa`;
+  - `/tasks`.
+- O seed de desenvolvimento cria dimensões, 2 processos de BIA, 3 ativos e 5 riscos na TechLogística.
+
+### Verificação
+- `pnpm test`: 108 testes, incluindo:
+  - testes unitários de NIS2, das vagas, da BIA, dos níveis de risco e do hash canónico;
+  - um e2e de cada fluxo;
+  - a suite IDOR, agora com recursos reais de B e corpos válidos por rota.
+- Os ficheiros de teste correm por ordem alfabética (sequencer determinístico).
+- Percurso Playwright do CISO da TechLogística, do enquadramento à publicação da SoA, incluindo o diálogo de step-up.
+  Os únicos erros de consola registados foram o 401 do step-up, que é esperado.
+
 ## Pontos em aberto
 - Domínio público e certificado TLS (Fase 8).
 - Destino externo dos backups cifrados (secção 10).
 - ESLint não foi configurado na Fase 1 (apenas Prettier e `tsc` em modo strict).
 - Revisão dos mapeamentos v1.0 (NIS2/SOC 2/RGPD → ISO 27001) por um especialista de conformidade.
-- O bundle do frontend passou os 600 kB: dividir por rota (lazy) quando entrarem os gráficos da Fase 7.
+- Os limiares das vagas do plano de remediação são um critério da plataforma, a validar com o cliente.
+- O bundle do frontend passou os 700 kB: dividir por rota (lazy) quando entrarem os gráficos da Fase 7.

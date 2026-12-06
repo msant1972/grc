@@ -535,8 +535,8 @@ export class FrameworksService {
     return !!res.rows[0]?.ok;
   }
 
-  /** Estado dos controlos por organização (filtrado pela RLS). */
-  private async loadState(orgIds: string[]): Promise<Map<string, Map<string, OrgControlState>>> {
+  /** Estado dos controlos por organização (filtrado pela RLS), com a validade das evidências. */
+  async loadState(orgIds: string[]): Promise<Map<string, Map<string, OrgControlState>>> {
     const out = new Map<string, Map<string, OrgControlState>>();
     if (!orgIds.length) return out;
     const rows = await this.ctx.db
@@ -584,7 +584,8 @@ export class FrameworksService {
       .orderBy(sql`${frameworks.isPivot} desc`, asc(frameworks.code));
   }
 
-  private async scopeRow(orgId: string, code: string) {
+  /** Âmbito da entidade para um referencial (ou undefined), usado pelos módulos vCISO e SoA. */
+  async scopeRow(orgId: string, code: string) {
     return (await this.scopeRows([orgId])).find((r) => r.frameworkCode === code);
   }
 

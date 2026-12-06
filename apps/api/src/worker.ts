@@ -1,17 +1,42 @@
 import 'reflect-metadata';
+import { Client } from 'pg';
 import { PgBoss } from 'pg-boss';
 import { loadConfig } from './config';
+import { expireExceptions } from './jobs/exceptions-expiry';
 
 /**
  * Processo worker (PM2 fork, 1 instância): único sítio onde correm tarefas agendadas e assíncronas.
- * Os handlers são registados nas fases seguintes (snapshots, expiração de evidências, relatórios...).
+ * As tarefas de manutenção usam a ligação do dono com SET ROLE vciso_system (BYPASSRLS), porque atravessam tenants.
  */
 async function main() {
   const config = loadConfig();
-  const boss = new PgBoss({ connectionString: config.DATABASE_OWNER_URL ?? config.DATABASE_URL, schema: 'pgboss' });
+  const ownerUrl = config.DATABASE_OWNER_URL ?? config.DATABASE_URL;
+  const boss = new PgBoss({ connectionString: ownerUrl, schema: 'pgboss' });
   boss.on('error', (err) => console.error('[worker] pg-boss error', err));
   await boss.start();
   console.log('[worker] pg-boss iniciado');
+
+  const asSystem = async <T>(fn: (db: Client) => Promise<T>): Promise<T> => {
+    const db = new Client({ connectionString: ownerUrl });
+    await db.connect();
+    try {
+      await db.query('SET ROLE vciso_system');
+      return await fn(db);
+    } finally {
+      await db.end();
+    }
+  };
+
+  // Exceções: expiração diária (00:15) e avisos de expiração próxima.
+  const EXCEPTIONS = 'exceptions-expiry';
+  await boss.createQueue(EXCEPTIONS);
+  await boss.schedule(EXCEPTIONS, '15 0 * * *', null, { tz: 'Europe/Lisbon' });
+  await boss.work(EXCEPTIONS, async () => {
+    const r = await asSystem(expireExceptions);
+    console.log(`[worker] exceções: ${r.expired} expiradas, ${r.warned} avisos`);
+  });
+  // Recupera o atraso no arranque (ex.: servidor desligado à hora agendada).
+  await boss.send(EXCEPTIONS, {});
 
   const stop = async () => {
     await boss.stop({ graceful: true });

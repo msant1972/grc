@@ -130,12 +130,99 @@ async function seedDemo(db: Client, password: string) {
   const already = await db.query('SELECT 1 FROM organization_frameworks WHERE organization_id = $1 LIMIT 1', [
     holding.id,
   ]);
-  if (already.rowCount) return;
-  for (const [org, code, soc2, maturity] of demo) {
-    await activateDemo(db, org.id, code, soc2);
-    if (maturity > 0) await demoStatuses(db, org.id, code, maturity);
+  if (!already.rowCount) {
+    for (const [org, code, soc2, maturity] of demo) {
+      await activateDemo(db, org.id, code, soc2);
+      if (maturity > 0) await demoStatuses(db, org.id, code, maturity);
+    }
+    console.log('[seed] referenciais e estados de demonstração');
   }
-  console.log('[seed] referenciais e estados de demonstração');
+  await seedRiskDemo(db, { holding, logistica, retalho, armazens });
+}
+
+/** Fase 4: dimensão das entidades, BIA, ativos e riscos de demonstração na TechLogística (só na primeira execução). */
+async function seedRiskDemo(
+  db: Client,
+  o: Record<'holding' | 'logistica' | 'retalho' | 'armazens', { id: string }>,
+) {
+  const done = await db.query('SELECT 1 FROM business_processes WHERE organization_id = $1 LIMIT 1', [
+    o.logistica.id,
+  ]);
+  if (done.rowCount) return;
+  const figures: Array<[{ id: string }, number, number, number]> = [
+    [o.holding, 25, 4e6, 30e6],
+    [o.logistica, 180, 42e6, 35e6],
+    [o.retalho, 120, 28e6, 20e6],
+    [o.armazens, 60, 9e6, 6e6],
+  ];
+  for (const [org, emp, turn, bal] of figures) {
+    await db.query(
+      'UPDATE organizations SET employees = $2, annual_turnover_eur = $3, balance_sheet_eur = $4 WHERE id = $1',
+      [org.id, emp, turn, bal],
+    );
+  }
+  const L = o.logistica.id;
+  const ciso =
+    (await db.query<{ id: string }>(`SELECT id FROM users WHERE email = 'logistica.ciso@demo.local'`)).rows[0]
+      ?.id ?? null;
+  const proc = async (name: string, dept: string, m: Record<string, number[]>, mtpd: number, crit: string) =>
+    (
+      await db.query<{ id: string }>(
+        `INSERT INTO business_processes (organization_id, name, department, owner_user_id, mtpd_hours, rto_hours, rpo_hours, criticality, impact_matrix)
+         VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8) RETURNING id`,
+        [L, name, dept, ciso, mtpd, Math.max(1, Math.floor(mtpd * 0.75)), crit, JSON.stringify(m)],
+      )
+    ).rows[0]!.id;
+  const expedicao = await proc(
+    'Expedição e rastreio de encomendas',
+    'Operações',
+    {
+      FINANCIAL: [2, 3, 4, 5, 5],
+      OPERATIONAL: [3, 4, 5, 5, 5],
+      LEGAL_REGULATORY: [1, 2, 3, 4, 4],
+      REPUTATIONAL: [2, 3, 4, 4, 5],
+    },
+    4,
+    'CRITICAL',
+  );
+  const faturacao = await proc(
+    'Faturação a clientes',
+    'Financeiro',
+    {
+      FINANCIAL: [1, 1, 2, 3, 4],
+      OPERATIONAL: [1, 1, 2, 3, 3],
+      LEGAL_REGULATORY: [1, 1, 2, 3, 4],
+      REPUTATIONAL: [1, 1, 1, 2, 3],
+    },
+    168,
+    'LOW',
+  );
+  const asset = async (name: string, type: string, p: string | null, c: number, i: number, a: number) =>
+    (
+      await db.query<{ id: string }>(
+        `INSERT INTO assets (organization_id, business_process_id, name, asset_type, confidentiality, integrity, availability, owner_user_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+        [L, p, name, type, c, i, a, ciso],
+      )
+    ).rows[0]!.id;
+  const tms = await asset('TMS — gestão de transportes', 'SOFTWARE', expedicao, 3, 4, 5);
+  const erp = await asset('ERP financeiro', 'SOFTWARE', faturacao, 4, 5, 3);
+  await asset('Base de dados de clientes', 'DATA', faturacao, 5, 4, 3);
+  const risks: Array<[string, string | null, number, number, number | null, number | null, string | null]> = [
+    ['Ransomware paralisa o TMS', tms, 4, 5, 3, 4, 'MITIGATE'],
+    ['Fuga de dados de clientes por credenciais comprometidas', erp, 3, 4, 2, 4, 'MITIGATE'],
+    ['Indisponibilidade do fornecedor de cloud', tms, 2, 4, null, null, 'TRANSFER'],
+    ['Erro humano na configuração de firewalls', null, 3, 3, null, null, null],
+    ['Falha de energia no armazém central', null, 2, 2, null, null, null],
+  ];
+  for (const [title, a, il, ii, rl, ri, st] of risks) {
+    await db.query(
+      `INSERT INTO risks (organization_id, asset_id, title, inherent_likelihood, inherent_impact, residual_likelihood, residual_impact, treatment_strategy, owner_user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [L, a, title, il, ii, rl, ri, st, ciso],
+    );
+  }
+  console.log('[seed] BIA, ativos e riscos de demonstração');
 }
 
 /** Ativa o referencial e instancia os controlos (próprios + alvos ISO dos mapeamentos ativos), como o FrameworksService. */

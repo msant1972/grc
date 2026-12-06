@@ -1,82 +1,29 @@
 // GERADO por `pnpm db:pull` a partir da base de dados — não editar à mão.
 import {
   pgTable,
+  index,
   foreignKey,
   pgPolicy,
   check,
   uuid,
   varchar,
   integer,
-  numeric,
-  text,
-  date,
-  timestamp,
-  index,
   jsonb,
+  timestamp,
+  numeric,
   unique,
   char,
+  text,
   inet,
   uniqueIndex,
   boolean,
   bigint,
+  date,
   bigserial,
   primaryKey,
 } from 'drizzle-orm/pg-core';
 import { ltree, bytea } from '../custom-types';
 import { sql } from 'drizzle-orm';
-
-export const nis2ScopingAssessments = pgTable(
-  'nis2_scoping_assessments',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    annex: varchar({ length: 10 }),
-    sector: varchar({ length: 100 }),
-    subsector: varchar({ length: 100 }),
-    entityType: varchar('entity_type', { length: 100 }),
-    employees: integer(),
-    annualTurnoverEur: numeric('annual_turnover_eur', { precision: 15, scale: 2 }),
-    balanceSheetEur: numeric('balance_sheet_eur', { precision: 15, scale: 2 }),
-    sizeIndependentBasis: varchar('size_independent_basis', { length: 100 }),
-    result: varchar({ length: 30 }).notNull(),
-    rationale: text().notNull(),
-    authorityQualification: varchar('authority_qualification', { length: 30 }),
-    authorityDecisionAt: date('authority_decision_at'),
-    decidedBy: uuid('decided_by'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.decidedBy],
-      foreignColumns: [users.id],
-      name: 'fk_scoping_decided_by',
-    }),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'nis2_scoping_assessments_organization_id_fkey',
-    }).onDelete('cascade'),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check(
-      'nis2_scoping_assessments_annex_check',
-      sql`(annex)::text = ANY ((ARRAY['ANNEX_I'::character varying, 'ANNEX_II'::character varying, 'NONE'::character varying])::text[])`,
-    ),
-    check(
-      'nis2_scoping_assessments_authority_qualification_check',
-      sql`(authority_qualification)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
-    ),
-    check(
-      'nis2_scoping_assessments_result_check',
-      sql`(result)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
-    ),
-  ],
-);
 
 export const organizations = pgTable(
   'organizations',
@@ -95,6 +42,9 @@ export const organizations = pgTable(
     contactPoint: jsonb('contact_point'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    employees: integer(),
+    annualTurnoverEur: numeric('annual_turnover_eur', { precision: 15, scale: 2 }),
+    balanceSheetEur: numeric('balance_sheet_eur', { precision: 15, scale: 2 }),
   },
   (table) => [
     index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),
@@ -117,6 +67,9 @@ export const organizations = pgTable(
     pgPolicy('org_update', { as: 'permissive', for: 'update', to: ['public'] }),
     pgPolicy('org_insert', { as: 'permissive', for: 'insert', to: ['public'] }),
     pgPolicy('org_select', { as: 'permissive', for: 'select', to: ['public'] }),
+    check('organizations_annual_turnover_eur_check', sql`annual_turnover_eur >= (0)::numeric`),
+    check('organizations_balance_sheet_eur_check', sql`balance_sheet_eur >= (0)::numeric`),
+    check('organizations_employees_check', sql`employees >= 0`),
     check(
       'organizations_nis2_classification_check',
       sql`(nis2_classification)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
@@ -218,6 +171,55 @@ export const frameworks = pgTable(
   ],
 );
 
+export const maturityAssessments = pgTable(
+  'maturity_assessments',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    frameworkId: uuid('framework_id').notNull(),
+    title: varchar({ length: 255 }).notNull(),
+    targetMaturity: integer('target_maturity').default(3).notNull(),
+    status: varchar({ length: 30 }).default('IN_PROGRESS').notNull(),
+    createdBy: uuid('created_by'),
+    completedAt: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    questionnaireAnswers: jsonb('questionnaire_answers').default({}).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'maturity_assessments_created_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.frameworkId],
+      foreignColumns: [frameworks.id],
+      name: 'maturity_assessments_framework_id_fkey',
+    }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'maturity_assessments_organization_id_fkey',
+    }).onDelete('cascade'),
+    unique('maturity_assessments_id_organization_id_key').on(table.id, table.organizationId),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'maturity_assessments_status_check',
+      sql`(status)::text = ANY ((ARRAY['IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'ARCHIVED'::character varying])::text[])`,
+    ),
+    check(
+      'maturity_assessments_target_maturity_check',
+      sql`(target_maturity >= 1) AND (target_maturity <= 5)`,
+    ),
+  ],
+);
+
 export const assessmentResponses = pgTable(
   'assessment_responses',
   {
@@ -299,54 +301,6 @@ export const businessProcesses = pgTable(
   ],
 );
 
-export const maturityAssessments = pgTable(
-  'maturity_assessments',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    frameworkId: uuid('framework_id').notNull(),
-    title: varchar({ length: 255 }).notNull(),
-    targetMaturity: integer('target_maturity').default(3).notNull(),
-    status: varchar({ length: 30 }).default('IN_PROGRESS').notNull(),
-    createdBy: uuid('created_by'),
-    completedAt: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.createdBy],
-      foreignColumns: [users.id],
-      name: 'maturity_assessments_created_by_fkey',
-    }),
-    foreignKey({
-      columns: [table.frameworkId],
-      foreignColumns: [frameworks.id],
-      name: 'maturity_assessments_framework_id_fkey',
-    }),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'maturity_assessments_organization_id_fkey',
-    }).onDelete('cascade'),
-    unique('maturity_assessments_id_organization_id_key').on(table.id, table.organizationId),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check(
-      'maturity_assessments_status_check',
-      sql`(status)::text = ANY ((ARRAY['IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'ARCHIVED'::character varying])::text[])`,
-    ),
-    check(
-      'maturity_assessments_target_maturity_check',
-      sql`(target_maturity >= 1) AND (target_maturity <= 5)`,
-    ),
-  ],
-);
-
 export const organizationControls = pgTable(
   'organization_controls',
   {
@@ -417,6 +371,7 @@ export const controlExceptions = pgTable(
     approvedAt: timestamp('approved_at', { withTimezone: true, mode: 'string' }),
     expiresAt: date('expires_at').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    decisionNotes: text('decision_notes'),
   },
   (table) => [
     foreignKey({
@@ -1400,12 +1355,26 @@ export const remediationTasks = pgTable(
     assigneeId: uuid('assignee_id'),
     dueDate: date('due_date'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    assessmentId: uuid('assessment_id'),
+    currentMaturity: integer('current_maturity'),
+    targetMaturity: integer('target_maturity'),
   },
   (table) => [
+    index('idx_remediation_tasks_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('uuid_ops'),
+      table.wave.asc().nullsLast().op('uuid_ops'),
+      table.status.asc().nullsLast().op('text_ops'),
+    ),
     foreignKey({
       columns: [table.securityFindingId],
       foreignColumns: [securityFindings.id],
       name: 'fk_task_finding',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId, table.assessmentId],
+      foreignColumns: [maturityAssessments.id, maturityAssessments.organizationId],
+      name: 'remediation_tasks_assessment_fk',
     }).onDelete('set null'),
     foreignKey({
       columns: [table.assigneeId],
@@ -1435,6 +1404,10 @@ export const remediationTasks = pgTable(
       withCheck: sql`(organization_id = ANY (app_org_ids()))`,
     }),
     check(
+      'remediation_tasks_current_maturity_check',
+      sql`(current_maturity >= 0) AND (current_maturity <= 5)`,
+    ),
+    check(
       'remediation_tasks_recurrence_check',
       sql`(recurrence)::text = ANY ((ARRAY['WEEKLY'::character varying, 'MONTHLY'::character varying, 'QUARTERLY'::character varying, 'SEMIANNUAL'::character varying, 'ANNUAL'::character varying])::text[])`,
     ),
@@ -1446,6 +1419,7 @@ export const remediationTasks = pgTable(
       'remediation_tasks_status_check',
       sql`(status)::text = ANY ((ARRAY['TODO'::character varying, 'IN_PROGRESS'::character varying, 'BLOCKED'::character varying, 'DONE'::character varying])::text[])`,
     ),
+    check('remediation_tasks_target_maturity_check', sql`(target_maturity >= 0) AND (target_maturity <= 5)`),
     check(
       'remediation_tasks_wave_check',
       sql`(wave)::text = ANY ((ARRAY['WAVE_1_30D'::character varying, 'WAVE_2_90D'::character varying, 'WAVE_3_180D'::character varying])::text[])`,
@@ -1472,8 +1446,15 @@ export const risks = pgTable(
     status: varchar({ length: 30 }).default('OPEN').notNull(),
     ownerUserId: uuid('owner_user_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    treatmentPlan: text('treatment_plan'),
+    acceptanceJustification: text('acceptance_justification'),
   },
   (table) => [
+    index('idx_risks_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('uuid_ops'),
+      table.status.asc().nullsLast().op('text_ops'),
+    ),
     foreignKey({
       columns: [table.acceptedBy],
       foreignColumns: [users.id],
@@ -1545,6 +1526,7 @@ export const soaSnapshots = pgTable(
       foreignColumns: [organizations.id],
       name: 'soa_snapshots_organization_id_fkey',
     }).onDelete('cascade'),
+    unique('soa_snapshots_version_unique').on(table.organizationId, table.versionLabel),
     pgPolicy('tenant_isolation', {
       as: 'permissive',
       for: 'all',
@@ -2345,6 +2327,72 @@ export const reportRuns = pgTable(
     check(
       'report_runs_status_check',
       sql`(status)::text = ANY ((ARRAY['QUEUED'::character varying, 'RUNNING'::character varying, 'COMPLETED'::character varying, 'FAILED'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const nis2ScopingAssessments = pgTable(
+  'nis2_scoping_assessments',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    annex: varchar({ length: 10 }),
+    sector: varchar({ length: 100 }),
+    subsector: varchar({ length: 100 }),
+    entityType: varchar('entity_type', { length: 100 }),
+    employees: integer(),
+    annualTurnoverEur: numeric('annual_turnover_eur', { precision: 15, scale: 2 }),
+    balanceSheetEur: numeric('balance_sheet_eur', { precision: 15, scale: 2 }),
+    sizeIndependentBasis: varchar('size_independent_basis', { length: 100 }),
+    result: varchar({ length: 30 }).notNull(),
+    rationale: text().notNull(),
+    authorityQualification: varchar('authority_qualification', { length: 30 }),
+    authorityDecisionAt: date('authority_decision_at'),
+    decidedBy: uuid('decided_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    sizeCategory: varchar('size_category', { length: 10 }),
+    groupEffect: boolean('group_effect').default(true).notNull(),
+    independenceJustification: text('independence_justification'),
+    inputs: jsonb().default({}).notNull(),
+  },
+  (table) => [
+    index('idx_nis2_scoping_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('timestamptz_ops'),
+      table.createdAt.desc().nullsFirst().op('timestamptz_ops'),
+    ),
+    foreignKey({
+      columns: [table.decidedBy],
+      foreignColumns: [users.id],
+      name: 'fk_scoping_decided_by',
+    }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'nis2_scoping_assessments_organization_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'nis2_scoping_assessments_annex_check',
+      sql`(annex)::text = ANY ((ARRAY['ANNEX_I'::character varying, 'ANNEX_II'::character varying, 'NONE'::character varying])::text[])`,
+    ),
+    check(
+      'nis2_scoping_assessments_authority_qualification_check',
+      sql`(authority_qualification)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
+    ),
+    check(
+      'nis2_scoping_assessments_result_check',
+      sql`(result)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
+    ),
+    check(
+      'nis2_scoping_assessments_size_category_check',
+      sql`(size_category)::text = ANY ((ARRAY['SMALL'::character varying, 'MEDIUM'::character varying, 'LARGE'::character varying])::text[])`,
     ),
   ],
 );

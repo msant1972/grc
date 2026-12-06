@@ -15,6 +15,8 @@ import { FrameworksModule } from './modules/frameworks/frameworks.module';
 import { IncidentsModule } from './modules/incidents/incidents.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { RbacModule } from './modules/rbac/rbac.module';
+import { RisksModule } from './modules/risks/risks.module';
+import { VcisoModule } from './modules/vciso/vciso.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { RbacModule } from './modules/rbac/rbac.module';
     OrganizationsModule,
     FrameworksModule,
     IncidentsModule,
+    VcisoModule,
+    RisksModule,
   ],
   controllers: [HealthController],
   providers: [

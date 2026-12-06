@@ -22,9 +22,39 @@ interface RequestOptions {
   tenant?: boolean;
   /** Pedido sem Authorization (login, MFA). */
   anonymous?: boolean;
+  /** Um 401 é a resposta final (ex.: código de step-up errado), sem refresh nem repetição. */
+  noAuthRetry?: boolean;
 }
 
 let refreshing: Promise<boolean> | null = null;
+
+/**
+ * Step-up MFA (secção 3.5): ações sensíveis devolvem 401 com code MFA_STEP_UP_REQUIRED. O diálogo global
+ * (StepUpDialog) regista aqui o pedido do código; o pedido original é repetido com o novo access token.
+ */
+type StepUpHandler = () => Promise<boolean>;
+let stepUpHandler: StepUpHandler | null = null;
+export function setStepUpHandler(h: StepUpHandler | null) {
+  stepUpHandler = h;
+}
+
+/** URL relativo da API com o token atual, para descarregar ficheiros (CSV, JSON) sem passar pelo parser JSON. */
+export async function download(path: string, filename: string): Promise<void> {
+  const go = () =>
+    fetch(`${BASE}${path}`, {
+      headers: { authorization: `Bearer ${useSession.getState().accessToken ?? ''}` },
+      credentials: 'same-origin',
+    });
+  let res = await go();
+  if (res.status === 401 && (await refreshSession())) res = await go();
+  if (!res.ok) throw new ApiError(res.status, `Erro ${res.status} ao descarregar`);
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /** Renova o access token a partir do cookie HttpOnly (com CSRF double-submit). Uma só tentativa em voo. */
 export function refreshSession(): Promise<boolean> {
@@ -68,11 +98,29 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     });
   };
 
+  const needsStepUp = async (r: Response) =>
+    r.status === 401 &&
+    (
+      (await r
+        .clone()
+        .json()
+        .catch(() => undefined)) as { code?: string } | undefined
+    )?.code === 'MFA_STEP_UP_REQUIRED';
+
   let res = await doFetch();
-  if (res.status === 401 && !opts.anonymous) {
+  if (res.status === 401 && !opts.anonymous && !opts.noAuthRetry && !(await needsStepUp(res))) {
     if (await refreshSession()) res = await doFetch();
     else useSession.getState().clear();
   }
+  // Não é uma sessão expirada: pede o código TOTP e repete (o refresh não renova a verificação MFA).
+  if (
+    !opts.anonymous &&
+    !opts.noAuthRetry &&
+    stepUpHandler &&
+    (await needsStepUp(res)) &&
+    (await stepUpHandler())
+  )
+    res = await doFetch();
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   const body = text ? (JSON.parse(text) as unknown) : undefined;

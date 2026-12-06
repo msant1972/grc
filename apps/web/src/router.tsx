@@ -1,6 +1,12 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { FrameworksPage } from './features/frameworks/FrameworksPage';
+import { AssetsPage } from './features/risks/AssetsPage';
+import { ExceptionsPage } from './features/risks/ExceptionsPage';
+import { RisksPage } from './features/risks/RisksPage';
+import { SoaPage } from './features/soa/SoaPage';
+import { TasksPage } from './features/vciso/TasksPage';
+import { VcisoPage } from './features/vciso/VcisoPage';
 import { StructurePage } from './features/org/StructurePage';
 import { ComingSoon, NotFound } from './features/placeholder/ComingSoon';
 import { PlatformPage } from './features/platform/PlatformPage';
@@ -15,7 +21,17 @@ function Home() {
   return <DashboardPage />;
 }
 
-const IMPLEMENTED = new Set(['/', '/structure', '/frameworks']);
+const IMPLEMENTED = new Set([
+  '/',
+  '/structure',
+  '/frameworks',
+  '/vciso',
+  '/assets',
+  '/risks',
+  '/risk-quantification',
+  '/soa',
+  '/tasks',
+]);
 
 export const router = createBrowserRouter([
   {
@@ -26,6 +42,12 @@ export const router = createBrowserRouter([
       { path: 'structure', element: <StructurePage /> },
       { path: 'platform', element: <PlatformPage /> },
       { path: 'frameworks', element: <FrameworksPage /> },
+      { path: 'vciso', element: <VcisoPage /> },
+      { path: 'assets', element: <AssetsPage /> },
+      { path: 'risks', element: <RisksPage /> },
+      { path: 'risk-quantification', element: <ExceptionsPage /> },
+      { path: 'soa', element: <SoaPage /> },
+      { path: 'tasks', element: <TasksPage /> },
       ...ALL_NAV_ITEMS.filter((i) => !IMPLEMENTED.has(i.to)).map((i) => ({
         path: i.to.slice(1),
         element: <ComingSoon />,
