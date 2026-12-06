@@ -10,9 +10,9 @@
     "dev:worker": "tsc -p tsconfig.build.json && node --env-file=.env dist/worker.js",
     "start": "node dist/main.js",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=.env src/db/migrate.ts",
-    "db:seed": "tsx --env-file=.env src/db/seed.ts"
+    "db:seed": "tsx --env-file=.env src/db/seed.ts",
+    "db:pull": "drizzle-kit pull && node scripts/postpull.mjs && prettier --write src/db/generated >/dev/null"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",
@@ -39,6 +39,7 @@
     "@types/supertest": "^7.2.1",
     "concurrently": "^10.1.0",
     "drizzle-kit": "^0.31.11",
+    "prettier": "^3.10.2",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
