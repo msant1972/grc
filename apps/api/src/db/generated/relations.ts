@@ -57,6 +57,7 @@ import {
   rjcAnnualReports,
   infoSharingAgreements,
   incidentDelayNotices,
+  trustedDevices,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -251,6 +252,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   }),
   infoSharingAgreements: many(infoSharingAgreements),
   incidentDelayNotices: many(incidentDelayNotices),
+  trustedDevices: many(trustedDevices),
   organizationMeasureChecks: many(organizationMeasureChecks),
   organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
 }));
@@ -1178,6 +1180,13 @@ export const incidentDelayNoticesRelations = relations(incidentDelayNotices, ({ 
   organization: one(organizations, {
     fields: [incidentDelayNotices.organizationId],
     references: [organizations.id],
+  }),
+}));
+
+export const trustedDevicesRelations = relations(trustedDevices, ({ one }) => ({
+  user: one(users, {
+    fields: [trustedDevices.userId],
+    references: [users.id],
   }),
 }));
 

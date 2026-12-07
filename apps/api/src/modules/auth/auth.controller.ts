@@ -18,13 +18,18 @@ import { AuthService, type SessionTokens } from './auth.service';
 import { opaqueToken } from './tokens';
 
 export const REFRESH_COOKIE = 'vciso_rt';
+export const DEVICE_COOKIE = 'vciso_td';
 export const CSRF_COOKIE = 'vciso_csrf';
 export const CSRF_HEADER = 'x-csrf-token';
 const REFRESH_PATH = '/api/v1/auth';
 
 const LoginSchema = z.object({ email: z.email().max(255), password: z.string().min(1).max(1024) });
 const MfaTokenSchema = z.object({ mfaToken: z.string().min(1) });
-const MfaVerifySchema = z.object({ mfaToken: z.string().min(1), code: z.string().regex(/^\d{6}$/) });
+const MfaVerifySchema = z.object({
+  mfaToken: z.string().min(1),
+  code: z.string().regex(/^\d{6}$/),
+  rememberDevice: z.boolean().optional(),
+});
 const StepUpSchema = z.object({ code: z.string().regex(/^\d{6}$/) });
 
 @Controller('auth')
@@ -39,8 +44,14 @@ export class AuthController {
   @Public()
   @Post('login')
   @HttpCode(200)
-  login(@Body(new ZodPipe(LoginSchema)) body: z.infer<typeof LoginSchema>, @Req() req: Request) {
-    return this.auth.login(body.email, body.password, this.client(req));
+  async login(
+    @Body(new ZodPipe(LoginSchema)) body: z.infer<typeof LoginSchema>,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const device = req.cookies?.[DEVICE_COOKIE] as string | undefined;
+    const r = await this.auth.login(body.email, body.password, this.client(req), device);
+    return 'accessToken' in r ? { status: 'AUTHENTICATED', ...this.issue(res, r) } : r;
   }
 
   @Public()
@@ -58,7 +69,21 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const session = await this.auth.verifyMfa(body.mfaToken, body.code, this.client(req));
+    const session = await this.auth.verifyMfa(
+      body.mfaToken,
+      body.code,
+      this.client(req),
+      body.rememberDevice,
+    );
+    if (session.deviceToken) {
+      res.cookie(DEVICE_COOKIE, session.deviceToken, {
+        httpOnly: true,
+        secure: this.config.COOKIE_SECURE,
+        sameSite: 'strict',
+        path: REFRESH_PATH,
+        expires: session.deviceExpiresAt,
+      });
+    }
     return this.issue(res, session);
   }
 

@@ -3275,6 +3275,32 @@ export const incidentDelayNotices = pgTable(
   ],
 );
 
+export const trustedDevices = pgTable(
+  'trusted_devices',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    userId: uuid('user_id').notNull(),
+    tokenHash: char('token_hash', { length: 64 }).notNull(),
+    userAgent: text('user_agent'),
+    ipAddress: inet('ip_address'),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true, mode: 'string' }),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_trusted_devices_user')
+      .using('btree', table.userId.asc().nullsLast().op('uuid_ops'))
+      .where(sql`(revoked_at IS NULL)`),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'trusted_devices_user_id_fkey',
+    }).onDelete('cascade'),
+    unique('trusted_devices_token_hash_key').on(table.tokenHash),
+  ],
+);
+
 export const controlEvidences = pgTable(
   'control_evidences',
   {

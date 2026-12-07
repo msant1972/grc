@@ -2,7 +2,7 @@ import { ForbiddenException, Inject, Injectable, UnauthorizedException } from '@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { loadConfig } from '../../config';
 import { ROOT_DB } from '../../db/db.module';
-import { auditLogs, userSessions, users } from '../../db/generated/schema';
+import { auditLogs, trustedDevices, userSessions, users } from '../../db/generated/schema';
 import type { Db } from '../../db/types';
 import { MfaCrypto } from './mfa-crypto';
 import { getDummyHash, verifyPassword } from './password';
@@ -11,7 +11,9 @@ import { newTotpSecret, totpUri, verifyTotp } from './totp';
 
 export const MFA_CRYPTO = Symbol('MFA_CRYPTO');
 
-export type LoginResult = { status: 'MFA_REQUIRED' | 'MFA_ENROLLMENT_REQUIRED'; mfaToken: string };
+export type LoginResult =
+  | { status: 'MFA_REQUIRED' | 'MFA_ENROLLMENT_REQUIRED'; mfaToken: string }
+  | (SessionTokens & { sessionId: string; trustedDevice: true });
 
 export interface SessionTokens {
   accessToken: string;
@@ -42,7 +44,12 @@ export class AuthService {
     private readonly tokens: TokenService,
   ) {}
 
-  async login(email: string, password: string, client: ClientInfo): Promise<LoginResult> {
+  async login(
+    email: string,
+    password: string,
+    client: ClientInfo,
+    deviceToken?: string,
+  ): Promise<LoginResult> {
     const [user] = await this.db
       .select()
       .from(users)
@@ -78,6 +85,16 @@ export class AuthService {
       );
       throw new UnauthorizedException(GENERIC_LOGIN_ERROR);
     }
+    // Dispositivo de confiança (7 dias): dispensa o código, mas não a palavra-passe. A sessão nasce com
+    // mfa_at = 0, pelo que as ações sensíveis (step-up) continuam a exigir um código novo.
+    if (user.mfaEnabled && deviceToken && (await this.useTrustedDevice(user.id, deviceToken))) {
+      await this.db
+        .update(users)
+        .set({ failedLoginCount: 0, lockedUntil: null })
+        .where(eq(users.id, user.id));
+      await this.audit(user.id, 'AUTH_LOGIN', 'user', user.id, { trustedDevice: true }, client);
+      return { ...(await this.createSession(user, client, 0)), trustedDevice: true };
+    }
     // A palavra-passe está correta mas a sessão só é criada após o segundo fator.
     return user.mfaEnabled
       ? { status: 'MFA_REQUIRED', mfaToken: this.tokens.signMfa(user.id, 'mfa_pending') }
@@ -103,7 +120,8 @@ export class AuthService {
     mfaToken: string,
     code: string,
     client: ClientInfo,
-  ): Promise<SessionTokens & { sessionId: string }> {
+    remember = false,
+  ): Promise<SessionTokens & { sessionId: string; deviceToken?: string; deviceExpiresAt?: Date }> {
     const claims = this.tokens.verifyMfa(mfaToken);
     const [user] = await this.db.select().from(users).where(eq(users.id, claims.sub)).limit(1);
     if (!user || !user.isActive || !user.mfaSecretEnc) throw new UnauthorizedException();
@@ -129,7 +147,49 @@ export class AuthService {
       client,
     );
 
-    return this.createSession(user, client, Math.floor(Date.now() / 1000));
+    const session = await this.createSession(user, client, Math.floor(Date.now() / 1000));
+    if (!remember) return session;
+    const device = await this.trustDevice(user.id, client);
+    return { ...session, ...device };
+  }
+
+  /** Regista o dispositivo atual como de confiança durante TRUSTED_DEVICE_DAYS. */
+  private async trustDevice(userId: string, client: ClientInfo) {
+    const deviceToken = opaqueToken();
+    const deviceExpiresAt = new Date(Date.now() + this.config.TRUSTED_DEVICE_DAYS * 86_400_000);
+    await this.db.insert(trustedDevices).values({
+      userId,
+      tokenHash: sha256Hex(deviceToken),
+      userAgent: client.userAgent?.slice(0, 500) ?? null,
+      ipAddress: client.ip ?? null,
+      expiresAt: deviceExpiresAt.toISOString(),
+    });
+    await this.audit(userId, 'AUTH_DEVICE_TRUSTED', 'user', userId, {}, client);
+    return { deviceToken, deviceExpiresAt };
+  }
+
+  private async useTrustedDevice(userId: string, token: string): Promise<boolean> {
+    const rows = await this.db
+      .update(trustedDevices)
+      .set({ lastUsedAt: sql`now()` })
+      .where(
+        and(
+          eq(trustedDevices.tokenHash, sha256Hex(token)),
+          eq(trustedDevices.userId, userId),
+          isNull(trustedDevices.revokedAt),
+          sql`${trustedDevices.expiresAt} > now()`,
+        ),
+      )
+      .returning({ id: trustedDevices.id });
+    return rows.length > 0;
+  }
+
+  /** Revoga todos os dispositivos de confiança (p.ex. após reposição do MFA). */
+  async revokeTrustedDevices(userId: string) {
+    await this.db
+      .update(trustedDevices)
+      .set({ revokedAt: sql`now()` })
+      .where(and(eq(trustedDevices.userId, userId), isNull(trustedDevices.revokedAt)));
   }
 
   /** Step-up: nova verificação MFA para ações sensíveis (aprovações, SoA, submissões regulatórias). */

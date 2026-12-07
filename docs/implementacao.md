@@ -54,6 +54,7 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
   um token rodado revoga todas as sessões do utilizador. CSRF por double-submit (`vciso_csrf` + `X-CSRF-Token`) e
   verificação de `Origin`.
 - Step-up MFA (`POST /auth/step-up`) e o decorator `@RequireFreshMfa()` ficam prontos para as aprovações das fases
+- **Dispositivos de confiança (migração 0022, `trusted_devices`)**: ao verificar o MFA, a opção "Recordar este dispositivo durante 7 dias" (`rememberDevice`, `TRUSTED_DEVICE_DAYS`, por omissão 7) emite o cookie HttpOnly `vciso_td` (só o SHA-256 fica na base de dados). Enquanto for válido, o login pede apenas a palavra-passe (`status: AUTHENTICATED`). A sessão nasce sem `mfa_at`, pelo que o step-up e as ações sensíveis continuam a exigir um código novo. O cookie é por utilizador, expira ao fim dos dias configurados e a ativação e utilização ficam no trilho de auditoria (`AUTH_DEVICE_TRUSTED`, `AUTH_LOGIN` com `trustedDevice`).
   seguintes.
 - A matriz 3.4 está codificada em `apps/api/src/modules/rbac/permissions.ts` (19 ações × 11 papéis).
 - "Apenas filhas" (`SUBSIDIARY_ADMIN`): pode criar filhas da sua entidade e editar as filhas, mas não a própria

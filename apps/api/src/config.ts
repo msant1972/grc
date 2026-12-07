@@ -12,6 +12,7 @@ const EnvSchema = z.object({
   JWT_SECRET: z.string().min(32),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().default(900),
   REFRESH_TTL_DAYS: z.coerce.number().int().default(14),
+  TRUSTED_DEVICE_DAYS: z.coerce.number().int().min(1).max(30).default(7),
   /** Ficheiro (0600) com a chave AES-256 de 32 bytes em base64 para cifrar segredos MFA. */
   MFA_KEY_FILE: z.string(),
   MFA_ISSUER: z.string().default('vCISO GRC'),

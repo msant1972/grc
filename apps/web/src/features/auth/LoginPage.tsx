@@ -13,10 +13,9 @@ type Step =
   | { kind: 'enroll'; mfaToken: string; secret: string; otpauthUrl: string }
   | { kind: 'code'; mfaToken: string };
 
-interface LoginResponse {
-  status: 'MFA_REQUIRED' | 'MFA_ENROLLMENT_REQUIRED';
-  mfaToken: string;
-}
+type LoginResponse =
+  | { status: 'MFA_REQUIRED' | 'MFA_ENROLLMENT_REQUIRED'; mfaToken: string }
+  | { status: 'AUTHENTICATED'; accessToken: string; user: SessionUser };
 
 export function LoginPage() {
   const [step, setStep] = useState<Step>({ kind: 'credentials' });
@@ -58,7 +57,10 @@ export function LoginPage() {
                     anonymous: true,
                     tenant: false,
                   });
-                  if (r.status === 'MFA_REQUIRED') {
+                  if (r.status === 'AUTHENTICATED') {
+                    // Dispositivo de confiança (7 dias): sem pedido de código.
+                    useSession.getState().setSession(r.accessToken, r.user);
+                  } else if (r.status === 'MFA_REQUIRED') {
                     setStep({ kind: 'code', mfaToken: r.mfaToken });
                   } else {
                     const e = await api<{ secret: string; otpauthUrl: string }>('/auth/mfa/enroll', {
@@ -79,11 +81,11 @@ export function LoginPage() {
               busy={busy}
               enrolling={step.kind === 'enroll'}
               onBack={() => setStep({ kind: 'credentials' })}
-              onSubmit={(code) =>
+              onSubmit={(code, rememberDevice) =>
                 run(async () => {
                   const r = await api<{ accessToken: string; user: SessionUser }>('/auth/mfa/verify', {
                     method: 'POST',
-                    body: { mfaToken: step.mfaToken, code },
+                    body: { mfaToken: step.mfaToken, code, rememberDevice },
                     anonymous: true,
                     tenant: false,
                   });
@@ -186,16 +188,17 @@ function CodeForm({
 }: {
   busy: boolean;
   enrolling: boolean;
-  onSubmit: (code: string) => void;
+  onSubmit: (code: string, rememberDevice: boolean) => void;
   onBack: () => void;
 }) {
   const [code, setCode] = useState('');
+  const [remember, setRemember] = useState(false);
   return (
     <form
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit(code);
+        onSubmit(code, remember);
       }}
     >
       {!enrolling && (
@@ -220,6 +223,15 @@ function CodeForm({
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
         />
       </Field>
+      <label className="flex items-center gap-2 text-sm text-fg-secondary">
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+          className="size-4 accent-[var(--color-primary)]"
+        />
+        Recordar este dispositivo durante 7 dias
+      </label>
       <Button type="submit" className="w-full" loading={busy} disabled={code.length !== 6}>
         {enrolling ? 'Ativar e entrar' : 'Verificar'}
       </Button>
