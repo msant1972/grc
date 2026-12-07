@@ -12,6 +12,7 @@ import { DbModule } from './db/db.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
 import { FrameworksModule } from './modules/frameworks/frameworks.module';
+import { QnrcsModule } from './modules/qnrcs/qnrcs.module';
 import { IncidentsModule } from './modules/incidents/incidents.module';
 import { GovernanceModule } from './modules/governance/governance.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
@@ -34,6 +35,7 @@ import { VcisoModule } from './modules/vciso/vciso.module';
     RbacModule,
     OrganizationsModule,
     FrameworksModule,
+    QnrcsModule,
     IncidentsModule,
     GovernanceModule,
     PrivacyModule,

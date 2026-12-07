@@ -15,6 +15,7 @@ import {
   ScrollText,
   Server,
   ShieldAlert,
+  ShieldCheck,
   Siren,
   Sparkles,
   Truck,
@@ -65,6 +66,14 @@ export const NAV: NavSection[] = [
         actions: ['frameworks.scope', 'heatmaps.entity.view'],
         phase: 3,
         description: 'ISO 27001, NIS2, SOC 2 e RGPD com mapeamento cruzado.',
+      },
+      {
+        label: 'QNRCS',
+        to: '/qnrcs',
+        icon: ShieldCheck,
+        actions: ['frameworks.scope', 'heatmaps.entity.view'],
+        phase: 9,
+        description: 'Nível de conformidade do CNCS, objetivos e medidas mínimas do Anexo III.',
       },
       {
         label: 'Plano vCISO',

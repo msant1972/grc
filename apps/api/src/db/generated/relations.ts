@@ -56,6 +56,7 @@ import {
   riskControlLinks,
   processingActivityVendors,
   controlMappings,
+  organizationMeasureChecks,
 } from './schema';
 
 export const userSessionsRelations = relations(userSessions, ({ one, many }) => ({
@@ -178,6 +179,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   externalAssets: many(externalAssets),
   riskQuantifications: many(riskQuantifications),
   notifications: many(notifications),
+  organizationMeasureChecks: many(organizationMeasureChecks),
 }));
 
 export const organizationsRelations = relations(organizations, ({ one, many }) => ({
@@ -242,6 +244,7 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   processingActivityControls: many(processingActivityControls),
   riskControlLinks: many(riskControlLinks),
   processingActivityVendors: many(processingActivityVendors),
+  organizationMeasureChecks: many(organizationMeasureChecks),
 }));
 
 export const maturityAssessmentsRelations = relations(maturityAssessments, ({ one, many }) => ({
@@ -1066,11 +1069,12 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
   }),
 }));
 
-export const frameworkControlMeasuresRelations = relations(frameworkControlMeasures, ({ one }) => ({
+export const frameworkControlMeasuresRelations = relations(frameworkControlMeasures, ({ one, many }) => ({
   frameworkControl: one(frameworkControls, {
     fields: [frameworkControlMeasures.controlId],
     references: [frameworkControls.id],
   }),
+  organizationMeasureChecks: many(organizationMeasureChecks),
 }));
 
 export const controlEvidencesRelations = relations(controlEvidences, ({ one }) => ({
@@ -1143,5 +1147,20 @@ export const controlMappingsRelations = relations(controlMappings, ({ one }) => 
     fields: [controlMappings.targetControlId],
     references: [frameworkControls.id],
     relationName: 'controlMappings_targetControlId_frameworkControls_id',
+  }),
+}));
+
+export const organizationMeasureChecksRelations = relations(organizationMeasureChecks, ({ one }) => ({
+  user: one(users, {
+    fields: [organizationMeasureChecks.assessedBy],
+    references: [users.id],
+  }),
+  frameworkControlMeasure: one(frameworkControlMeasures, {
+    fields: [organizationMeasureChecks.measureId],
+    references: [frameworkControlMeasures.id],
+  }),
+  organization: one(organizations, {
+    fields: [organizationMeasureChecks.organizationId],
+    references: [organizations.id],
   }),
 }));

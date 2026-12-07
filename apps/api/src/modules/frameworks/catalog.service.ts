@@ -10,6 +10,7 @@ const TTL_MS = 5 * 60_000;
 export type Level = 'BASICO' | 'SUBSTANCIAL' | 'ELEVADO';
 export const LEVEL_ORDER: readonly Level[] = ['BASICO', 'SUBSTANCIAL', 'ELEVADO'];
 export interface ControlMeasure {
+  id: string;
   level: Level;
   measure: string;
   verification: string;
@@ -142,7 +143,7 @@ export class CatalogService {
       .orderBy(asc(frameworkControlMeasures.sortOrder));
     for (const m of rows) {
       const list = measures.get(m.controlId) ?? [];
-      list.push({ level: m.level as Level, measure: m.measure, verification: m.verification });
+      list.push({ id: m.id, level: m.level as Level, measure: m.measure, verification: m.verification });
       measures.set(m.controlId, list);
     }
     for (const list of measures.values())

@@ -3104,3 +3104,47 @@ export const controlMappings = pgTable(
     ),
   ],
 );
+
+export const organizationMeasureChecks = pgTable(
+  'organization_measure_checks',
+  {
+    organizationId: uuid('organization_id').notNull(),
+    measureId: uuid('measure_id').notNull(),
+    status: varchar({ length: 20 }).default('NOT_ASSESSED').notNull(),
+    notes: text(),
+    assessedBy: uuid('assessed_by'),
+    assessedAt: timestamp('assessed_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.assessedBy],
+      foreignColumns: [users.id],
+      name: 'organization_measure_checks_assessed_by_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.measureId],
+      foreignColumns: [frameworkControlMeasures.id],
+      name: 'organization_measure_checks_measure_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'organization_measure_checks_organization_id_fkey',
+    }).onDelete('cascade'),
+    primaryKey({
+      columns: [table.measureId, table.organizationId],
+      name: 'organization_measure_checks_pkey',
+    }),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'organization_measure_checks_status_check',
+      sql`(status)::text = ANY ((ARRAY['NOT_ASSESSED'::character varying, 'MET'::character varying, 'PARTIAL'::character varying, 'NOT_MET'::character varying])::text[])`,
+    ),
+  ],
+);
