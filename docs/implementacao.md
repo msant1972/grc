@@ -644,8 +644,7 @@ ambos está transcrito em `docs/qnrcs.md` e `docs/dora.md` (transcrições de tr
 - DNS de `grc.graus.pt` e, se o servidor ficar acessível da Internet, certificado de uma CA (Let's Encrypt).
 - ESLint não foi configurado na Fase 1 (apenas Prettier e `tsc` em modo strict).
 - Revisão dos mapeamentos v1.0 (NIS2/SOC 2/RGPD → ISO 27001) por um especialista de conformidade.
-- Os limiares das vagas do plano de remediação são um critério da plataforma, a validar com o cliente.
 - Perfil PT dos prazos NIS2 (DL n.º 125/2025) a confirmar contra o texto publicado e a regulamentação do CNCS.
-- Os pesos do questionário de fornecedores e a redução máxima de 60 % do risco residual são critérios da plataforma.
-- Pesos do rating externo e dos controlos-chave de ransomware: critérios da plataforma, a validar; substituir o
-  benchmark de demonstração por uma fonte publicada.
+- Critérios próprios da plataforma **validados pelo cliente (2026-12-07)**: limiares das vagas do plano de remediação,
+  pesos do questionário de fornecedores, redução máxima de 60 % do risco residual, pesos do rating externo e dos
+  controlos-chave de ransomware e benchmark de demonstração.
