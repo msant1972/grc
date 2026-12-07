@@ -333,6 +333,10 @@ const SAMPLE_BODIES: { match: RegExp; body: object }[] = [
   { match: /\/findings\/:findingId\/verify$/, body: { decision: 'CLOSE' } },
   { match: /\/security-findings\/:id$/, body: { status: 'RESOLVED' } },
   { match: /\/qnrcs\/measures\/:measureId$/, body: { status: 'MET' } },
+  {
+    match: /\/vendors\/:id\/subcontractors$/,
+    body: { name: 'Subcontratado IDOR', serviceDescription: 'Serviço de teste' },
+  },
 ];
 
 function send(method: string, url: string, token: string, headers: Record<string, string> = {}, path = '') {

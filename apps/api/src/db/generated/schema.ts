@@ -2077,85 +2077,6 @@ export const trainingRecords = pgTable(
   ],
 );
 
-export const vendors = pgTable(
-  'vendors',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    name: varchar({ length: 255 }).notNull(),
-    serviceCategory: varchar('service_category', { length: 100 }).notNull(),
-    isGroupShared: boolean('is_group_shared').default(false).notNull(),
-    tier: varchar({ length: 30 }).notNull(),
-    inherentRiskScore: integer('inherent_risk_score').notNull(),
-    residualRiskScore: integer('residual_risk_score'),
-    hasIso27001: boolean('has_iso27001').default(false).notNull(),
-    hasSoc2: boolean('has_soc2').default(false).notNull(),
-    contractClausesStatus: jsonb('contract_clauses_status').default({}).notNull(),
-    nextReviewDate: date('next_review_date'),
-    status: varchar({ length: 30 }).default('ACTIVE').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-    dataAccessLevel: integer('data_access_level').default(1).notNull(),
-    operationalDependency: integer('operational_dependency').default(1).notNull(),
-    networkAccess: integer('network_access').default(1).notNull(),
-    businessProcessId: uuid('business_process_id'),
-    processesPersonalData: boolean('processes_personal_data').default(false).notNull(),
-    contactEmail: varchar('contact_email', { length: 255 }),
-    ownerUserId: uuid('owner_user_id'),
-  },
-  (table) => [
-    index('idx_vendors_org').using(
-      'btree',
-      table.organizationId.asc().nullsLast().op('text_ops'),
-      table.tier.asc().nullsLast().op('uuid_ops'),
-    ),
-    foreignKey({
-      columns: [table.businessProcessId],
-      foreignColumns: [businessProcesses.id],
-      name: 'vendors_business_process_id_fkey',
-    }).onDelete('set null'),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'vendors_organization_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.ownerUserId],
-      foreignColumns: [users.id],
-      name: 'vendors_owner_user_id_fkey',
-    }).onDelete('set null'),
-    unique('vendors_id_organization_id_key').on(table.id, table.organizationId),
-    pgPolicy('group_shared_read', {
-      as: 'permissive',
-      for: 'select',
-      to: ['public'],
-      using: sql`(is_group_shared AND (organization_id = ANY (app_ancestor_org_ids())))`,
-    }),
-    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
-    check('vendors_data_access_level_check', sql`(data_access_level >= 1) AND (data_access_level <= 5)`),
-    check(
-      'vendors_inherent_risk_score_check',
-      sql`(inherent_risk_score >= 1) AND (inherent_risk_score <= 25)`,
-    ),
-    check('vendors_network_access_check', sql`(network_access >= 1) AND (network_access <= 5)`),
-    check(
-      'vendors_operational_dependency_check',
-      sql`(operational_dependency >= 1) AND (operational_dependency <= 5)`,
-    ),
-    check(
-      'vendors_residual_risk_score_check',
-      sql`(residual_risk_score >= 1) AND (residual_risk_score <= 25)`,
-    ),
-    check(
-      'vendors_status_check',
-      sql`(status)::text = ANY ((ARRAY['ONBOARDING'::character varying, 'ACTIVE'::character varying, 'UNDER_REVIEW'::character varying, 'OFFBOARDED'::character varying])::text[])`,
-    ),
-    check(
-      'vendors_tier_check',
-      sql`(tier)::text = ANY ((ARRAY['TIER_1_CRITICAL'::character varying, 'TIER_2_HIGH'::character varying, 'TIER_3_STANDARD'::character varying])::text[])`,
-    ),
-  ],
-);
-
 export const auditFindings = pgTable(
   'audit_findings',
   {
@@ -2923,6 +2844,161 @@ export const kpiDefinitions = pgTable(
     check(
       'kpi_definitions_kind_check',
       sql`(kind)::text = ANY ((ARRAY['KPI'::character varying, 'KRI'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const vendors = pgTable(
+  'vendors',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    serviceCategory: varchar('service_category', { length: 100 }).notNull(),
+    isGroupShared: boolean('is_group_shared').default(false).notNull(),
+    tier: varchar({ length: 30 }).notNull(),
+    inherentRiskScore: integer('inherent_risk_score').notNull(),
+    residualRiskScore: integer('residual_risk_score'),
+    hasIso27001: boolean('has_iso27001').default(false).notNull(),
+    hasSoc2: boolean('has_soc2').default(false).notNull(),
+    contractClausesStatus: jsonb('contract_clauses_status').default({}).notNull(),
+    nextReviewDate: date('next_review_date'),
+    status: varchar({ length: 30 }).default('ACTIVE').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    dataAccessLevel: integer('data_access_level').default(1).notNull(),
+    operationalDependency: integer('operational_dependency').default(1).notNull(),
+    networkAccess: integer('network_access').default(1).notNull(),
+    businessProcessId: uuid('business_process_id'),
+    processesPersonalData: boolean('processes_personal_data').default(false).notNull(),
+    contactEmail: varchar('contact_email', { length: 255 }),
+    ownerUserId: uuid('owner_user_id'),
+    doraIctProvider: boolean('dora_ict_provider').default(false).notNull(),
+    doraServiceType: varchar('dora_service_type', { length: 40 }),
+    doraSupportsCriticalFunction: boolean('dora_supports_critical_function').default(false).notNull(),
+    doraSupportedFunction: varchar('dora_supported_function', { length: 255 }),
+    doraProviderLei: varchar('dora_provider_lei', { length: 20 }),
+    doraProviderCountry: char('dora_provider_country', { length: 2 }),
+    doraDataLocation: varchar('dora_data_location', { length: 255 }),
+    doraContractReference: varchar('dora_contract_reference', { length: 100 }),
+    doraContractStart: date('dora_contract_start'),
+    doraContractEnd: date('dora_contract_end'),
+    doraIntragroup: boolean('dora_intragroup').default(false).notNull(),
+    doraSubstitutability: varchar('dora_substitutability', { length: 20 }),
+    doraExitPlanTestedAt: date('dora_exit_plan_tested_at'),
+  },
+  (table) => [
+    index('idx_vendors_dora')
+      .using('btree', table.organizationId.asc().nullsLast().op('uuid_ops'))
+      .where(sql`dora_ict_provider`),
+    index('idx_vendors_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('uuid_ops'),
+      table.tier.asc().nullsLast().op('text_ops'),
+    ),
+    foreignKey({
+      columns: [table.businessProcessId],
+      foreignColumns: [businessProcesses.id],
+      name: 'vendors_business_process_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'vendors_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.ownerUserId],
+      foreignColumns: [users.id],
+      name: 'vendors_owner_user_id_fkey',
+    }).onDelete('set null'),
+    unique('vendors_id_organization_id_key').on(table.id, table.organizationId),
+    pgPolicy('group_shared_read', {
+      as: 'permissive',
+      for: 'select',
+      to: ['public'],
+      using: sql`(is_group_shared AND (organization_id = ANY (app_ancestor_org_ids())))`,
+    }),
+    pgPolicy('tenant_isolation', { as: 'permissive', for: 'all', to: ['public'] }),
+    check('vendors_data_access_level_check', sql`(data_access_level >= 1) AND (data_access_level <= 5)`),
+    check(
+      'vendors_dora_contract_dates_check',
+      sql`(dora_contract_end IS NULL) OR (dora_contract_start IS NULL) OR (dora_contract_end >= dora_contract_start)`,
+    ),
+    check(
+      'vendors_dora_provider_country_check',
+      sql`(dora_provider_country IS NULL) OR (dora_provider_country ~ '^[A-Z]{2}$'::text)`,
+    ),
+    check(
+      'vendors_dora_provider_lei_check',
+      sql`(dora_provider_lei IS NULL) OR ((dora_provider_lei)::text ~ '^[A-Z0-9]{18}[0-9]{2}$'::text)`,
+    ),
+    check(
+      'vendors_dora_service_type_check',
+      sql`(dora_service_type IS NULL) OR ((dora_service_type)::text = ANY ((ARRAY['CLOUD_IAAS'::character varying, 'CLOUD_PAAS'::character varying, 'CLOUD_SAAS'::character varying, 'DATA_CENTRE_HOSTING'::character varying, 'SOFTWARE_LICENCE'::character varying, 'NETWORK_TELECOM'::character varying, 'SECURITY_SERVICES'::character varying, 'PAYMENT_PROCESSING'::character varying, 'DATA_ANALYTICS'::character varying, 'MANAGED_SERVICES'::character varying, 'OTHER'::character varying])::text[]))`,
+    ),
+    check(
+      'vendors_dora_substitutability_check',
+      sql`(dora_substitutability IS NULL) OR ((dora_substitutability)::text = ANY ((ARRAY['EASY'::character varying, 'DIFFICULT'::character varying, 'IMPOSSIBLE'::character varying])::text[]))`,
+    ),
+    check(
+      'vendors_inherent_risk_score_check',
+      sql`(inherent_risk_score >= 1) AND (inherent_risk_score <= 25)`,
+    ),
+    check('vendors_network_access_check', sql`(network_access >= 1) AND (network_access <= 5)`),
+    check(
+      'vendors_operational_dependency_check',
+      sql`(operational_dependency >= 1) AND (operational_dependency <= 5)`,
+    ),
+    check(
+      'vendors_residual_risk_score_check',
+      sql`(residual_risk_score >= 1) AND (residual_risk_score <= 25)`,
+    ),
+    check(
+      'vendors_status_check',
+      sql`(status)::text = ANY ((ARRAY['ONBOARDING'::character varying, 'ACTIVE'::character varying, 'UNDER_REVIEW'::character varying, 'OFFBOARDED'::character varying])::text[])`,
+    ),
+    check(
+      'vendors_tier_check',
+      sql`(tier)::text = ANY ((ARRAY['TIER_1_CRITICAL'::character varying, 'TIER_2_HIGH'::character varying, 'TIER_3_STANDARD'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const vendorSubcontractors = pgTable(
+  'vendor_subcontractors',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    vendorId: uuid('vendor_id').notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    serviceDescription: varchar('service_description', { length: 500 }).notNull(),
+    country: char({ length: 2 }),
+    lei: varchar({ length: 20 }),
+    supportsCriticalFunction: boolean('supports_critical_function').default(false).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_vendor_subcontractors_vendor').using('btree', table.vendorId.asc().nullsLast().op('uuid_ops')),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'vendor_subcontractors_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId, table.vendorId],
+      foreignColumns: [vendors.id, vendors.organizationId],
+      name: 'vendor_subcontractors_vendor_id_organization_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check('vendor_subcontractors_country_check', sql`(country IS NULL) OR (country ~ '^[A-Z]{2}$'::text)`),
+    check(
+      'vendor_subcontractors_lei_check',
+      sql`(lei IS NULL) OR ((lei)::text ~ '^[A-Z0-9]{18}[0-9]{2}$'::text)`,
     ),
   ],
 );

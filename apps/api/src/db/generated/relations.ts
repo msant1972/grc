@@ -51,6 +51,7 @@ import {
   riskQuantifications,
   notifications,
   frameworkControlMeasures,
+  vendorSubcontractors,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -160,7 +161,6 @@ export const usersRelations = relations(users, ({ many }) => ({
   trainingRecords_userId: many(trainingRecords, {
     relationName: 'trainingRecords_userId_users_id',
   }),
-  vendors: many(vendors),
   auditFindings_createdBy: many(auditFindings, {
     relationName: 'auditFindings_createdBy_users_id',
   }),
@@ -179,6 +179,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   riskQuantifications: many(riskQuantifications),
   notifications: many(notifications),
   securityIncidents: many(securityIncidents),
+  vendors: many(vendors),
   organizationMeasureChecks: many(organizationMeasureChecks),
 }));
 
@@ -228,7 +229,6 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   kpiMeasurements: many(kpiMeasurements),
   nis2ScopingAssessments: many(nis2ScopingAssessments),
   trainingRecords: many(trainingRecords),
-  vendors: many(vendors),
   auditFindings: many(auditFindings),
   vendorAssuranceReports: many(vendorAssuranceReports),
   reportDefinitions: many(reportDefinitions),
@@ -240,6 +240,8 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   notifications: many(notifications),
   securityIncidents: many(securityIncidents),
   kpiDefinitions: many(kpiDefinitions),
+  vendors: many(vendors),
+  vendorSubcontractors: many(vendorSubcontractors),
   controlEvidences: many(controlEvidences),
   processingActivityControls: many(processingActivityControls),
   riskControlLinks: many(riskControlLinks),
@@ -348,8 +350,8 @@ export const businessProcessesRelations = relations(businessProcesses, ({ one, m
   }),
   processingActivities: many(processingActivities),
   assets: many(assets),
-  vendors: many(vendors),
   riskQuantifications: many(riskQuantifications),
+  vendors: many(vendors),
 }));
 
 export const controlExceptionsRelations = relations(controlExceptions, ({ one }) => ({
@@ -840,6 +842,9 @@ export const vendorAssessmentsRelations = relations(vendorAssessments, ({ one })
 export const vendorsRelations = relations(vendors, ({ one, many }) => ({
   vendorAssessments: many(vendorAssessments),
   securityRatings: many(securityRatings),
+  vendorAssuranceReports: many(vendorAssuranceReports),
+  securityFindings: many(securityFindings),
+  externalAssets: many(externalAssets),
   businessProcess: one(businessProcesses, {
     fields: [vendors.businessProcessId],
     references: [businessProcesses.id],
@@ -852,9 +857,7 @@ export const vendorsRelations = relations(vendors, ({ one, many }) => ({
     fields: [vendors.ownerUserId],
     references: [users.id],
   }),
-  vendorAssuranceReports: many(vendorAssuranceReports),
-  securityFindings: many(securityFindings),
-  externalAssets: many(externalAssets),
+  vendorSubcontractors: many(vendorSubcontractors),
   processingActivityVendors: many(processingActivityVendors),
 }));
 
@@ -1075,6 +1078,17 @@ export const frameworkControlMeasuresRelations = relations(frameworkControlMeasu
     references: [frameworkControls.id],
   }),
   organizationMeasureChecks: many(organizationMeasureChecks),
+}));
+
+export const vendorSubcontractorsRelations = relations(vendorSubcontractors, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [vendorSubcontractors.organizationId],
+    references: [organizations.id],
+  }),
+  vendor: one(vendors, {
+    fields: [vendorSubcontractors.organizationId],
+    references: [vendors.id],
+  }),
 }));
 
 export const controlEvidencesRelations = relations(controlEvidences, ({ one }) => ({

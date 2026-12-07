@@ -196,7 +196,9 @@ function OrgDetails({
       <CardBody>
         {remove.error && (
           <div className="mb-4">
-            <ErrorText>{remove.error instanceof ApiError ? remove.error.message : 'Erro inesperado'}</ErrorText>
+            <ErrorText>
+              {remove.error instanceof ApiError ? remove.error.message : 'Erro inesperado'}
+            </ErrorText>
           </div>
         )}
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
@@ -227,6 +229,7 @@ function EditOrgDialog({ org }: { org: Organization }) {
     sector: org.sector ?? '',
     riskAppetiteThreshold: String(org.riskAppetiteThreshold),
     regulatoryProfile: org.regulatoryProfile,
+    doraEntityType: org.doraEntityType ?? '',
   });
   const [form, setForm] = useState(initial);
   const save = useMutation({
@@ -239,6 +242,7 @@ function EditOrgDialog({ org }: { org: Organization }) {
           sector: form.sector.trim() || null,
           riskAppetiteThreshold: Number(form.riskAppetiteThreshold),
           regulatoryProfile: form.regulatoryProfile,
+          doraEntityType: form.doraEntityType || null,
         },
       }),
     onSuccess: () => {
@@ -270,7 +274,10 @@ function EditOrgDialog({ org }: { org: Organization }) {
       >
         <Pencil /> Editar
       </Button>
-      <DialogContent title="Editar entidade" description={`${ORG_TYPE_LABELS[org.orgType]}. O tipo não pode ser alterado.`}>
+      <DialogContent
+        title="Editar entidade"
+        description={`${ORG_TYPE_LABELS[org.orgType]}. O tipo não pode ser alterado.`}
+      >
         <form
           className="space-y-4"
           onSubmit={(e) => {
@@ -311,6 +318,25 @@ function EditOrgDialog({ org }: { org: Organization }) {
               >
                 <option value="PT">Portugal (DL 125/2025)</option>
                 <option value="EU">União Europeia</option>
+              </Select>
+            </Field>
+            <Field
+              label="DORA"
+              htmlFor="edit-dora"
+              hint="Declaração manual: ativa o referencial DORA e as funcionalidades de entidade financeira (incidentes severos, registo de terceiros TIC)."
+            >
+              <Select
+                id="edit-dora"
+                value={form.doraEntityType}
+                onChange={(e) =>
+                  setForm({ ...form, doraEntityType: e.target.value as typeof form.doraEntityType })
+                }
+              >
+                <option value="">Fora do âmbito</option>
+                <option value="FINANCIAL_ENTITY">Entidade financeira</option>
+                <option value="ICT_THIRD_PARTY_PROVIDER">
+                  Prestador de serviços de TIC do setor financeiro
+                </option>
               </Select>
             </Field>
             <Field label="Apetite ao risco" htmlFor="edit-appetite" hint="Pontuação máxima aceite (1–25).">

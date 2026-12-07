@@ -2,6 +2,20 @@ import { z } from 'zod';
 import { patchOf } from '../../common/util/zod';
 import { CONTRACT_CLAUSES, QUESTIONNAIRE } from './vendor-tiering';
 
+export const DORA_SERVICE_TYPES = [
+  'CLOUD_IAAS',
+  'CLOUD_PAAS',
+  'CLOUD_SAAS',
+  'DATA_CENTRE_HOSTING',
+  'SOFTWARE_LICENCE',
+  'NETWORK_TELECOM',
+  'SECURITY_SERVICES',
+  'PAYMENT_PROCESSING',
+  'DATA_ANALYTICS',
+  'MANAGED_SERVICES',
+  'OTHER',
+] as const;
+
 const dim = z.number().int().min(1).max(5);
 const clauseKeys = CONTRACT_CLAUSES.map((c) => c.key) as [string, ...string[]];
 const questionKeys = QUESTIONNAIRE.map((q) => q.key) as [string, ...string[]];
@@ -31,6 +45,50 @@ export const VendorSchema = z
     ownerUserId: z.uuid().nullish(),
     status: z.enum(['ONBOARDING', 'ACTIVE', 'UNDER_REVIEW', 'OFFBOARDED']).default('ONBOARDING'),
     contractClausesStatus: ClauseStatusSchema.default({}),
+    // DORA (só entidades financeiras): registo de informação do art. 28.º, n.º 3
+    doraIctProvider: z.boolean().default(false),
+    doraServiceType: z.enum(DORA_SERVICE_TYPES).nullish(),
+    doraSupportsCriticalFunction: z.boolean().default(false),
+    doraSupportedFunction: z.string().trim().max(255).nullish(),
+    doraProviderLei: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{18}[0-9]{2}$/, 'LEI inválido (20 carateres)')
+      .nullish(),
+    doraProviderCountry: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2}$/, 'País ISO 3166-1 alfa-2')
+      .nullish(),
+    doraDataLocation: z.string().trim().max(255).nullish(),
+    doraContractReference: z.string().trim().max(100).nullish(),
+    doraContractStart: z.iso.date().nullish(),
+    doraContractEnd: z.iso.date().nullish(),
+    doraIntragroup: z.boolean().default(false),
+    doraSubstitutability: z.enum(['EASY', 'DIFFICULT', 'IMPOSSIBLE']).nullish(),
+    doraExitPlanTestedAt: z.iso.date().nullish(),
+  })
+  .strict();
+
+export const SubcontractorSchema = z
+  .object({
+    name: z.string().trim().min(2).max(255),
+    serviceDescription: z.string().trim().min(2).max(500),
+    country: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2}$/)
+      .nullish(),
+    lei: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{18}[0-9]{2}$/, 'LEI inválido (20 carateres)')
+      .nullish(),
+    supportsCriticalFunction: z.boolean().default(false),
   })
   .strict();
 

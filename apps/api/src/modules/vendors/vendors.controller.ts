@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import type { z } from 'zod';
 import { RequireTenant } from '../../common/decorators/permissions.decorator';
 import { UuidPipe } from '../../common/pipes/uuid-param.pipe';
@@ -6,6 +17,7 @@ import { ZodPipe } from '../../common/pipes/zod.pipe';
 import {
   AssessmentSchema,
   AssuranceReportSchema,
+  SubcontractorSchema,
   UpdateAssessmentSchema,
   UpdateAssuranceReportSchema,
   UpdateVendorSchema,
@@ -36,6 +48,39 @@ export class VendorsController {
     @Body(new ZodPipe(VendorSchema)) b: I<typeof VendorSchema>,
   ) {
     return this.svc.create(orgId, b);
+  }
+
+  /** Registo de informação DORA (art. 28.º, n.º 3) e indicadores de concentração. Antes de ':id'. */
+  @Get('dora/register')
+  doraRegister(@Param('orgId', UuidPipe) orgId: string) {
+    return this.svc.doraRegister(orgId);
+  }
+
+  @Get('dora/register.csv')
+  async doraRegisterCsv(@Param('orgId', UuidPipe) orgId: string) {
+    const csv = await this.svc.doraRegisterCsv(orgId);
+    return new StreamableFile(Buffer.from(csv, 'utf8'), {
+      type: 'text/csv; charset=utf-8',
+      disposition: 'attachment; filename="registo-informacao-dora.csv"',
+    });
+  }
+
+  @Post(':id/subcontractors')
+  addSubcontractor(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Param('id', UuidPipe) id: string,
+    @Body(new ZodPipe(SubcontractorSchema)) b: I<typeof SubcontractorSchema>,
+  ) {
+    return this.svc.addSubcontractor(orgId, id, b);
+  }
+
+  @Delete(':id/subcontractors/:subId')
+  removeSubcontractor(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Param('id', UuidPipe) id: string,
+    @Param('subId', UuidPipe) subId: string,
+  ) {
+    return this.svc.removeSubcontractor(orgId, id, subId);
   }
 
   @Get(':id')

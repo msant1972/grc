@@ -14,6 +14,7 @@ import {
   organizationControls,
   organizations,
   processingActivityVendors,
+  vendorSubcontractors,
   userOrganizationRoles,
   users,
   vendorAssessments,
@@ -27,6 +28,7 @@ import {
   type ClauseKey,
   type ClauseState,
   CONTRACT_CLAUSES,
+  type DoraContext,
   QUESTIONNAIRE,
   REVIEW_MONTHS,
   type Tier,
@@ -37,6 +39,7 @@ import {
   tierOf,
 } from './vendor-tiering';
 import type {
+  SubcontractorSchema,
   AssessmentSchema,
   AssuranceReportSchema,
   UpdateAssessmentSchema,
@@ -73,6 +76,29 @@ export class VendorsService {
     if (canManage(this.roles, 'risks.edit')) return;
     if (v && hasScope(this.roles, 'risks.edit', 'ASSIGNED') && v.ownerUserId === this.ctx.user.id) return;
     throw new ForbiddenException('Sem permissão para gerir este fornecedor');
+  }
+
+  private async doraEntity(orgId: string): Promise<boolean> {
+    const [o] = await this.ctx.db
+      .select({ t: organizations.doraEntityType })
+      .from(organizations)
+      .where(eq(organizations.id, orgId));
+    return o?.t === 'FINANCIAL_ENTITY';
+  }
+
+  /** DORA aplica-se ao fornecedor se a entidade for financeira e o serviço for de TIC. */
+  private doraCtx(
+    isFinancial: boolean,
+    v: Pick<Vendor, 'doraIctProvider' | 'doraSupportsCriticalFunction'>,
+  ): DoraContext {
+    return { ict: isFinancial && v.doraIctProvider, critical: v.doraSupportsCriticalFunction };
+  }
+
+  private async assertDora(orgId: string, input: { doraIctProvider?: boolean }) {
+    if (input.doraIctProvider && !(await this.doraEntity(orgId)))
+      throw new BadRequestException(
+        'A classificação DORA só se aplica a entidades declaradas como entidade financeira (DORA)',
+      );
   }
 
   async list(orgId: string, q: z.infer<typeof VendorQuerySchema>) {
@@ -112,6 +138,7 @@ export class VendorsService {
       .select({ hours: organizations.vendorNotificationHours })
       .from(organizations)
       .where(eq(organizations.id, orgId));
+    const financial = await this.doraEntity(orgId);
     const t = day(new Date());
     const soon = day(new Date(Date.now() + 60 * 86_400_000));
     return rows.map(({ v, ownerName, orgName }) => {
@@ -121,6 +148,7 @@ export class VendorsService {
         v.processesPersonalData,
         v.contractClausesStatus as Record<ClauseKey, ClauseState>,
         org?.hours ?? 12,
+        this.doraCtx(financial, v),
       );
       return {
         ...v,
@@ -139,6 +167,12 @@ export class VendorsService {
     this.assertRead();
     const v = await this.load(orgId, id, false);
     const reviewer = users;
+    const financial = await this.doraEntity(v.organizationId);
+    const subcontractors = await this.ctx.db
+      .select()
+      .from(vendorSubcontractors)
+      .where(eq(vendorSubcontractors.vendorId, id))
+      .orderBy(asc(vendorSubcontractors.createdAt));
     const [assessments, reports, activities, org] = await Promise.all([
       this.ctx.db
         .select({ a: vendorAssessments, reviewedByName: reviewer.fullName })
@@ -175,6 +209,7 @@ export class VendorsService {
       v.processesPersonalData,
       v.contractClausesStatus as Record<ClauseKey, ClauseState>,
       hours,
+      this.doraCtx(financial, v),
     );
     const inherited = v.organizationId !== orgId;
     return {
@@ -183,12 +218,17 @@ export class VendorsService {
       notificationHoursRequired: hours,
       contract: {
         ...contract,
-        clauses: CONTRACT_CLAUSES.map((c) => ({
-          key: c.key,
-          label: c.label,
-          required: contract.required.includes(c.key),
-        })),
+        // As cláusulas DORA só aparecem quando se aplicam ao fornecedor.
+        clauses: CONTRACT_CLAUSES.filter((c) => !('dora' in c) || contract.required.includes(c.key)).map(
+          (c) => ({
+            key: c.key,
+            label: c.label,
+            required: contract.required.includes(c.key),
+          }),
+        ),
       },
+      doraEntity: financial,
+      subcontractors,
       assessments: assessments.map(({ a, reviewedByName }) => ({ ...a, reviewedByName })),
       assuranceReports: reports,
       processingActivities: activities,
@@ -211,7 +251,10 @@ export class VendorsService {
     this.assertWrite();
     await this.assertRefs(orgId, input);
     await this.assertShareable(orgId, input.isGroupShared);
-    const tier = tierOf(input);
+    await this.assertDora(orgId, input);
+    // Apoiar uma função crítica ou importante (DORA) torna o fornecedor crítico, qualquer que seja a pontuação.
+    const tier =
+      input.doraSupportsCriticalFunction && input.doraIctProvider ? 'TIER_1_CRITICAL' : tierOf(input);
     const [row] = await this.ctx.db
       .insert(vendors)
       .values({
@@ -237,12 +280,16 @@ export class VendorsService {
       throw new ForbiddenException('Só a gestão pode reatribuir o fornecedor');
     await this.assertRefs(orgId, input);
     if (input.isGroupShared !== undefined) await this.assertShareable(orgId, input.isGroupShared);
+    await this.assertDora(orgId, input);
     const dims = {
       dataAccessLevel: input.dataAccessLevel ?? before.dataAccessLevel,
       operationalDependency: input.operationalDependency ?? before.operationalDependency,
       networkAccess: input.networkAccess ?? before.networkAccess,
     };
-    const tier = tierOf(dims);
+    const criticalIct =
+      (input.doraIctProvider ?? before.doraIctProvider) &&
+      (input.doraSupportsCriticalFunction ?? before.doraSupportsCriticalFunction);
+    const tier = criticalIct ? 'TIER_1_CRITICAL' : tierOf(dims);
     const inherent = inherentRisk(dims);
     const patch: Partial<Vendor> = { ...input, tier, inherentRiskScore: inherent } as Partial<Vendor>;
     if (tier !== before.tier) {
@@ -260,6 +307,195 @@ export class VendorsService {
     const [after] = await this.ctx.db.update(vendors).set(patch).where(eq(vendors.id, id)).returning();
     await this.audit.record({ action: 'VENDOR_UPDATE', entityType: 'vendor', entityId: id, before, after });
     return this.get(orgId, id);
+  }
+
+  // --- DORA: subcontratados e registo de informação (art. 28.º, n.º 3; art. 29.º) --------------------
+
+  async addSubcontractor(orgId: string, vendorId: string, input: z.infer<typeof SubcontractorSchema>) {
+    const v = await this.load(orgId, vendorId, true);
+    this.assertWrite(v);
+    const [row] = await this.ctx.db
+      .insert(vendorSubcontractors)
+      .values({ ...input, organizationId: orgId, vendorId })
+      .returning();
+    await this.audit.record({
+      action: 'VENDOR_SUBCONTRACTOR_ADD',
+      entityType: 'vendor_subcontractor',
+      entityId: row!.id,
+      after: row,
+    });
+    return this.get(orgId, vendorId);
+  }
+
+  async removeSubcontractor(orgId: string, vendorId: string, id: string) {
+    const v = await this.load(orgId, vendorId, true);
+    this.assertWrite(v);
+    const r = await this.ctx.db
+      .delete(vendorSubcontractors)
+      .where(and(eq(vendorSubcontractors.id, id), eq(vendorSubcontractors.vendorId, vendorId)))
+      .returning();
+    if (!r.length) throw new NotFoundException('Subcontratado não encontrado');
+    await this.audit.record({
+      action: 'VENDOR_SUBCONTRACTOR_REMOVE',
+      entityType: 'vendor_subcontractor',
+      entityId: id,
+      before: r[0],
+    });
+    return this.get(orgId, vendorId);
+  }
+
+  /**
+   * Registo de informação sobre os acordos contratuais de serviços de TIC (art. 28.º, n.º 3) e indicadores de
+   * concentração. Versão simplificada para gestão interna: não substitui o formato do ITS para submissão à autoridade.
+   */
+  async doraRegister(orgId: string) {
+    this.assertRead();
+    if (!(await this.doraEntity(orgId)))
+      throw new BadRequestException(
+        'O registo DORA só existe para entidades declaradas como entidade financeira',
+      );
+    const [org] = await this.ctx.db
+      .select({
+        name: organizations.name,
+        taxId: organizations.taxId,
+        hours: organizations.vendorNotificationHours,
+      })
+      .from(organizations)
+      .where(eq(organizations.id, orgId));
+    const rows = await this.ctx.db
+      .select()
+      .from(vendors)
+      .where(and(eq(vendors.organizationId, orgId), eq(vendors.doraIctProvider, true)))
+      .orderBy(asc(vendors.name));
+    const subs = rows.length
+      ? await this.ctx.db
+          .select()
+          .from(vendorSubcontractors)
+          .where(
+            inArray(
+              vendorSubcontractors.vendorId,
+              rows.map((r) => r.id),
+            ),
+          )
+      : [];
+    const arrangements = rows.map((v) => {
+      const gaps = contractGaps(
+        v.tier as Tier,
+        v.processesPersonalData,
+        v.contractClausesStatus as Record<ClauseKey, ClauseState>,
+        org?.hours ?? 12,
+        this.doraCtx(true, v),
+      ).gaps.filter((g) => g.key.startsWith('DORA_'));
+      const own = subs.filter((x) => x.vendorId === v.id);
+      return {
+        vendorId: v.id,
+        provider: v.name,
+        providerLei: v.doraProviderLei,
+        providerCountry: v.doraProviderCountry,
+        intragroup: v.doraIntragroup,
+        serviceType: v.doraServiceType,
+        serviceCategory: v.serviceCategory,
+        supportedFunction: v.doraSupportedFunction,
+        supportsCriticalFunction: v.doraSupportsCriticalFunction,
+        dataLocation: v.doraDataLocation,
+        contractReference: v.doraContractReference,
+        contractStart: v.doraContractStart,
+        contractEnd: v.doraContractEnd,
+        substitutability: v.doraSubstitutability,
+        exitPlanTestedAt: v.doraExitPlanTestedAt,
+        subcontractors: own.length,
+        criticalSubcontractors: own.filter((x) => x.supportsCriticalFunction).length,
+        clauseGaps: gaps.length,
+        status: v.status,
+      };
+    });
+    const active = arrangements.filter((a) => a.status !== 'OFFBOARDED');
+    const critical = active.filter((a) => a.supportsCriticalFunction);
+    const byProvider = new Map<string, { provider: string; arrangements: number; critical: number }>();
+    for (const a of active) {
+      const key = a.providerLei ?? a.provider.toLowerCase();
+      const e = byProvider.get(key) ?? { provider: a.provider, arrangements: 0, critical: 0 };
+      e.arrangements++;
+      if (a.supportsCriticalFunction) e.critical++;
+      byProvider.set(key, e);
+    }
+    const providers = [...byProvider.values()]
+      .sort((a, b) => b.critical - a.critical || b.arrangements - a.arrangements)
+      .map((p) => ({
+        ...p,
+        sharePct: active.length ? Math.round((p.arrangements / active.length) * 1000) / 10 : 0,
+        criticalSharePct: critical.length ? Math.round((p.critical / critical.length) * 1000) / 10 : 0,
+      }));
+    const byType = new Map<string, number>();
+    for (const a of active)
+      byType.set(
+        a.serviceType ?? 'NAO_CLASSIFICADO',
+        (byType.get(a.serviceType ?? 'NAO_CLASSIFICADO') ?? 0) + 1,
+      );
+    return {
+      entity: { name: org?.name ?? '', taxId: org?.taxId ?? null },
+      generatedAt: new Date().toISOString(),
+      arrangements,
+      concentration: {
+        activeArrangements: active.length,
+        criticalArrangements: critical.length,
+        providers,
+        topProviderCriticalSharePct: providers[0]?.criticalSharePct ?? 0,
+        // Funções críticas assentes num único prestador difícil ou impossível de substituir (art. 28.º, n.º 8; art. 29.º).
+        hardToSubstitute: critical
+          .filter((a) => a.substitutability === 'DIFFICULT' || a.substitutability === 'IMPOSSIBLE')
+          .map((a) => ({
+            provider: a.provider,
+            function: a.supportedFunction,
+            substitutability: a.substitutability,
+          })),
+        byServiceType: [...byType.entries()].map(([type, count]) => ({ type, count })),
+      },
+      gaps: {
+        missingLei: active.filter((a) => !a.providerLei && !a.intragroup).length,
+        missingCriticalFunction: active.filter((a) => a.supportsCriticalFunction && !a.supportedFunction)
+          .length,
+        exitPlanNotTested: critical.filter((a) => !a.exitPlanTestedAt).length,
+        withClauseGaps: active.filter((a) => a.clauseGaps > 0).length,
+        contractEnded: active.filter((a) => a.contractEnd && a.contractEnd < day(new Date())).length,
+      },
+    };
+  }
+
+  /** Exportação CSV (UTF-8 com BOM, separador «;») do registo de informação. */
+  async doraRegisterCsv(orgId: string) {
+    const r = await this.doraRegister(orgId);
+    const cols: [string, (a: (typeof r.arrangements)[number]) => unknown][] = [
+      ['Referência do contrato', (a) => a.contractReference],
+      ['Prestador', (a) => a.provider],
+      ['LEI do prestador', (a) => a.providerLei],
+      ['País do prestador', (a) => a.providerCountry],
+      ['Intragrupo', (a) => (a.intragroup ? 'Sim' : 'Não')],
+      ['Tipo de serviço TIC', (a) => a.serviceType],
+      ['Função suportada', (a) => a.supportedFunction],
+      ['Função crítica ou importante', (a) => (a.supportsCriticalFunction ? 'Sim' : 'Não')],
+      ['Localização dos dados', (a) => a.dataLocation],
+      ['Início do contrato', (a) => a.contractStart],
+      ['Fim do contrato', (a) => a.contractEnd],
+      ['Substituibilidade', (a) => a.substitutability],
+      ['Estratégia de saída testada em', (a) => a.exitPlanTestedAt],
+      ['Subcontratados', (a) => a.subcontractors],
+      ['Subcontratados de funções críticas', (a) => a.criticalSubcontractors],
+      ['Cláusulas do art. 30.º em falta', (a) => a.clauseGaps],
+      ['Estado', (a) => a.status],
+    ];
+    const esc = (v: unknown) => {
+      const t = v === null || v === undefined ? '' : String(v);
+      // Neutraliza fórmulas em folhas de cálculo (CSV injection).
+      const safe = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
+      return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+    };
+    const lines = [
+      cols.map(([h]) => esc(h)).join(';'),
+      ...r.arrangements.map((a) => cols.map(([, f]) => esc(f(a))).join(';')),
+    ];
+    await this.audit.record({ action: 'DORA_REGISTER_EXPORT', entityType: 'organization', entityId: orgId });
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
   }
 
   async remove(orgId: string, id: string) {

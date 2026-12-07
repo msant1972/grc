@@ -10,6 +10,7 @@ import { Field, Input, Select, Textarea } from '../../components/ui/input';
 import { EmptyState, ErrorText, Spinner } from '../../components/ui/misc';
 import { useActiveOrg, usePermissions } from '../../hooks/useMe';
 import { usePeople } from '../../hooks/usePeople';
+import { download } from '../../lib/api';
 import { MANAGE_SCOPES, orgApi } from '../../lib/org-api';
 import { cn } from '../../lib/utils';
 import { useTenant } from '../../stores/session';
@@ -51,7 +52,68 @@ interface VendorRow {
   assuranceExpired: number;
   contactEmail: string | null;
   contractClausesStatus: Record<string, ClauseState>;
+  doraIctProvider?: boolean;
+  doraServiceType?: string | null;
+  doraSupportsCriticalFunction?: boolean;
+  doraSupportedFunction?: string | null;
+  doraProviderLei?: string | null;
+  doraProviderCountry?: string | null;
+  doraDataLocation?: string | null;
+  doraContractReference?: string | null;
+  doraContractStart?: string | null;
+  doraContractEnd?: string | null;
+  doraIntragroup?: boolean;
+  doraSubstitutability?: 'EASY' | 'DIFFICULT' | 'IMPOSSIBLE' | null;
+  doraExitPlanTestedAt?: string | null;
 }
+interface Subcontractor {
+  id: string;
+  name: string;
+  serviceDescription: string;
+  country: string | null;
+  supportsCriticalFunction: boolean;
+}
+interface DoraRegister {
+  arrangements: {
+    vendorId: string;
+    provider: string;
+    supportsCriticalFunction: boolean;
+    clauseGaps: number;
+  }[];
+  concentration: {
+    activeArrangements: number;
+    criticalArrangements: number;
+    topProviderCriticalSharePct: number;
+    providers: {
+      provider: string;
+      arrangements: number;
+      critical: number;
+      sharePct: number;
+      criticalSharePct: number;
+    }[];
+    hardToSubstitute: { provider: string; function: string | null; substitutability: string }[];
+  };
+  gaps: {
+    missingLei: number;
+    missingCriticalFunction: number;
+    exitPlanNotTested: number;
+    withClauseGaps: number;
+    contractEnded: number;
+  };
+}
+const DORA_SERVICE_TYPES: Record<string, string> = {
+  CLOUD_IAAS: 'Cloud — IaaS',
+  CLOUD_PAAS: 'Cloud — PaaS',
+  CLOUD_SAAS: 'Cloud — SaaS',
+  DATA_CENTRE_HOSTING: 'Centro de dados / alojamento',
+  SOFTWARE_LICENCE: 'Licenciamento de software',
+  NETWORK_TELECOM: 'Redes e telecomunicações',
+  SECURITY_SERVICES: 'Serviços de segurança',
+  PAYMENT_PROCESSING: 'Processamento de pagamentos',
+  DATA_ANALYTICS: 'Dados e análise',
+  MANAGED_SERVICES: 'Serviços geridos',
+  OTHER: 'Outro',
+};
 interface Report {
   id: string;
   reportType: string;
@@ -83,6 +145,8 @@ interface VendorDetail extends VendorRow {
   assuranceReports: Report[];
   questionnaire: { key: string; text: string; weight: number }[];
   reviewMonths: number;
+  doraEntity?: boolean;
+  subcontractors?: Subcontractor[];
   can: { manage: boolean };
 }
 
@@ -130,6 +194,13 @@ export function VendorsPage() {
   const [creating, setCreating] = useState(false);
   const [params, setParams] = useSearchParams();
   const openId = params.get('id');
+  const orgInfo = useQuery({
+    queryKey: ['org-dora', orgId],
+    queryFn: () => orgApi<{ doraEntityType: string | null }>(`/organizations/${orgId}`),
+    enabled: !!orgId,
+  });
+  const dora = orgInfo.data?.doraEntityType === 'FINANCIAL_ENTITY';
+  const [register, setRegister] = useState(false);
   const q = useQuery({
     queryKey: ['vendors', orgId, tier],
     queryFn: () => orgApi<VendorRow[]>(`/organizations/${orgId}/vendors${tier ? `?tier=${tier}` : ''}`),
@@ -141,11 +212,18 @@ export function VendorsPage() {
         title="Fornecedores (TPRM)"
         subtitle={`${org?.name ?? ''} · Segurança da cadeia de abastecimento (NIS2 Art. 21.º, n.º 2, al. d); ISO 27001 A.5.19–A.5.22).`}
         actions={
-          canCreate && (
-            <Button onClick={() => setCreating(true)}>
-              <Plus /> Novo fornecedor
-            </Button>
-          )
+          <div className="flex gap-2">
+            {dora && (
+              <Button variant="secondary" onClick={() => setRegister(true)}>
+                Registo DORA
+              </Button>
+            )}
+            {canCreate && (
+              <Button onClick={() => setCreating(true)}>
+                <Plus /> Novo fornecedor
+              </Button>
+            )}
+          </div>
         }
       />
       <Card>
@@ -239,9 +317,11 @@ export function VendorsPage() {
           </table>
         )}
       </Card>
+      {orgId && register && <RegisterDialog orgId={orgId} onClose={() => setRegister(false)} />}
       {orgId && creating && (
         <VendorDialog
           orgId={orgId}
+          dora={dora}
           holding={org?.orgType === 'HOLDING'}
           onClose={() => setCreating(false)}
           onSaved={(id) => setParams({ id })}
@@ -259,12 +339,14 @@ export function VendorsPage() {
 function VendorDialog({
   orgId,
   holding,
+  dora = false,
   vendor,
   onClose,
   onSaved,
 }: {
   orgId: string;
   holding: boolean;
+  dora?: boolean;
   vendor?: VendorDetail;
   onClose: () => void;
   onSaved?: (id: string) => void;
@@ -282,11 +364,39 @@ function VendorDialog({
     contactEmail: vendor?.contactEmail ?? '',
     ownerUserId: vendor?.ownerUserId ?? '',
     status: vendor?.status ?? ('ONBOARDING' as VStatus),
+    doraIctProvider: vendor?.doraIctProvider ?? false,
+    doraServiceType: vendor?.doraServiceType ?? '',
+    doraSupportsCriticalFunction: vendor?.doraSupportsCriticalFunction ?? false,
+    doraSupportedFunction: vendor?.doraSupportedFunction ?? '',
+    doraProviderLei: vendor?.doraProviderLei ?? '',
+    doraProviderCountry: vendor?.doraProviderCountry ?? '',
+    doraDataLocation: vendor?.doraDataLocation ?? '',
+    doraContractReference: vendor?.doraContractReference ?? '',
+    doraContractStart: vendor?.doraContractStart ?? '',
+    doraContractEnd: vendor?.doraContractEnd ?? '',
+    doraIntragroup: vendor?.doraIntragroup ?? false,
+    doraSubstitutability: vendor?.doraSubstitutability ?? '',
+    doraExitPlanTestedAt: vendor?.doraExitPlanTestedAt ?? '',
   });
   const tier = previewTier([f.dataAccessLevel, f.operationalDependency, f.networkAccess]);
   const m = useMutation({
     mutationFn: () => {
-      const body = { ...f, contactEmail: f.contactEmail || null, ownerUserId: f.ownerUserId || null };
+      const blank = (v: string) => (v.trim() === '' ? null : v.trim());
+      const body = {
+        ...f,
+        contactEmail: f.contactEmail || null,
+        ownerUserId: f.ownerUserId || null,
+        doraServiceType: blank(f.doraServiceType),
+        doraSupportedFunction: blank(f.doraSupportedFunction),
+        doraProviderLei: blank(f.doraProviderLei),
+        doraProviderCountry: blank(f.doraProviderCountry),
+        doraDataLocation: blank(f.doraDataLocation),
+        doraContractReference: blank(f.doraContractReference),
+        doraContractStart: blank(f.doraContractStart),
+        doraContractEnd: blank(f.doraContractEnd),
+        doraSubstitutability: blank(f.doraSubstitutability),
+        doraExitPlanTestedAt: blank(f.doraExitPlanTestedAt),
+      };
       return vendor
         ? orgApi<VendorDetail>(`/organizations/${orgId}/vendors/${vendor.id}`, { method: 'PATCH', body })
         : orgApi<VendorDetail>(`/organizations/${orgId}/vendors`, { method: 'POST', body });
@@ -383,6 +493,126 @@ function VendorDialog({
             />
             Trata dados pessoais por conta da entidade (subcontratante, Art. 28.º RGPD)
           </label>
+          {dora && (
+            <div className="space-y-3 rounded-md border border-border p-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={f.doraIctProvider}
+                  onChange={(e) => setF({ ...f, doraIctProvider: e.target.checked })}
+                />
+                Serviço de TIC prestado por terceiro (DORA — registo de informação, art. 28.º)
+              </label>
+              {f.doraIctProvider && (
+                <>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="Tipo de serviço de TIC" htmlFor="d-type">
+                      <Select
+                        id="d-type"
+                        value={f.doraServiceType}
+                        onChange={(e) => setF({ ...f, doraServiceType: e.target.value })}
+                      >
+                        <option value="">—</option>
+                        {Object.entries(DORA_SERVICE_TYPES).map(([k, l]) => (
+                          <option key={k} value={k}>
+                            {l}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="Função suportada" htmlFor="d-fn">
+                      <Input
+                        id="d-fn"
+                        value={f.doraSupportedFunction}
+                        onChange={(e) => setF({ ...f, doraSupportedFunction: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="LEI do prestador" htmlFor="d-lei" hint="20 carateres alfanuméricos">
+                      <Input
+                        id="d-lei"
+                        value={f.doraProviderLei}
+                        onChange={(e) => setF({ ...f, doraProviderLei: e.target.value.toUpperCase() })}
+                      />
+                    </Field>
+                    <Field label="País do prestador (ISO)" htmlFor="d-country">
+                      <Input
+                        id="d-country"
+                        maxLength={2}
+                        value={f.doraProviderCountry}
+                        onChange={(e) => setF({ ...f, doraProviderCountry: e.target.value.toUpperCase() })}
+                      />
+                    </Field>
+                    <Field label="Localização dos dados" htmlFor="d-loc">
+                      <Input
+                        id="d-loc"
+                        value={f.doraDataLocation}
+                        onChange={(e) => setF({ ...f, doraDataLocation: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Referência do contrato" htmlFor="d-ref">
+                      <Input
+                        id="d-ref"
+                        value={f.doraContractReference}
+                        onChange={(e) => setF({ ...f, doraContractReference: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Início do contrato" htmlFor="d-start">
+                      <Input
+                        id="d-start"
+                        type="date"
+                        value={f.doraContractStart}
+                        onChange={(e) => setF({ ...f, doraContractStart: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Fim do contrato" htmlFor="d-end">
+                      <Input
+                        id="d-end"
+                        type="date"
+                        value={f.doraContractEnd}
+                        onChange={(e) => setF({ ...f, doraContractEnd: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Substituibilidade" htmlFor="d-sub">
+                      <Select
+                        id="d-sub"
+                        value={f.doraSubstitutability}
+                        onChange={(e) => setF({ ...f, doraSubstitutability: e.target.value })}
+                      >
+                        <option value="">—</option>
+                        <option value="EASY">Fácil</option>
+                        <option value="DIFFICULT">Difícil</option>
+                        <option value="IMPOSSIBLE">Impossível</option>
+                      </Select>
+                    </Field>
+                    <Field label="Estratégia de saída testada em" htmlFor="d-exit">
+                      <Input
+                        id="d-exit"
+                        type="date"
+                        value={f.doraExitPlanTestedAt}
+                        onChange={(e) => setF({ ...f, doraExitPlanTestedAt: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={f.doraSupportsCriticalFunction}
+                      onChange={(e) => setF({ ...f, doraSupportsCriticalFunction: e.target.checked })}
+                    />
+                    Apoia uma função crítica ou importante (classifica o fornecedor como crítico)
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={f.doraIntragroup}
+                      onChange={(e) => setF({ ...f, doraIntragroup: e.target.checked })}
+                    />
+                    Prestador intragrupo
+                  </label>
+                </>
+              )}
+            </div>
+          )}
           {holding && (
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -512,6 +742,10 @@ function VendorDrawer({ orgId, id, holding }: { orgId: string; id: string; holdi
             </ul>
           </section>
 
+          {v.doraEntity && v.doraIctProvider && (
+            <SubcontractorsSection orgId={orgId} vendor={v} onChanged={refresh} />
+          )}
+
           <section>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-semibold text-fg">Avaliações</h3>
@@ -608,7 +842,13 @@ function VendorDrawer({ orgId, id, holding }: { orgId: string; id: string; holdi
         </div>
       )}
       {v && editing && (
-        <VendorDialog orgId={orgId} holding={holding} vendor={v} onClose={() => setEditing(false)} />
+        <VendorDialog
+          orgId={orgId}
+          holding={holding}
+          dora={!!v.doraEntity}
+          vendor={v}
+          onClose={() => setEditing(false)}
+        />
       )}
       {v && assessing && (
         <AssessmentDialog
@@ -864,6 +1104,195 @@ function ReportDialog({
               Guardar
             </Button>
           </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SubcontractorsSection({
+  orgId,
+  vendor,
+  onChanged,
+}: {
+  orgId: string;
+  vendor: VendorDetail;
+  onChanged: () => void;
+}) {
+  const [f, setF] = useState({
+    name: '',
+    serviceDescription: '',
+    country: '',
+    supportsCriticalFunction: false,
+  });
+  const add = useMutation({
+    mutationFn: () =>
+      orgApi(`/organizations/${orgId}/vendors/${vendor.id}/subcontractors`, {
+        method: 'POST',
+        body: { ...f, country: f.country.trim() || null },
+      }),
+    onSuccess: () => {
+      setF({ name: '', serviceDescription: '', country: '', supportsCriticalFunction: false });
+      onChanged();
+    },
+  });
+  const del = useMutation({
+    mutationFn: (id: string) =>
+      orgApi(`/organizations/${orgId}/vendors/${vendor.id}/subcontractors/${id}`, { method: 'DELETE' }),
+    onSuccess: onChanged,
+  });
+  const subs = vendor.subcontractors ?? [];
+  return (
+    <section>
+      <h3 className="mb-2 font-semibold text-fg">DORA — substituibilidade e subcontratação</h3>
+      <p className="mb-2 text-xs text-fg-secondary">
+        {vendor.doraSupportsCriticalFunction
+          ? 'Apoia uma função crítica ou importante'
+          : 'Não apoia funções críticas'}
+        {' · '}substituibilidade: {vendor.doraSubstitutability ?? 'não avaliada'}
+        {' · '}saída testada: {fmtDate(vendor.doraExitPlanTestedAt ?? null)}
+      </p>
+      {subs.length === 0 && (
+        <p className="text-xs text-fg-muted">Sem subcontratados registados (art. 30.º, n.º 2, al. a)).</p>
+      )}
+      <ul className="space-y-1">
+        {subs.map((s) => (
+          <li key={s.id} className="flex items-center gap-2 text-xs">
+            <span className="flex-1">
+              {s.name} — {s.serviceDescription}
+              {s.country && ` (${s.country})`}
+            </span>
+            {s.supportsCriticalFunction && <Badge tone="high">Função crítica</Badge>}
+            {vendor.can.manage && (
+              <Button size="sm" variant="ghost" onClick={() => del.mutate(s.id)}>
+                Remover
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {vendor.can.manage && (
+        <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_4rem_auto]">
+          <Input
+            aria-label="Nome do subcontratado"
+            placeholder="Subcontratado"
+            value={f.name}
+            onChange={(e) => setF({ ...f, name: e.target.value })}
+          />
+          <Input
+            aria-label="Serviço subcontratado"
+            placeholder="Serviço"
+            value={f.serviceDescription}
+            onChange={(e) => setF({ ...f, serviceDescription: e.target.value })}
+          />
+          <Input
+            aria-label="País"
+            placeholder="PT"
+            maxLength={2}
+            value={f.country}
+            onChange={(e) => setF({ ...f, country: e.target.value.toUpperCase() })}
+          />
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={add.isPending}
+            disabled={f.name.trim().length < 2 || f.serviceDescription.trim().length < 2}
+            onClick={() => add.mutate()}
+          >
+            Adicionar
+          </Button>
+          <label className="col-span-full flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={f.supportsCriticalFunction}
+              onChange={(e) => setF({ ...f, supportsCriticalFunction: e.target.checked })}
+            />
+            Apoia uma função crítica ou importante
+          </label>
+        </div>
+      )}
+      <ErrorText>{(add.error ?? del.error)?.message}</ErrorText>
+    </section>
+  );
+}
+
+function RegisterDialog({ orgId, onClose }: { orgId: string; onClose: () => void }) {
+  const q = useQuery({
+    queryKey: ['dora-register', orgId],
+    queryFn: () => orgApi<DoraRegister>(`/organizations/${orgId}/vendors/dora/register`),
+  });
+  const r = q.data;
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title="Registo de informação DORA (art. 28.º, n.º 3)" className="w-[min(94vw,46rem)]">
+        {q.isLoading && <Spinner className="mx-auto my-8 block" />}
+        <ErrorText>{q.error?.message}</ErrorText>
+        {r && (
+          <div className="space-y-4 text-sm">
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="neutral">{r.concentration.activeArrangements} acordos ativos</Badge>
+              <Badge tone="high">{r.concentration.criticalArrangements} de funções críticas</Badge>
+              <Badge tone={r.concentration.topProviderCriticalSharePct > 50 ? 'critical' : 'success'}>
+                Maior prestador: {r.concentration.topProviderCriticalSharePct}% das funções críticas
+              </Badge>
+            </div>
+            <section>
+              <h3 className="mb-1 font-semibold">Concentração por prestador</h3>
+              <ul className="space-y-1 text-xs">
+                {r.concentration.providers.slice(0, 8).map((p) => (
+                  <li key={p.provider} className="flex gap-2">
+                    <span className="flex-1">{p.provider}</span>
+                    <span className="tabular-nums">{p.arrangements} acordo(s)</span>
+                    <span className="tabular-nums">
+                      {p.critical} crítico(s) · {p.criticalSharePct}%
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            {r.concentration.hardToSubstitute.length > 0 && (
+              <section>
+                <h3 className="mb-1 font-semibold">Funções críticas difíceis de substituir</h3>
+                <ul className="list-disc pl-5 text-xs">
+                  {r.concentration.hardToSubstitute.map((h, i) => (
+                    <li key={i}>
+                      {h.provider} — {h.function ?? 'função não indicada'} (
+                      {h.substitutability === 'IMPOSSIBLE' ? 'impossível' : 'difícil'})
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <section>
+              <h3 className="mb-1 font-semibold">Lacunas do registo</h3>
+              <ul className="list-disc pl-5 text-xs">
+                <li>Sem LEI do prestador: {r.gaps.missingLei}</li>
+                <li>Função crítica sem função indicada: {r.gaps.missingCriticalFunction}</li>
+                <li>Estratégia de saída por testar (funções críticas): {r.gaps.exitPlanNotTested}</li>
+                <li>Acordos com cláusulas do art. 30.º em falta: {r.gaps.withClauseGaps}</li>
+                <li>Contratos com data de fim ultrapassada: {r.gaps.contractEnded}</li>
+              </ul>
+            </section>
+            <p className="text-xs text-fg-muted">
+              Exportação simplificada para gestão interna; não substitui o formato do ITS para submissão à
+              autoridade.
+            </p>
+          </div>
+        )}
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Fechar
+          </Button>
+          <Button
+            onClick={() =>
+              void download(
+                `/organizations/${orgId}/vendors/dora/register.csv`,
+                'registo-informacao-dora.csv',
+              )
+            }
+          >
+            Exportar CSV
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

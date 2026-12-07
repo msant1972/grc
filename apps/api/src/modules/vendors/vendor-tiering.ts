@@ -85,12 +85,111 @@ export const CONTRACT_CLAUSES = [
     tiers: ['TIER_1_CRITICAL', 'TIER_2_HIGH', 'TIER_3_STANDARD'],
     requiresPersonalData: true,
   },
+  // --- DORA, art. 30.º: aplicam-se a entidades financeiras para serviços de TIC prestados por terceiros ---
+  // n.º 2: todos os serviços de TIC; n.º 3: adicionais para funções críticas ou importantes.
+  {
+    key: 'DORA_SERVICE_DESCRIPTION',
+    label: 'DORA 30(2)(a) — Descrição completa dos serviços e regime de subcontratação',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_LOCATIONS',
+    label: 'DORA 30(2)(b) — Locais (regiões/países) de prestação e de tratamento de dados',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_DATA_PROTECTION',
+    label: 'DORA 30(2)(c) — Disponibilidade, autenticidade, integridade e confidencialidade dos dados',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_DATA_RETURN',
+    label: 'DORA 30(2)(d) — Acesso, recuperação e devolução dos dados (insolvência, cessação)',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_SERVICE_LEVELS',
+    label: 'DORA 30(2)(e) — Descrição dos níveis de serviço',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_INCIDENT_ASSISTANCE',
+    label: 'DORA 30(2)(f) — Assistência em incidentes TIC sem custos adicionais (ou a custo prévio)',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_AUTHORITY_COOPERATION',
+    label: 'DORA 30(2)(g) — Cooperação com as autoridades competentes e de resolução',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_TERMINATION_RIGHTS',
+    label: 'DORA 30(2)(h) — Direitos de rescisão e prazos mínimos de pré-aviso',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_SECURITY_TRAINING',
+    label: 'DORA 30(2)(i) — Participação em programas de sensibilização e formação em segurança TIC',
+    tiers: [],
+    dora: 'ALL',
+  },
+  {
+    key: 'DORA_SLA_PRECISE',
+    label: 'DORA 30(3)(a) — Níveis de serviço com metas quantitativas e qualitativas rigorosas',
+    tiers: [],
+    dora: 'CRITICAL',
+  },
+  {
+    key: 'DORA_NOTICE_PERIODS',
+    label: 'DORA 30(3)(b) — Prazos e obrigações de notificação de desenvolvimentos relevantes',
+    tiers: [],
+    dora: 'CRITICAL',
+  },
+  {
+    key: 'DORA_CONTINGENCY_SECURITY',
+    label: 'DORA 30(3)(c) — Planos de contingência testados e medidas de segurança TIC',
+    tiers: [],
+    dora: 'CRITICAL',
+  },
+  {
+    key: 'DORA_TLPT_PARTICIPATION',
+    label: 'DORA 30(3)(d) — Participação e cooperação nos TLPT da entidade financeira',
+    tiers: [],
+    dora: 'CRITICAL',
+  },
+  {
+    key: 'DORA_AUDIT_ACCESS',
+    label: 'DORA 30(3)(e) — Monitorização contínua e direitos ilimitados de acesso, inspeção e auditoria',
+    tiers: [],
+    dora: 'CRITICAL',
+  },
+  {
+    key: 'DORA_EXIT_STRATEGY',
+    label: 'DORA 30(3)(f) — Estratégias de saída e período de transição obrigatório',
+    tiers: [],
+    dora: 'CRITICAL',
+  },
 ] as const satisfies readonly {
   key: string;
   label: string;
   tiers: readonly Tier[];
   requiresPersonalData?: boolean;
+  dora?: 'ALL' | 'CRITICAL';
 }[];
+
+/** Contexto DORA de um fornecedor: a entidade é financeira e o serviço é um serviço de TIC (e se apoia funções críticas). */
+export interface DoraContext {
+  ict: boolean;
+  critical: boolean;
+}
 
 export type ClauseKey = (typeof CONTRACT_CLAUSES)[number]['key'];
 export interface ClauseState {
@@ -106,12 +205,14 @@ export function contractGaps(
   processesPersonalData: boolean,
   status: Partial<Record<ClauseKey, ClauseState>>,
   maxNotificationHours: number,
+  dora?: DoraContext,
 ) {
-  const required = CONTRACT_CLAUSES.filter(
-    (c) =>
-      (c.tiers as readonly Tier[]).includes(tier) &&
-      (!('requiresPersonalData' in c) || processesPersonalData),
-  );
+  const required = CONTRACT_CLAUSES.filter((c) => {
+    if ('dora' in c) return !!dora?.ict && (c.dora === 'ALL' || dora.critical);
+    return (
+      (c.tiers as readonly Tier[]).includes(tier) && (!('requiresPersonalData' in c) || processesPersonalData)
+    );
+  });
   const gaps: { key: ClauseKey; label: string; reason: string }[] = [];
   for (const c of required) {
     const s = status[c.key];
