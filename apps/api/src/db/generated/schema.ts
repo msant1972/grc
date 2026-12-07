@@ -110,6 +110,12 @@ export const organizations = pgTable(
     vendorNotificationHours: integer('vendor_notification_hours').default(12).notNull(),
     lossToleranceEur: numeric('loss_tolerance_eur', { precision: 15, scale: 2 }),
     complianceTarget: numeric('compliance_target', { precision: 5, scale: 2 }).default('85').notNull(),
+    qnrcsLevel: varchar('qnrcs_level', { length: 20 }),
+    qnrcsLevelNotifiedAt: date('qnrcs_level_notified_at'),
+    qnrcsLevelReference: varchar('qnrcs_level_reference', { length: 255 }),
+    qnrcsRiskScore: integer('qnrcs_risk_score'),
+    doraEntityType: varchar('dora_entity_type', { length: 30 }),
+    doraSimplifiedFramework: boolean('dora_simplified_framework').default(false).notNull(),
   },
   (table) => [
     index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),
@@ -138,6 +144,10 @@ export const organizations = pgTable(
       'organizations_compliance_target_check',
       sql`(compliance_target >= (0)::numeric) AND (compliance_target <= (100)::numeric)`,
     ),
+    check(
+      'organizations_dora_entity_type_check',
+      sql`(dora_entity_type IS NULL) OR ((dora_entity_type)::text = ANY ((ARRAY['FINANCIAL_ENTITY'::character varying, 'ICT_THIRD_PARTY_PROVIDER'::character varying])::text[]))`,
+    ),
     check('organizations_employees_check', sql`employees >= 0`),
     check(
       'organizations_loss_tolerance_eur_check',
@@ -150,6 +160,18 @@ export const organizations = pgTable(
     check(
       'organizations_org_type_check',
       sql`(org_type)::text = ANY ((ARRAY['HOLDING'::character varying, 'SUB_HOLDING'::character varying, 'SUBSIDIARY'::character varying, 'BUSINESS_UNIT'::character varying])::text[])`,
+    ),
+    check(
+      'organizations_qnrcs_level_check',
+      sql`(qnrcs_level IS NULL) OR ((qnrcs_level)::text = ANY ((ARRAY['BASICO'::character varying, 'SUBSTANCIAL'::character varying, 'ELEVADO'::character varying])::text[]))`,
+    ),
+    check(
+      'organizations_qnrcs_level_notice_check',
+      sql`(qnrcs_level IS NOT NULL) OR ((qnrcs_level_notified_at IS NULL) AND (qnrcs_level_reference IS NULL) AND (qnrcs_risk_score IS NULL))`,
+    ),
+    check(
+      'organizations_qnrcs_risk_score_check',
+      sql`(qnrcs_risk_score IS NULL) OR ((qnrcs_risk_score >= 0) AND (qnrcs_risk_score <= 1200))`,
     ),
     check(
       'organizations_regulatory_profile_check',
@@ -467,8 +489,8 @@ export const controlTests = pgTable(
     index('idx_control_tests_org').using(
       'btree',
       table.organizationId.asc().nullsLast().op('timestamptz_ops'),
-      table.organizationControlId.asc().nullsLast().op('uuid_ops'),
-      table.testedAt.desc().nullsFirst().op('uuid_ops'),
+      table.organizationControlId.asc().nullsLast().op('timestamptz_ops'),
+      table.testedAt.desc().nullsFirst().op('timestamptz_ops'),
     ),
     foreignKey({
       columns: [table.createdBy],
@@ -884,7 +906,7 @@ export const evidences = pgTable(
     index('idx_evidences_org').using(
       'btree',
       table.organizationId.asc().nullsLast().op('text_ops'),
-      table.status.asc().nullsLast().op('uuid_ops'),
+      table.status.asc().nullsLast().op('text_ops'),
       table.createdAt.desc().nullsFirst().op('text_ops'),
     ),
     index('idx_evidences_valid_until')
@@ -1421,8 +1443,8 @@ export const risks = pgTable(
   (table) => [
     index('idx_risks_org').using(
       'btree',
-      table.organizationId.asc().nullsLast().op('uuid_ops'),
-      table.status.asc().nullsLast().op('text_ops'),
+      table.organizationId.asc().nullsLast().op('text_ops'),
+      table.status.asc().nullsLast().op('uuid_ops'),
     ),
     foreignKey({
       columns: [table.acceptedBy],
@@ -1541,8 +1563,8 @@ export const remediationTasks = pgTable(
     index('idx_remediation_tasks_org').using(
       'btree',
       table.organizationId.asc().nullsLast().op('uuid_ops'),
-      table.wave.asc().nullsLast().op('uuid_ops'),
-      table.status.asc().nullsLast().op('text_ops'),
+      table.wave.asc().nullsLast().op('text_ops'),
+      table.status.asc().nullsLast().op('uuid_ops'),
     ),
     foreignKey({
       columns: [table.securityFindingId],
@@ -1742,9 +1764,9 @@ export const complianceSnapshots = pgTable(
   (table) => [
     index('idx_compliance_snapshots_lookup').using(
       'btree',
-      table.frameworkId.asc().nullsLast().op('uuid_ops'),
+      table.frameworkId.asc().nullsLast().op('date_ops'),
       table.snapshotDate.asc().nullsLast().op('date_ops'),
-      table.organizationId.asc().nullsLast().op('uuid_ops'),
+      table.organizationId.asc().nullsLast().op('date_ops'),
     ),
     uniqueIndex('uq_compliance_snapshots_day').using(
       'btree',
@@ -2088,8 +2110,8 @@ export const securityIncidents = pgTable(
   (table) => [
     index('idx_security_incidents_org').using(
       'btree',
-      table.organizationId.asc().nullsLast().op('uuid_ops'),
-      table.status.asc().nullsLast().op('text_ops'),
+      table.organizationId.asc().nullsLast().op('text_ops'),
+      table.status.asc().nullsLast().op('uuid_ops'),
     ),
     foreignKey({
       columns: [table.createdBy],
@@ -2157,7 +2179,7 @@ export const vendors = pgTable(
     index('idx_vendors_org').using(
       'btree',
       table.organizationId.asc().nullsLast().op('text_ops'),
-      table.tier.asc().nullsLast().op('text_ops'),
+      table.tier.asc().nullsLast().op('uuid_ops'),
     ),
     foreignKey({
       columns: [table.businessProcessId],
@@ -2578,9 +2600,9 @@ export const securityFindings = pgTable(
       .where(sql`((status)::text = 'OPEN'::text)`),
     index('idx_security_findings_org').using(
       'btree',
-      table.organizationId.asc().nullsLast().op('text_ops'),
+      table.organizationId.asc().nullsLast().op('uuid_ops'),
       table.status.asc().nullsLast().op('uuid_ops'),
-      table.severity.asc().nullsLast().op('uuid_ops'),
+      table.severity.asc().nullsLast().op('text_ops'),
     ),
     uniqueIndex('uq_security_findings_identity').using(
       'btree',
@@ -2827,6 +2849,34 @@ export const notifications = pgTable(
     check(
       'notifications_channel_check',
       sql`(channel)::text = ANY ((ARRAY['IN_APP'::character varying, 'EMAIL'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const frameworkControlMeasures = pgTable(
+  'framework_control_measures',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    controlId: uuid('control_id').notNull(),
+    level: varchar({ length: 20 }).notNull(),
+    measure: text().notNull(),
+    verification: text().notNull(),
+    sortOrder: integer('sort_order').default(0).notNull(),
+  },
+  (table) => [
+    index('idx_framework_control_measures_level').using(
+      'btree',
+      table.level.asc().nullsLast().op('text_ops'),
+    ),
+    foreignKey({
+      columns: [table.controlId],
+      foreignColumns: [frameworkControls.id],
+      name: 'framework_control_measures_control_id_fkey',
+    }).onDelete('cascade'),
+    unique('framework_control_measures_control_id_level_key').on(table.controlId, table.level),
+    check(
+      'framework_control_measures_level_check',
+      sql`(level)::text = ANY ((ARRAY['BASICO'::character varying, 'SUBSTANCIAL'::character varying, 'ELEVADO'::character varying])::text[])`,
     ),
   ],
 );

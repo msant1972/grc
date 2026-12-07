@@ -1,11 +1,19 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
 import { ROOT_DB } from '../../db/db.module';
-import { controlMappings, frameworkControls, frameworks } from '../../db/generated/schema';
+import { controlMappings, frameworkControlMeasures, frameworkControls, frameworks } from '../../db/generated/schema';
 import type { Db } from '../../db/types';
 import type { CatalogControl, CatalogFramework, MappingStrength } from './scoring';
 
 const TTL_MS = 5 * 60_000;
+
+export type Level = 'BASICO' | 'SUBSTANCIAL' | 'ELEVADO';
+export const LEVEL_ORDER: readonly Level[] = ['BASICO', 'SUBSTANCIAL', 'ELEVADO'];
+export interface ControlMeasure {
+  level: Level;
+  measure: string;
+  verification: string;
+}
 
 /**
  * Leitura do catálogo normativo (global, sem RLS, só leitura para vciso_app), em cache de processo.
@@ -17,6 +25,7 @@ export class CatalogService {
     at: number;
     byCode: Map<string, CatalogFramework>;
     byId: Map<string, CatalogControl & { frameworkCode: string }>;
+    measures: Map<string, ControlMeasure[]>;
   } | null = null;
   private loading: Promise<NonNullable<CatalogService['cache']>> | null = null;
 
@@ -40,6 +49,15 @@ export class CatalogService {
 
   async control(id: string) {
     return (await this.load()).byId.get(id);
+  }
+
+  /** Medidas mínimas por nível (Anexo III do QNRCS) de um requisito, por ordem de nível. */
+  async measures(controlId: string): Promise<ControlMeasure[]> {
+    return (await this.load()).measures.get(controlId) ?? [];
+  }
+
+  async allMeasures(): Promise<Map<string, ControlMeasure[]>> {
+    return (await this.load()).measures;
   }
 
   invalidate() {
@@ -117,6 +135,18 @@ export class CatalogService {
       ]);
       fw.mappingVersion = m.version;
     }
-    return { at: Date.now(), byCode, byId };
+    const measures = new Map<string, ControlMeasure[]>();
+    const rows = await this.db
+      .select()
+      .from(frameworkControlMeasures)
+      .orderBy(asc(frameworkControlMeasures.sortOrder));
+    for (const m of rows) {
+      const list = measures.get(m.controlId) ?? [];
+      list.push({ level: m.level as Level, measure: m.measure, verification: m.verification });
+      measures.set(m.controlId, list);
+    }
+    for (const list of measures.values())
+      list.sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level));
+    return { at: Date.now(), byCode, byId, measures };
   }
 }

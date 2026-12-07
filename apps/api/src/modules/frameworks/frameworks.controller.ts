@@ -63,6 +63,7 @@ export class FrameworksCatalogController {
   @Get(':code/controls')
   async controls(@Param('code') code: string) {
     const fw = await this.catalog.framework(this.code(code));
+    const measures = await this.catalog.allMeasures();
     return fw.groups.map((g) => ({
       code: g.code,
       title: g.title,
@@ -70,6 +71,7 @@ export class FrameworksCatalogController {
       requirements: fw.requirements
         .filter((r) => r.domain === g.code)
         .map((r) => ({
+          measures: measures.get(r.id) ?? [],
           id: r.id,
           code: r.code,
           title: r.title,

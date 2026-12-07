@@ -50,6 +50,7 @@ import {
   externalAssets,
   riskQuantifications,
   notifications,
+  frameworkControlMeasures,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -309,6 +310,7 @@ export const frameworkControlsRelations = relations(frameworkControls, ({ one, m
   remediationTasks: many(remediationTasks),
   auditFindings: many(auditFindings),
   securityFindings: many(securityFindings),
+  frameworkControlMeasures: many(frameworkControlMeasures),
   controlMappings_sourceControlId: many(controlMappings, {
     relationName: 'controlMappings_sourceControlId_frameworkControls_id',
   }),
@@ -1061,6 +1063,13 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
   user: one(users, {
     fields: [notifications.userId],
     references: [users.id],
+  }),
+}));
+
+export const frameworkControlMeasuresRelations = relations(frameworkControlMeasures, ({ one }) => ({
+  frameworkControl: one(frameworkControls, {
+    fields: [frameworkControlMeasures.controlId],
+    references: [frameworkControls.id],
   }),
 }));
 

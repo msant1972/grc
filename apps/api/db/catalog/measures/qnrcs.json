@@ -1,0 +1,924 @@
+{
+ "framework": "QNRCS",
+ "version": "Reg. 756/2026",
+ "measures": [
+  {
+   "level": "BASICO",
+   "control": "GR.CO-3",
+   "measure": "Os requisitos legais e regulamentares relativos à cibersegurança devem ser identificados e aplicados.",
+   "verification": "Evidência da gestão quotidiana da entidade que demonstre o cumprimento dos requisitos e obrigações legais de cibersegurança aplicáveis à entidade."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.CO-4",
+   "measure": "Devem ser identificados e documentados os serviços críticos, dos quais as partes interessadas externas dependem.",
+   "verification": "Registo documentado da identificação dos serviços críticos dos quais as partes interessadas externas dependem."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.CO-5",
+   "measure": "Os requisitos necessários para garantir o suporte de serviços críticos devem ser identificados e registados.",
+   "verification": "Registo documentando da identificação dos requisitos de resiliência necessários para garantir o suporte dos serviços críticos."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.CO-6",
+   "measure": "Devem ser identificados, documentados, classificados e priorizados os serviços críticos externos dos quais a entidade depende, numa lógica de compreensão do seu papel na cadeia de abastecimento. A entidade deve comunicar às partes interessadas esta identificação, respeitando sempre o princípio da necessidade de saber. A entidade deve incluir no processo de gestão dos riscos esta identificação.",
+   "verification": "Registo da identificação, e da comunicação dos serviços críticos externos dos quais a entidade depende. Registo do processo de gestão dos riscos que contempla os serviços críticos externos dos quais a entidade depende, incluindo a definição de critérios para a classificação e priorização destes serviços."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.GR-2",
+   "measure": "A entidade deve identificar, aprovar, gerir e manter atualizados os processos de gestão dos riscos de cibersegurança.",
+   "verification": "Evidência da gestão quotidiana que demonstre a implementação das várias fases de gestão de riscos da cibersegurança."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.FR-1",
+   "measure": "Os órgãos de gestão, direção e administração devem disponibilizar os recursos necessários para a melhoria contínua da cibersegurança.",
+   "verification": "Plano de Melhoria Contínua de Cibersegurança com medidas, prazos e recursos a afetar, aprovado pelos órgãos de gestão, direção e administração."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.FR-4",
+   "measure": "A entidade deve definir uma Política de Uso Aceitável, que seja abrangente para toda a entidade e que defina as regras para a utilização segura e responsável dos seus ativos. A entidade deve disponibilizar a Política de Uso Aceitável ao pessoal aquando da sua entrada, sensibilizando-os para garantir o cumprimento da mesma.",
+   "verification": "Política de Uso Aceitável aprovada e implementada e registo da tomada de conhecimento pelo pessoal aquando da sua entrada."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.PP-1",
+   "measure": "A entidade deve definir, documentar e atualizar a Política de Cibersegurança aprovada pelos órgãos de gestão, direção e administração, que inclua a identificação e atribuição de funções e responsabilidades em cibersegurança. A entidade deve divulgar a política internamente.",
+   "verification": "Política de Cibersegurança, aprovada pelos órgãos de gestão, direção e administração. Registos da comunicação interna da Política de Cibersegurança."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.PP-2",
+   "measure": "A entidade deve definir, aprovar, implementar e atualizar o Plano de Resposta a Incidentes com a devida atribuição e identificação de funções e responsabilidades.",
+   "verification": "Plano de Resposta a Incidentes aprovado e implementado e devidamente atualizado."
+  },
+  {
+   "level": "BASICO",
+   "control": "GR.CA-7",
+   "measure": "A entidade deve efetuar avaliações do risco da cadeia de abastecimento pelo menos uma vez por ano ou sempre que relevante.",
+   "verification": "Registo documentado das avaliações do risco da cadeia de abastecimento."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.GA-1",
+   "measure": "Os equipamentos e os demais recursos físicos geridos ou detidos pela entidade são inventariados. O inventário deve ser documentado e atualizado.",
+   "verification": "Inventário atualizado de equipamentos e recursos físicos."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.GA-2",
+   "measure": "O inventário de recursos lógicos deve refletir as plataformas de software e aplicações que são geridos ou detidos pela entidade. O inventário deve ser documentado e atualizado.",
+   "verification": "Inventário atualizado de recursos lógicos."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.GA-4",
+   "measure": "A entidade deve incluir no seu inventário de ativos os serviços prestados por fornecedores que utiliza e dos quais depende.",
+   "verification": "Inventário de ativos que inclua os serviços prestados por fornecedores que a entidade utiliza e depende."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.GA-5",
+   "measure": "Os ativos devem ser classificados de acordo com a sua criticidade e valor dos mesmos.",
+   "verification": "Registo da classificação dos ativos de acordo com a sua criticidade e valor."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.GA-7",
+   "measure": "A entidade deve realizar atualizações de segurança dos seus sistemas regularmente e deve aplicar patches adequados nas suas aplicações e sistemas, sempre que possível. Na eventual impossibilidade da aplicação de atualizações de segurança, a entidade deve aplicar controlos compensatórios em função do risco A entidade deve garantir a manutenção periódica dos equipamentos e demais recursos físicos existentes. A entidade aprova as ações de manutenção de software e hardware.",
+   "verification": "Evidência técnica das atualizações de segurança e aplicação de patches nas aplicações e sistemas. Evidência técnica de aplicação de controlos compensatórios, que sejam aplicados de acordo com uma análise de risco, na eventual impossibilidade de realização de atualizações de segurança e de aplicação de patches. Registo da execução de manutenções de equipamentos e demais recursos físicos. Registo da aprovação das ações de manutenção de software e hardware."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.AR-1",
+   "measure": "A entidade deve identificar vulnerabilidades dos seus ativos.",
+   "verification": "Registo documentado das vulnerabilidades identificadas"
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.AR-4",
+   "measure": "A entidade deve determinar e registar, no processo de gestão dos riscos, a probabilidade de concretização de ameaças e avaliar os respetivos potenciais impactos.",
+   "verification": "Critérios para determinar a probabilidade das ameaças e para a avaliar os potenciais impactos das mesmas."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.AR-5",
+   "measure": "A entidade deve realizar avaliações do risco com base na análise de ameaças, vulnerabilidades, probabilidades e impactos nos processos e em todos os ativos que garantam a continuidade do funcionamento das redes e sistemas de informação que utilizam, incluindo os ativos que garantam a prestação dos serviços críticos.",
+   "verification": "Evidência da gestão quotidiana que demonstre realização de avaliações do risco tendo como base a análise de ameaças, vulnerabilidades, probabilidades e impactos nos processos e ativos organizacionais"
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.AR-6",
+   "measure": "A entidade implementa controlos de segurança para os riscos identificados.",
+   "verification": "Evidência técnica da implementação de controlos de segurança para os riscos identificados."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.AR-7",
+   "measure": "A entidade deve tratar as vulnerabilidades que tenha conhecimento.",
+   "verification": "Registo da identificação e de tratamento das vulnerabilidades."
+  },
+  {
+   "level": "BASICO",
+   "control": "ID.MC-3",
+   "measure": "A entidade deve efetuar avaliações pós-incidentes para identificar as lições aprendidas e, consequentemente, melhorar os processos/procedimentos/tecn ologias para reforçar a sua ciber-resiliência.",
+   "verification": "Registo documentado das avaliações pósincidentes, com identificação de lições aprendidas, definição e implementação de melhorias."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.GA-1",
+   "measure": "As identidades e credenciais de dispositivos, serviços e utilizadores devem ser geridas. A entidade deverá implementar uma Política de Palavra-passe e uma Política de Gestão de Identidades, Autenticação e Controlo de Acessos.",
+   "verification": "Evidência técnica da gestão de identidades e respetivas credenciais de dispositivos, serviços e utilizadores. Política de Gestão de Identidades, Autenticação e Controlo de Acessos aprovada e implementada. Política de Palavra-passe aprovada e implementada."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.GA-3",
+   "measure": "A entidade deve implementar autenticação multifator (MFA) nos acessos remotos e contas privilegiadas.",
+   "verification": "Evidência técnica da implementação de autenticação multifator (MFA) nos acessos remotos e contas privilegiadas."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.GA-5",
+   "measure": "As permissões de acesso dos utilizadores aos sistemas da entidade devem ser definidas e geridas, em conformidade com a Política de Gestão de Identidades, Autenticação e Controlo de Acessos existente, sendo que as permissões de acesso devem ser revistas periodicamente. Os acessos aos dados, informações e tecnologias críticas, devem ser identificados de acordo com o princípio do menor privilégio. A entidade deve garantir que não são atribuídos privilégios de administração por defeito.",
+   "verification": "Registo documentado da definição e evidência técnica da gestão de acessos dos utilizadores aos sistemas da entidade em conformidade com a Política de Gestão de Identidades, Autenticação e Controlo de Acessos. Inclusão na Política de Gestão de Identidades, Autenticação e Controlo de Acessos de critérios que garantam a aplicação do princípio do menor privilégio. Registo documentado dos utilizadores com privilégios de administração atribuídos e respetiva aprovação."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.GA-6",
+   "measure": "A entidade deve definir quais são as zonas de acesso restrito que alojam informação confidencial, e/ou redes e/ou sistemas de informação e deve protegê-las.",
+   "verification": "Evidência da definição das zonas de acesso restrito. Evidência da aplicação de medidas para proteção das zonas de acesso restrito."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.GA-7",
+   "measure": "A entidade deve definir e documentar a lista de utilizadores e dispositivos com permissão para aceder remotamente às suas redes e sistemas. A entidade deve implementar controlos de segurança adequados para proteger as suas redes e sistemas quando acedidos remotamente.",
+   "verification": "Registo documentado dos utilizadores e dispositivos autorizados a aceder remotamente a redes e sistemas da entidade. Evidência técnica da implementação de controlos de segurança para proteção adequada de ligações remotas aos sistemas da entidade."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.FC-1",
+   "measure": "A entidade deve garantir que o pessoal é sensibilizado em matéria de cibersegurança e que os mesmos participam em ações de sensibilização periodicamente.",
+   "verification": "Registo documentado da participação do pessoal em ações de sensibilização em matéria de cibersegurança."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.FC-2",
+   "measure": "A entidade deve assegurar que os membros dos órgãos de gestão, direção e administração completam formações periódicas em matéria de cibersegurança.",
+   "verification": "Registo documentado da participação periódica dos membros dos órgãos de gestão, direção e administração em ações de formação em matéria de cibersegurança."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.SD-2",
+   "measure": "A entidade deve implementar mecanismos criptográficos para o acesso aos dados e informação considerada crítica/ sensível.",
+   "verification": "Evidência técnica da implementação de mecanismos criptográficos para os dados em trânsito."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.SD-5",
+   "measure": "Devem ser realizadas regularmente cópias de segurança de dados críticos para garantir a continuidade de negócio. A entidade deve armazenar as cópias de segurança num sistema distinto do dispositivo no qual os dados originais estão alojados.",
+   "verification": "Evidência técnica da execução regular de cópias de segurança, e armazenamento num sistema distinto do dispositivo no qual os dados originais estão alojados."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.SP-1",
+   "measure": "A entidade deve manter uma configuração base de redes e sistemas de informação que incorpora os princípios de segurança.",
+   "verification": "Registo da configuração base aplicada nos diferentes sistemas e componentes de rede da entidade."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.SP-2",
+   "measure": "Os logs dos ativos devem ser recolhidos, guardados, protegidos e revistos regularmente. A definição da duração do armazenamento dos logs deve ter em conta a análise do risco dos sistemas e das atividades e o princípio da proporcionalidade.",
+   "verification": "Evidência técnica da recolha, armazenamento e análise regular dos logs dos sistemas da entidade."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.SP-3",
+   "measure": "A entidade deve impedir a instalação e execução de software não autorizado. A entidade deve implementar tecnologias de filtro de rede, e-mail e web.",
+   "verification": "Evidência técnica de configuração implementada para impedir a instalação e execução de software não autorizado. Evidência técnica da implementação de tecnologias de filtro de rede, e-mail e web."
+  },
+  {
+   "level": "BASICO",
+   "control": "PR.RI-1",
+   "measure": "As firewalls devem ser instaladas, configuradas e as suas regras permanentemente atualizadas em todas as redes da entidade. A entidade deve proteger a integridade da rede dos seus sistemas críticos através da incorporação da segmentação e segregação da rede. Todos os pontos de acesso a redes sem fio da entidade devem ser configurados de forma segura, geridos e monitorizados de forma a prevenir acessos não autorizados e assegurar a integridade da rede.",
+   "verification": "Evidência técnica da instalação e ativação de firewalls em todas as redes da entidade. Evidência técnica da segmentação e segregação das redes. Evidência técnica da configuração segura dos pontos de acesso a redes sem fio da entidade, da sua gestão e monitorização."
+  },
+  {
+   "level": "BASICO",
+   "control": "DE.MC-1",
+   "measure": "Devem ser corretamente configuradas, instaladas e atualizadas soluções de monitorização de tráfego da rede, nomeadamente, através de firewalls e proteção contra atividade não autorizada e potencialmente maliciosa.",
+   "verification": "Evidência técnica de instalação, configuração e atualização de soluções de monitorização de tráfego da rede e proteção contra atividade não autorizada e potencialmente maliciosa."
+  },
+  {
+   "level": "BASICO",
+   "control": "DE.MC-4",
+   "measure": "A entidade deve instalar e atualizar ferramentas de monitorização de postos cliente (endpoints) por forma a detetar atividade maliciosa",
+   "verification": "Evidência técnica da instalação de ferramentas de monitorização de postos cliente, e da sua atualização."
+  },
+  {
+   "level": "BASICO",
+   "control": "DE.MC-5",
+   "measure": "A entidade deve definir uma lista de aplicações aprovadas para uso em ativos corporativos. Todas as exceções devem ser aprovadas e documentadas. Em caso de utilização de dispositivos pessoais para fins profissionais, a entidade deve definir, na sua Política de Uso Aceitável, critérios a utilização de dispositivos pessoais no trabalho (BYOD).",
+   "verification": "Registo das aplicações aprovadas para uso em ativos corporativos. Documentação da aprovação das exceções. Registo da inclusão de critérios para a Utilização de Dispositivos Pessoais no Trabalho (BYOD) na Política de Uso Aceitável."
+  },
+  {
+   "level": "BASICO",
+   "control": "DE.AE-2",
+   "measure": "A funcionalidade de recolha de eventos de segurança dos sistemas e aplicações deve estar ativa, e esta informação deve ser analisada e preservada através de cópias de segurança, durante um período previamente definido pela entidade.",
+   "verification": "Evidência técnica da recolha sistemática de eventos. Evidência técnica da preservação da informação da análise de eventos através de cópias de segurança."
+  },
+  {
+   "level": "BASICO",
+   "control": "DE.AE-6",
+   "measure": "A entidade deve definir os limites a considerar quando um evento, conjunto de eventos ou correlação de múltiplos eventos, configura um incidente.",
+   "verification": "Registo da definição dos limites que determinam quando um evento ou correlação de múltiplos eventos configura um incidente."
+  },
+  {
+   "level": "BASICO",
+   "control": "RS.GI-1",
+   "measure": "O Plano de Resposta a Incidentes deve incluir as funções, as responsabilidades e as competências dos envolvidos e deve ser executado durante ou logo após um incidente.",
+   "verification": "Registo da inclusão das funções, responsabilidades e competências dos envolvidos no Plano de Resposta a Incidentes."
+  },
+  {
+   "level": "BASICO",
+   "control": "RS.NC-1",
+   "measure": "A entidade deve comunicar ao seu pessoal, de forma clara e simples, a ocorrência de incidentes. Os incidentes com impacto significativo devem ser notificados à autoridade competente nos termos do Regime Jurídico da Cibersegurança.",
+   "verification": "Evidência da partilha de informações quanto à ocorrência de incidentes."
+  },
+  {
+   "level": "BASICO",
+   "control": "RC.PR-1",
+   "measure": "Devem ser desenvolvidos e executados procedimentos de recuperação de incidentes, de acordo com o Plano de Resposta a Incidentes.",
+   "verification": "Registo das ações tomadas em resposta a incidentes."
+  },
+  {
+   "level": "BASICO",
+   "control": "RC.PR-3",
+   "measure": "A integridade das cópias de segurança deve ser verificada antes da sua utilização no âmbito da recuperação pós incidente.",
+   "verification": "Registo das ações tomadas em resposta a incidentes, que inclua a verificação da integridade das cópias de segurança."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.CO-1",
+   "measure": "A missão, visão, estratégia de gestão dos riscos e objetivos da entidade devem ser definidas, comunicadas e priorizadas. A entidade deve, inclusive, definir as prioridades em matéria de cibersegurança.",
+   "verification": "Registo documentado da missão, visão, estratégia de gestão do risco e objetivos no âmbito da cibersegurança e respetivas prioridades."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.CO-4",
+   "measure": "Os serviços críticos da entidade, dos quais as partes interessadas dependem, devem ser classificados, priorizados e integrados no processo de gestão dos riscos.",
+   "verification": "Registo do processo de gestão dos riscos que contempla os serviços críticos das quais as partes interessadas externas dependem, incluindo a definição de critérios para a classificação e priorização dos serviços críticos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.CO-5",
+   "measure": "A entidade deve implementar mecanismos de redundância para garantir a disponibilidade dos serviços críticos. A entidade deve definir, aprovar e implementar um Plano de Continuidade de Negócio contendo planos e tempos de resposta para a recuperação dos serviços críticos e respetivos processos.",
+   "verification": "Evidencia técnica da implementação de mecanismos de redundância que garantam a disponibilidade dos serviços críticos. Plano de Continuidade de Negócio aprovado e implementado e que contenha a definição dos tempos necessários para a recuperação de cada serviço critico e respetivos processos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.GR-1",
+   "measure": "A entidade deve definir, registar, aprovar, rever regularmente e comunicar internamente, o seu apetite e tolerância ao risco.",
+   "verification": "Registo documentado e aprovado da definição do apetite e tolerância ao risco. Registo da sua comunicação às partes interessadas internas."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.GR-2",
+   "measure": "A entidade deve garantir que os seus processos de gestão dos riscos de cibersegurança estão incluídos na estratégia transversal da gestão dos riscos da entidade.",
+   "verification": "Evidência de gestão quotidiana que demonstre a implementação das várias fases de gestão de risco da cibersegurança nos processos transversais de gestão dos riscos da entidade."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.GR-3",
+   "measure": "A entidade deve definir e comunicar às partes interessadas a sua estratégia de tratamento do risco, respeitando sempre o princípio da necessidade de saber.",
+   "verification": "Registo documentado da estratégia de tratamento do risco e da sua comunicação às partes interessadas."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.GR-4",
+   "measure": "A entidade deve estabelecer um canal de comunicação interno, para partilha de informação sobre os riscos de cibersegurança, com os órgãos de gestão, direção e administração e restantes áreas relevantes.",
+   "verification": "Canal interno de comunicação usado para a partilha de riscos de cibersegurança."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.GR-5",
+   "measure": "A entidade define uma metodologia para a gestão dos riscos de cibersegurança que permita identificar, registar, calcular, categorizar e priorizar os riscos de cibersegurança.",
+   "verification": "Registo da metodologia de gestão dos riscos de cibersegurança."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.FR-2",
+   "measure": "A entidade deve alocar recursos suficientes e proporcionais à gestão do risco de cibersegurança, às funções, responsabilidades e políticas da entidade.",
+   "verification": "Registo do planeamento das atividades em matéria de cibersegurança a curto ou médio prazo, e evidência da gestão quotidiana que demonstre a alocação dos recursos para a gestão do risco de cibersegurança."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.FR-3",
+   "measure": "As funções, responsabilidades e autoridades de cibersegurança dentro da entidade devem ser documentadas, aprovadas, comunicadas, alinhadas com as funções internas e entidades externas, e atualizadas.",
+   "verification": "Registo documentado e aprovado das funções, responsabilidades e autoridades e da sua comunicação às partes interessadas."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.FR-4",
+   "measure": "A entidade deve desenvolver e manter medidas de cibersegurança associadas à gestão dos recursos humanos, aplicável no recrutamento, durante o contrato e após o seu término.",
+   "verification": "Registo das medidas de cibersegurança para a gestão de recursos humanos, desde a entrada até à saída do pessoal."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.PP-1",
+   "measure": "A entidade deve definir, aprovar e implementar uma Política de Classificação e Gestão de Dados.",
+   "verification": "Política de Classificação e Gestão de Dados aprovada e implementada."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.PP-3",
+   "measure": "A entidade deve definir, aprovar, implementar e atualizar o Plano de Recuperação de Desastres com a devida atribuição e identificação de funções e responsabilidades.",
+   "verification": "Plano de Recuperação de Desastres aprovado implementado, e devidamente atualizado."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.CA-3",
+   "measure": "A entidade deve identificar, aprovar, gerir e manter atualizados, sempre que ocorram alterações, os riscos de cibersegurança associados à cadeia de abastecimento. A entidade deve incluir os processos de gestão dos riscos de cibersegurança da cadeia de abastecimento nos seus processos transversais de cibersegurança e de gestão dos riscos da entidade.",
+   "verification": "Registo documentado da identificação, aprovação, gestão e atualização dos riscos de cibersegurança associados à cadeia de abastecimento."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.CA-5",
+   "measure": "A entidade deve definir e integrar requisitos de cibersegurança e os meios de partilha de informação sensível nos contratos e outros acordos a definir com fornecedores.",
+   "verification": "Modelos de contratos/acordos contendo cláusulas específicas de requisitos de cibersegurança."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.CA-7",
+   "measure": "A entidade deve mitigar os riscos identificados durante o processo de avaliação do risco da cadeia de abastecimento.",
+   "verification": "Registo das medidas de mitigação aplicadas face aos riscos identificados durante o processo de avaliação do risco da cadeia de abastecimento."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "GR.CA-8",
+   "measure": "A entidade deve identificar o pessoal-chave dos fornecedores a incluir nas atividades previstas nos Plano de Resposta a Incidentes e Plano de Recuperação de Desastres.",
+   "verification": "Registo da inclusão do pessoal-chave dos fornecedores nas atividades previstas nos Plano de Resposta a Incidentes e no Plano de Recuperação de Desastres."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "ID.GA-3",
+   "measure": "A entidade deve criar diagramas de rede e sistemas que demonstrem a topologia da sua rede. A entidade deve mapear os fluxos de comunicação entre os seus sistemas internos.",
+   "verification": "Diagramas de rede e sistemas e de fluxos de comunicação internos"
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "ID.GA-7",
+   "measure": "A entidade deve definir, aprovar e implementar uma Política de Gestão do Ciclo de Vida de Ativos para garantir que são implementadas medidas necessárias para gerir a perda, má utilização, dano ou roubo de ativos. A entidade deve planear, executar e documentar a manutenção preventiva e as reparações dos componentes críticos do seu sistema, de acordo com a Política de Gestão do Ciclo de Vida de Ativos.",
+   "verification": "Política de Gestão do Ciclo de Vida de Ativos aprovada e implementada. Registo documentado do planeamento das ações de manutenção e reparações de componentes críticos dos sistemas, em conformidade com a Política de Gestão do Ciclo de Vida de Ativos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "ID.GA-8",
+   "measure": "A entidade deve garantir que os dados dos seus sistemas críticos e as informações sensíveis são destruídos de acordo com a Política de Classificação e Gestão de Dados definida e aprovada.",
+   "verification": "Registo da inclusão de medidas para a destruição dos dados dos sistemas críticos e das informações sensíveis na Política de Classificação e Gestão de Dados."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "ID.AR-1",
+   "measure": "A entidade deve aprovar e implementar uma Política de Monitorização, Identificação e Documentação das Vulnerabilidades dos seus sistemas críticos e implementar a mesma através da definição de um processo, que esteja incluído na Política.",
+   "verification": "Política de Monitorização, Identificação e Documentação das Vulnerabilidades aprovada e implementada."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "ID.AR-5",
+   "measure": "As avaliações do risco devem ser conduzidas, documentadas e atualizadas de forma contínua, com base nos critérios definidos na sua metodologia de gestão do risco.",
+   "verification": "Registo documentado da avaliação do risco e respetiva atualização, tendo por base os critérios definidos na metodologia."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "ID.AR-6",
+   "measure": "As respostas aos riscos devem ser identificadas, priorizadas, planeadas, acompanhadas e comunicadas.",
+   "verification": "Registo da identificação, priorização, planeamento, acompanhamento e comunicação das respostas aos riscos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "ID.AR-7",
+   "measure": "A entidade deve implementar processos de gestão de vulnerabilidades que incluam processamento, análise e correção de vulnerabilidades de fontes internas e externas. O processo de gestão de vulnerabilidades da entidade deve estar alinhado com a Instrução Técnica de Divulgação Coordenada de Vulnerabilidades.",
+   "verification": "Registo dos processos de gestão de vulnerabilidades que incluam processamento, análise e correção de vulnerabilidades de fontes internas e externas, o qual deve estar alinhado com a Instrução Técnica de Divulgação Coordenada de Vulnerabilidades."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "ID.MC-3",
+   "measure": "A entidade deve incluir nos seus planos e processos de gestão de cibersegurança, as melhorias derivadas da monitorização e avaliação periódicas, das medidas, controlos e processos de cibersegurança.",
+   "verification": "Registo das melhorias derivadas da monitorização e avaliação periódicas nos seus planos e processos de gestão de cibersegurança."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.GA-1",
+   "measure": "As credenciais dos sistemas devem ser desativadas após um período específico de inatividade, como determinado na Política de Gestão de Identidades, Autenticação e Controlo de Acessos, a menos que isso comprometa o funcionamento seguro dos processos críticos. Os sistemas críticos da entidade devem ser monitorizados quanto à utilização atípica de credenciais dos sistemas.",
+   "verification": "Evidência técnica da desativação de credenciais dos sistemas, após o período específico de inatividade definido de acordo com a Política de Gestão de Identidades, Autenticação e Controlo de Acessos. Registo da monitorização contínua dos sistemas críticos quanto à utilização atípica de credenciais dos sistemas."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.GA-2",
+   "measure": "A entidade deve implementar procedimentos de acordo com o estabelecido na Política de Gestão de Identidades, Autenticação e Controlo de Acessos para verificar a identidade dos utilizadores antes de emitir as credenciais que dão acesso aos sistemas da entidade.",
+   "verification": "Registo da implementação de procedimentos de verificação da identidade dos utilizadores, antes da emissão de credenciais."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.GA-3",
+   "measure": "A entidade deve realizar uma avaliação do risco das comunicações entre sistemas críticos. Como resultado da avaliação, a entidade deve aplicar mecanismos de autenticação aos utilizadores, dispositivos e outros ativos, adequados e proporcionais ao risco identificado. A entidade deve implementar autenticação multifator (MFA) nos seus sistemas críticos.",
+   "verification": "Registo da avaliação do risco das comunicações entre sistemas críticos. Evidência técnica dos mecanismos de autenticação aplicados aos utilizadores, dispositivos e outros ativos. Evidência técnica da implementação de autenticação multifator (MFA) nos sistemas críticos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.GA-5",
+   "measure": "A entidade deve implementar mecanismos para apoiar a gestão de acessos aos seus sistemas críticos, incluindo a desativação, a monitorização, a comunicação e a eliminação de contas de utilizadores. A entidade deve aplicar o princípio de segregação de funções na gestão de permissões de acesso. A entidade deve gerir, documentar e rever regularmente as atribuições de privilégios elevados a utilizadores.",
+   "verification": "Evidência técnica da implementação de mecanismos para apoiar a gestão do ciclo de vida dos acessos aos sistemas críticos. Registo da segregação de perfis de administração de ativos críticos em função da lista de papéis, funções e responsabilidades. Registo documentado da atribuição de privilégios elevados a utilizadores."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.GA-6",
+   "measure": "O acesso físico a zonas de acesso restrito da entidade deve ser monitorizado. O acesso físico a zonas de acesso restrito deve incluir medidas para situações de emergência.",
+   "verification": "Registo da monitorização do acesso físico a zonas de acesso restrito. Registo da definição de medidas para o acesso físico a zonas de acesso restrito a aplicar em situações de emergência."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.GA-7",
+   "measure": "A entidade deve definir e implementar de acordo com a Política de Gestão de Identidades, Autenticação e Controlo de Acessos, as restrições de utilização, os requisitos de ligação e as autorizações de acesso remoto ao ambiente dos sistemas críticos da entidade. As ações realizadas no âmbito de manutenções remotas devem ser monitorizadas para análise de potenciais eventos que coloquem em causa a segurança dos sistemas. Os acessos atribuídos para manutenções remotas devem ser revogados assim que deixarem de ser necessários.",
+   "verification": "Evidencia técnica da implementação de medidas de segurança para garantir que os acessos remotos ao ambiente dos sistemas críticos da entidade cumprem as restrições de utilização, os requisitos de ligação e as autorizações definidas. Evidencia técnica da monitorização das manutenções remotas, e dos acessos autorizados, atribuídos, e revogados após a conclusão da manutenção."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.FC-1",
+   "measure": "A entidade deve realizar ações de formação periódicas para que o pessoal compreenda as suas funções, responsabilidades e prioridades específicas durante um incidente de cibersegurança, incluindo quais as ações que devem seguir para responder de forma eficaz. A entidade deve incluir a sensibilização e a comunicação de ameaças internas na sua formação em cibersegurança, de forma a ajudar o pessoal a reconhecer e responder a potenciais ameaças internas.",
+   "verification": "Registo documentado da participação periódica do pessoal em ações de formação em matérias de cibersegurança."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.FC-2",
+   "measure": "A entidade deve definir, implementar e atualizar periodicamente um plano estruturado de ações de formação em matéria de cibersegurança para o pessoal com funções especializadas em cibersegurança.",
+   "verification": "Registo documentado da definição do Plano de sensibilização e formação para pessoal com funções especializadas em cibersegurança, e da respetiva execução do mesmo."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.SD-1",
+   "measure": "A entidade deve implementar controlos de verificação da integridade da informação, do software e firmware para detetar alterações não autorizadas aos dados por si armazenados. A restrição da utilização de suportes de armazenamento amovíveis deve ser assegurada em conformidade com a Política de Uso Aceitável.",
+   "verification": "Evidência técnica da implementação de controlos de verificação da integridade da informação do software e firmware. Evidência técnica da configuração da restrição da utilização de suportes de armazenamento amovíveis."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.SD-5",
+   "measure": "Deve ser definida, aprovada e implementada uma Política de Cópias de Segurança que inclua regras internas formais para a realização das cópias de segurança. A entidade deve verificar e testar regularmente a disponibilidade e integridade das cópias de segurança, de forma independente ao ambiente protegido. Deve ser definido e implementado um esquema de redundância aplicado às cópias de segurança da entidade. As cópias de segurança devem ser mantidas em locais distintos e protegidas segundo os mesmos mecanismos de segurança.",
+   "verification": "Política de Cópias de Segurança aprovada e implementada. Evidência técnica da verificação e de testes regulares, de acordo com a periodicidade definida na Política de Cópias de Segurança, da integridade das cópias de segurança. Evidência técnica da implementação de um esquema de redundância das cópias de segurança, e seu armazenamento em local distinto e protegido."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.SP-1",
+   "measure": "A entidade deve desenvolver, documentar e manter atualizada uma configuração base de segurança das suas redes e sistemas de informação.",
+   "verification": "Evidencia técnica das configurações base de segurança das redes e sistemas de informação."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.SP-2",
+   "measure": "Os logs dos ativos devem ser sincronizados utilizando uma fonte interna de relógio sincronizada com uma fonte de relógio oficial.",
+   "verification": "Evidencia técnica da sincronização temporal dos logs dos ativos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.SP-4",
+   "measure": "O ciclo de vida de desenvolvimento de sistemas e aplicações deve incorporar o princípio de segurança por defeito e princípio de segurança desde a conceção. Em caso de alterações e exceções durante o desenvolvimento de software a entidade deve efetuar uma análise do impacto na segurança, num ambiente de teste separado, antes da implementação em produção.",
+   "verification": "Evidência técnica da aplicação dos princípios de segurança aplicadas ao ciclo de vida de desenvolvimento de sistemas e aplicações. Registos da gestão de alterações aplicável ao desenvolvimento de software."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.RI-1",
+   "measure": "A integridade da rede dos sistemas críticos deve ser protegida através da identificação, documentação e controlo das ligações entre os componentes do sistema e da limitação das ligações externas aos sistemas críticos da entidade. A entidade deve monitorizar e controlar as ligações e comunicações nos limites externos e nos principais limites internos dos seus sistemas críticos, implementando dispositivos e tecnologias de proteção.",
+   "verification": "Diagrama de redes da entidade com referência à sua segmentação dos sistemas críticos. Demonstração das configurações para bloqueio de ligações não autorizadas aos sistemas críticos. Evidência técnica da monitorização de rede das ligações e comunicações aos sistemas críticos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.RI-2",
+   "measure": "O(s) ambiente(s) de desenvolvimento e teste deve(m) ser isolado(s) do ambiente de produção.",
+   "verification": "Evidência técnica da separação de ambientes de teste e de produção."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.RI-4",
+   "measure": "A entidade deve garantir a implementação de controlos adequados para responder em tempo útil a eventuais disrupções às normais operações, em conformidade com o Plano de Continuidade de Negócios estabelecido. A entidade deve garantir a existência de mecanismos que garantam a disponibilidade dos seus sistemas críticos, através de soluções de balanceamento de carga e redundâncias dos sistemas.",
+   "verification": "Evidência técnica da implementação de controlos adequados que permitam a resposta a disrupções de acordo com o Plano de Continuidade de Negócio. Evidência técnica da implementação de redundâncias técnicas nos sistemas críticos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "PR.RI-5",
+   "measure": "A entidade deve planear e disponibilizar a capacidade adequada dos recursos que processam o volume normal, atual e futuro, de informação dos sistemas críticos da entidade, redes, telecomunicações e armazenamento de dados.",
+   "verification": "Registo do planeamento da capacidade dos recursos para o processamento de informações dos sistemas críticos, redes, telecomunicações e armazenamento de dados."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "DE.MC-1",
+   "measure": "A entidade deve monitorizar, identificar e bloquear comunicações, locais e remotas, não autorizadas às suas redes e sistemas críticos e remover conteúdo malicioso.",
+   "verification": "Evidência da monitorização, identificação e bloqueio de comunicações não autorizadas e conteúdo/ações malicioso/ maliciosas."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "DE.MC-2",
+   "measure": "A entidade deve monitorizar o ambiente físico para identificar eventos potencialmente adversos.",
+   "verification": "Evidência técnica da monitorização do ambiente físico."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "DE.MC-5",
+   "measure": "A entidade deve incluir requisitos para a utilização de dispositivos móveis corporativos na sua Política de Uso Aceitável e monitorizar o cumprimento dos mesmos, nomeadamente no processo de gestão de eventos.",
+   "verification": "Registo documentado de inclusão na Política de Uso Aceitável de requisitos para a utilização de dispositivos móveis corporativos e registo da monitorização do cumprimento destes requisitos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "DE.MC-6",
+   "measure": "Todas as ligações aos sistemas, aplicações ou infraestrutura da entidade, efetuadas por fornecedores ou qualquer entidade externa, devem ser monitorizadas e protegidas por forma a detetar eventos potencialmente adversos. A entidade deve garantir a contínua conformidade dos prestadores de serviços com as suas políticas e procedimentos e com os requisitos de segurança previamente definidos em contratos ou acordos.",
+   "verification": "Registo da monitorização de todas as ligações aos sistemas, aplicações ou infraestrutura da entidade, efetuadas por fornecedores ou qualquer entidade externa. Registo da avaliação periódica dos prestadores de serviços com acesso às redes e sistemas da entidade por forma a garantir o cumprimento dos requisitos de segurança previamente definidos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "DE.MC-7",
+   "measure": "O hardware, software, ambientes em produção e respetivos dados devem ser monitorizados para detetar eventos potencialmente adversos.",
+   "verification": "Evidência técnica da recolha de eventos potencialmente adversos."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "DE.AE-1",
+   "measure": "A entidade deve analisar a informação recolhida sobre os eventos detetados para filtrar eventos com impacto potencialmente relevante e identificar respetivas origens, alvos e métodos de ataque.",
+   "verification": "Evidência técnica da análise da informação sobre os eventos detetados."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "DE.AE-4",
+   "measure": "As informações sobre eventos adversos devem ser disponibilizadas ao pessoal autorizado e configuradas nos sistemas relevantes para a devida deteção, investigação e resposta.",
+   "verification": "Registo da disponibilização da informação sobre eventos adversos ao pessoal autorizado."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RS.GI-1",
+   "measure": "As ações de resposta a incidentes devem ser coordenadas com as partes interessadas definidas no Plano de Resposta a Incidentes.",
+   "verification": "Registo documentado do planeamento e atualização dos processos de resposta a incidentes que incluam requisitos para escalonamento."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RS.GI-2",
+   "measure": "As notificações de incidentes devem ser triadas e validadas de acordo com o Plano de Resposta a Incidentes da entidade.",
+   "verification": "Registo da triagem e validação das notificações de incidentes."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RS.GI-3",
+   "measure": "A entidade deve garantir que os incidentes de cibersegurança são categorizados de acordo com o nível de gravidade e impacto, e com os critérios de avaliação incluídos no Plano de Resposta a Incidentes. A entidade deve utilizar uma taxonomia de categorização de incidentes.",
+   "verification": "Registo da categorização de incidentes e a sua classificação, de acordo com a taxonomia de categorização de incidentes."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RS.GI-5",
+   "measure": "Os critérios para iniciar a recuperação de incidentes devem estar definidos e ser aplicados.",
+   "verification": "Registo de critérios e evidência da sua aplicação na fase inicial da recuperação de incidentes."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RS.NC-1",
+   "measure": "A entidade deve partilhar informação sobre incidentes com as partes interessadas externas relevantes dentro do prazo estabelecido no seu Plano de Resposta a Incidentes.",
+   "verification": "Registo da partilha de informações sobre incidentes com as partes interessadas externas relevantes."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RS.MI-1",
+   "measure": "A entidade deve conter e resolver os incidentes. As decisões de não contenção e não resolução de incidentes devem ser documentadas.",
+   "verification": "Evidência dos processos de contenção de incidentes. Registo de decisões tomadas durante o processo de resposta."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RC.PR-5",
+   "measure": "A integridade dos ativos restaurados deve ser verificada, os sistemas e serviços devem ser recuperados e o seu estado de normal funcionamento deve ser confirmado.",
+   "verification": "Registo do processo de verificação da integridade dos ativos, recuperação de sistemas e serviços e confirmação do normal estado de funcionamento."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RC.PR-6",
+   "measure": "O fim da recuperação do incidente deve ser documentado e declarado com base em critérios prédefinidos.",
+   "verification": "Registo da definição de critérios para a declaração do fim da recuperação do incidente e evidência da sua implementação."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RC.CO-1",
+   "measure": "As atividades de recuperação e os progressos no restauro do normal funcionamento dos sistemas e aplicações da entidade, devem ser comunicados às partes interessadas internas e externas.",
+   "verification": "Registo da comunicação das atividades de recuperação e progresso do restauro, às partes interessadas, internas e externas."
+  },
+  {
+   "level": "SUBSTANCIAL",
+   "control": "RC.CO-2",
+   "measure": "As atualizações públicas sobre a recuperação do incidente devem ser partilhadas utilizando métodos de comunicação definidos e aprovados pela entidade.",
+   "verification": "Registo dos procedimentos para a comunicação de atualizações públicas sobre a recuperação de incidentes."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.CO-5",
+   "measure": "O Plano de Continuidade de Negócios deve ser testado.",
+   "verification": "Evidência da execução de testes ao Plano de Continuidade de Negócio."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.GR-5",
+   "measure": "A entidade define, aprova e implementa uma Política de Gestão dos Riscos de Cibersegurança.",
+   "verification": "Política de Gestão dos Riscos de Cibersegurança aprovada e implementada."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.SP-2",
+   "measure": "A estratégia de gestão dos riscos de cibersegurança deve ser revista regularmente e adaptada para garantir a cobertura dos requisitos e riscos organizacionais.",
+   "verification": "Evidência de que a entidade tem atualizado o quadro de ameaças e que revê e adapta a estratégia de gestão dos riscos em conformidade."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.SP-3",
+   "measure": "Devem ser definidos e implementados mecanismos de avaliação do desempenho da gestão dos riscos de cibersegurança.",
+   "verification": "Registo da definição de mecanismos para avaliar o desempenho da gestão dos riscos de cibersegurança."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.CA-1",
+   "measure": "A entidade deve definir, aprovar, implementar, rever e atualizar a Política de Gestão de Riscos da Cadeia de Abastecimento e o respetivo procedimento.",
+   "verification": "Política e procedimento de Gestão de Riscos da Cadeia de Abastecimento aprovados, implementados e atualizados."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.CA-5",
+   "measure": "Os contratos e outros acordos com fornecedores devem integrar disposições legais que permitam a avaliação contínua da cibersegurança dos fornecedores e a correção de eventuais falhas identificadas.",
+   "verification": "Modelos de contratos/acordos contendo cláusulas específicas que permitam a avaliação contínua da cibersegurança dos fornecedores e a correção de eventuais falhas identificadas."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.CA-6",
+   "measure": "A entidade deve, antes de estabelecer relações contratuais com fornecedores, conduzir, sempre que possível, processos de devida diligência, com o objetivo de minimizar a sua exposição ao risco.",
+   "verification": "Registo dos processos de devida diligência realizados antes da contratação."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.CA-7",
+   "measure": "A entidade deve realizar avaliações da cibersegurança dos seus fornecedores em conformidade com o nível de exigência requerido.",
+   "verification": "Registo da avaliação de cibersegurança dos fornecedores em conformidade com o nível de exigência requerido, nomeadamente: Certificados válidos no âmbito do Selo de Maturidade Digital; Relatórios de auditorias realizadas; Resultados de testes realizados no âmbito da cibersegurança."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "GR.CA-8",
+   "measure": "A entidade deve incluir o pessoal-chave dos fornecedores nos seus exercícios e testes dos Plano de Resposta a Incidentes e Plano de Recuperação de Desastres.",
+   "verification": "Registo de testes e exercícios ao Plano de Resposta a Incidentes e Plano de Recuperação de Desastres com a inclusão do pessoalchave dos fornecedores."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.GA-1",
+   "measure": "A entidade deve utilizar ferramentas de suporte à gestão de equipamentos e os demais recursos físicos.",
+   "verification": "Evidência técnica da ferramenta de inventariação e de suporte à gestão de equipamentos e os demais recursos físicos."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.GA-2",
+   "measure": "A entidade deve utilizar ferramentas ou aplicações de suporte à gestão de recursos lógicos.",
+   "verification": "Evidência técnica da ferramenta de inventariação e de suporte à gestão de recursos lógicos."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.GA-3",
+   "measure": "A entidade deve mapear os fluxos de comunicação externos, e os mesmos devem ser documentados, devidamente aprovados e atualizados.",
+   "verification": "Diagramas de rede e sistemas e de fluxos de comunicação externos aprovados e atualizados."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.GA-6",
+   "measure": "Os dados e respetivos metadados que a entidade trata devem ser identificados e classificados de acordo com a Política de Classificação e Gestão de Dados.",
+   "verification": "Registo da identificação e classificação dos dados e respetivos metadados, de acordo com a Política de Classificação e Gestão de Dados."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.GA-8",
+   "measure": "Os processos de sanitização, físicos e digitais, devem ser documentados e testados, para garantir a eficácia da destruição da informação.",
+   "verification": "Registo do processo de sanitização e dos testes realizados."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.GA-9",
+   "measure": "A entidade deve estabelecer regras internas para a gestão de alterações, incluindo processos de avaliação e aprovação prévia de alterações. As alterações devem ser testadas e validadas antes da sua implementação nos sistemas operacionais. A entidade deve garantir a atualização dos seus procedimentos de forma a acompanhar as alterações efetuadas.",
+   "verification": "Registo do processo documentado de gestão de alterações que inclua, pelo menos, a avaliação e aprovação prévia das regras para a realização de alterações. Registo do resultado dos testes e da validação às alterações efetuadas antes da sua implementação em produção. Evidência de uma gestão do quotidiano que reflita atualizações de procedimentos quando existam alterações."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.AR-1",
+   "measure": "A entidade deve utilizar ferramentas de identificação e monitorização contínua das vulnerabilidades dos seus ativos. A entidade deve realizar testes de intrusão regulares.",
+   "verification": "Evidência técnica de ferramentas de identificação e monitorização contínua das vulnerabilidades. Registo do resultado da realização regular de testes de intrusão."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.AR-6",
+   "measure": "A entidade deve incluir na sua estratégia de tratamento dos riscos um plano de monitorização, revisão e melhoria contínua das respostas aos riscos.",
+   "verification": "Registo da inclusão de um plano de monitorização, revisão e melhoria contínua, na estratégia de tratamento dos riscos."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.AR-7",
+   "measure": "As vulnerabilidades registadas devem ser analisadas e avaliadas sistematicamente. A entidade deve implementar mecanismos automatizados, para divulgar e acompanhar os esforços de correção de vulnerabilidades, recolhidas de fontes internas e externas, para as principais partes interessadas.",
+   "verification": "Registo do resultado da análise e avaliação das vulnerabilidades identificadas. Evidência técnica da implementação de mecanismos automatizados para a divulgação e acompanhamento dos esforços de correção de vulnerabilidades."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "ID.MC-2",
+   "measure": "Os testes e exercícios de cibersegurança devem ser utilizados para identificar pontos de melhoria dos processos da entidade. A entidade deve realizar testes com partes interessadas.",
+   "verification": "Registo da realização de testes e exercícios de cibersegurança, incluindo os efetuados com partes interessadas."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.GA-1",
+   "measure": "As identidades e credenciais dos dispositivos, serviços e utilizadores devem ser geridas através de mecanismos automatizados. A entidade deve aplicar autenticação segura nas suas transações entre sistemas críticos, nomeadamente, a autenticação multifator (MFA), certificados criptográficos, tokens e chaves criptográficas.",
+   "verification": "Evidência técnica de mecanismos automatizados de suporte à gestão de identidades e credenciais dos dispositivos, serviços e utilizadores. Evidência técnica da aplicação de autenticação segura nas transações entre sistemas críticos."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.GA-2",
+   "measure": "A entidade deve garantir a utilização de credenciais únicas associadas a cada utilizador, dispositivo e processo que interaja com os sistemas críticos da entidade. A entidade deve garantir que todas as exceções estão documentadas e devidamente aprovadas.",
+   "verification": "Evidência técnica da atribuição de credenciais únicas para cada utilizador, dispositivo ou processo que interaja com sistemas críticos da entidade. Registo documentado das exceções à Política de Gestão de Identidades, Autenticação e Controlo de Acessos e a sua respetiva aprovação."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.GA-3",
+   "measure": "A comunicação entre os sistemas da entidade e os sistemas externos (como os de parceiros, fornecedores ou prestadores de serviços, incluindo, serviços de computação em nuvem) deve ser enquadrada num acordo entre as entidades participantes. A entidade deve implementar autenticação multifator (MFA) em todos os seus dispositivos e outros ativos de sistemas de informação, quando estes o permitam.",
+   "verification": "Modelos de acordos entre a entidade e terceiros para comunicação entre sistemas. Evidência técnica da implementação de autenticação multifator (MFA) em todos os seus dispositivos e outros ativos de sistemas de informação, quando possível."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.GA-4",
+   "measure": "As afirmações de identidade devem ser protegidas, transmitidas e verificadas.",
+   "verification": "Evidência técnica da proteção, transmissão e verificação das afirmações de identidade."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.GA-5",
+   "measure": "A entidade deve monitorizar o contexto em que ocorre a autenticação de utilizadores, e identificar os acessos realizados através de dispositivos, localizações e horários não habituais. A entidade deve monitorizar as atividades realizadas por utilizadores com privilégios elevados.",
+   "verification": "Evidência técnica da aplicação de restrições e monitorização ativa do contexto em que ocorre a autenticação de utilizadores. Evidência técnica da monitorização das atividades realizadas por utilizadores com privilégios elevados."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.GA-6",
+   "measure": "Os ativos alojados nas zonas de acesso restrito devem ser fisicamente protegidos.",
+   "verification": "Evidência técnica da implementação de proteções físicas aos ativos alojados nas zonas críticas."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.GA-7",
+   "measure": "O acesso remoto aos sistemas críticos da entidade deve ser monitorizado. O acesso remoto deve ser realizado através de canais seguros, utilizando mecanismos de encriptação forte e protocolos seguros aprovados internamente, sendo que o mesmo se aplica a ações de manutenção remota.",
+   "verification": "Evidencia técnica da implementação de canais seguros para acesso remoto (incluindo ações de manutenção). Evidência técnica da recolha e análise dos registos de atividades dos utilizadores em formato remoto aquando do seu acesso aos sistemas críticos da entidade."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.FC-1",
+   "measure": "A entidade deve definir e implementar indicadores para avaliar a eficácia das ações de sensibilização e formação. A entidade deve aplicar os resultados dos indicadores recolhidos, nos seus processos de melhoria contínua.",
+   "verification": "Registo da definição dos indicadores para avaliar a eficácia das ações de sensibilização e formação, e recolha dos resultados dos mesmos com a respetiva integração em processos de melhoria continua."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.SD-1",
+   "measure": "A entidade protege as informações dos seus sistemas críticos, consideradas críticas/sensíveis, enquanto estiverem armazenadas, utilizando mecanismos criptográficos.",
+   "verification": "Evidência técnica da implementação de controlos de segurança, e de mecanismos criptográficos, para proteção da informação armazenada nos sistemas críticos e que seja considerada crítica/sensível."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.SD-2",
+   "measure": "A entidade deve implementar controlos de segurança que garantam a confidencialidade e integridade da informação em trânsito, consoante a sua classificação, para todos os fluxos de dados e interfaces de comunicação para o exterior, de acordo com a Política de Classificação e Gestão de Dados, incluindo quando há recurso a suportes de armazenamento amovíveis. Qualquer exceção à política deve ser devidamente registada.",
+   "verification": "Evidência técnica da implementação dos controlos de segurança para proteção dos dados em trânsito, de acordo com a classificação, e em conformidade com a Política de Classificação e Gestão de Dados, inclusive nos fluxos de dados e interfaces de comunicação para o exterior."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.SD-3",
+   "measure": "A entidade deve adotar controlos de segurança adequados para monitorizar os seus sistemas críticos nas fronteiras externas e nos pontos críticos internos, para evitar acessos e atividades não autorizadas, incluindo exfiltração de dados.",
+   "verification": "Evidência técnica da implementação de controlos de segurança adequados para monitorizar os sistemas críticos nas fronteiras externas e nos pontos críticos internos, para evitar acessos e atividades não autorizadas, incluindo exfiltração de dados."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.SD-4",
+   "measure": "A entidade deve implementar controlos de segurança para proteger os seus sistemas críticos ou limitar o impacto de ataques de negação de serviço.",
+   "verification": "Evidência técnica da implementação de controlos de segurança para proteger os sistemas críticos ou limitar o impacto de ataques de negação de serviço."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.SD-5",
+   "measure": "O processo de verificação das cópias de segurança deve ser implementado em conformidade com os restantes processos, políticas e planos em matéria de cibersegurança da entidade (nomeadamente, o Plano de Continuidade de Negócio e o Plano de Resposta a Incidentes). As cópias de segurança dos sistemas críticos, nomeadamente, de sistemas operativos, configurações e aplicações, devem ser separadas das cópias de segurança de informações críticas.",
+   "verification": "Registo de um processo de verificação das cópias de segurança em conformidade com os restantes procedimentos, planos e políticas da entidade. Evidência técnica do armazenamento em locais separados, das cópias de segurança dos sistemas críticos e das informações críticas."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.SP-1",
+   "measure": "A entidade deve configurar os seus sistemas críticos com base no princípio de funcionalidades mínimas e desativar todos os protocolos, portos e serviços desnecessários. A entidade deve implementar controlos de segurança que prevejam os princípios de “deny-all” e “permit by exception”.",
+   "verification": "Evidência técnica da aplicação do princípio da funcionalidade mínima e desativação de todos os protocolos, portos e serviços desnecessários, aquando da configuração das redes e sistemas da entidade. Evidência técnica da implementação de controlos alinhados com os princípios de segurança de “denyall” e “permit by exception”."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.SP-2",
+   "measure": "A entidade deve assegurar que as falhas no processamento de logs nos seus sistemas geram alertas. A capacidade de retenção e registo de logs deve ser revista periodicamente e ampliada sempre que necessário. Os logs gerados por sistemas críticos devem ser armazenados em sistema autónomo.",
+   "verification": "Evidência técnica de alarmística para situações de falha de processamento de logs. Evidência técnica do armazenamento de logs gerados por sistemas críticos em sistema autónomo."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.SP-4",
+   "measure": "Ao longo do ciclo de vida do desenvolvimento de software as práticas de desenvolvimento seguro devem ser integradas e o seu desempenho monitorizado.",
+   "verification": "Registo dos testes de qualidade de software, respetivas conclusões e acompanhamento da devida integração dos critérios de segurança definidos."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.RI-1",
+   "measure": "A entidade deve implementar servidores proxy autenticados para o tráfego de comunicações definido entre os sistemas críticos da entidade e as redes externas. A entidade deve implementar controlos de segurança e de tolerância a falhas em dispositivos e tecnologias de proteção. A entidade deve controlar os fluxos de dados dos seus sistemas críticos.",
+   "verification": "Evidência técnica da implementação de servidores proxy para a comunicação entre os sistemas críticos e redes externas. Evidência técnica da implementação de controlos de segurança para a tolerância a falhas dos dispositivos e tecnologias de proteção. Evidência técnica da monitorização dos fluxos de dados dos sistemas críticos."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "PR.RI-3",
+   "measure": "A entidade deve implementar dispositivos de deteção de incêndios que se ativam e notificam automaticamente o pessoal indicado em caso de incêndio. A entidade deve testar periodicamente a eficácia dos controlos de segurança aplicados aos ambientes físicos.",
+   "verification": "Evidência técnica da implementação de dispositivos de deteção contra ameaças naturais e registo da realização periódica de testes."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "DE.MC-1",
+   "measure": "A entidade deve monitorizar os seus sistemas críticos de forma contínua para detetar eventos e indicadores de potenciais incidentes e automaticamente acionar mecanismos de resposta.",
+   "verification": "Registo de monitorização contínua dos sistemas críticos quanto a potenciais incidentes."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "DE.MC-2",
+   "measure": "Para além da monitorização do acesso físico às instalações, a entidade deve monitorizar o acesso físico aos seus sistemas e dispositivos críticos, com alarmes de intrusão física, equipamento de vigilância e equipas de monitorização independentes.",
+   "verification": "Evidência técnica da implementação de alarmes de intrusão física e equipamento de vigilância no acesso físico aos sistemas e dispositivos críticos. Registo de monitorização do acesso físico por equipas independentes."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "DE.MC-5",
+   "measure": "A entidade deve gerir a instalação e suporte de software numa ferramenta centralizada. A entidade deve criar alarmística relativamente à instalação de software indevido e integrar o processo de alarmística na gestão de incidentes.",
+   "verification": "Evidência técnica da ferramenta centralizada de suporte de software. Evidência técnica de alarmística relativamente à instalação de software indevido e integração deste processo de gestão de incidentes."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "DE.MC-7",
+   "measure": "A entidade deve efetuar verificações da integridade do hardware dos seus sistemas críticos para detetar eventuais adulterações. A deteção de adulterações do hardware dos sistemas críticos deve ser incluída no Plano de Resposta a Incidentes. A entidade deve implementar um sistema de deteção e alerta de eventos de segurança, que permita identificar falsos positivos, com vista a uma melhor deteção e bloqueio de código ou atividades maliciosas.",
+   "verification": "Evidência técnica da monitorização de integridade de hardware dos sistemas críticos. Registo da inclusão da deteção de adulteração de hardware dos sistemas críticos no Plano de Resposta a Incidentes. Evidência técnica da implementação de sistemas de deteção de falsos positivos na deteção e bloqueio de código e atividades maliciosas."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "DE.AE-1",
+   "measure": "A entidade deve implementar um sistema automatizado para agregação, correlação e análise dos eventos de segurança detetados.",
+   "verification": "Evidência técnica da implementação de sistemas automatizados para agregação, correlação e análise dos eventos de segurança detetados."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "DE.AE-2",
+   "measure": "O sistema automatizado para agregação, correlação e análise de eventos de segurança da entidade deve considerar, para os eventos dos ativos críticos, as diversas fontes e sensores existentes. O sistema automatizado para agregação, correlação e análise de eventos de segurança da entidade deve integrar informação relativa a rastreamentos de vulnerabilidades e estatísticas de performance dos sistemas e aplicações.",
+   "verification": "Registo da integração de toda a informação proveniente das diversas fontes e sensores existentes (incluindo rastreamentos de vulnerabilidades e estatísticas de performance dos sistemas e aplicações) para a agregação, correlação e análise dos eventos de segurança dos ativos críticos da entidade."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "DE.AE-3",
+   "measure": "Os potenciais impactos dos eventos de segurança detetados no normal funcionamento da entidade, nas operações, nos ativos ou nas pessoas devem ser tidos em conta durante o processo de gestão dos riscos.",
+   "verification": "Registo documentado da revisão do processo de gestão dos riscos tendo em o impacto dos eventos de segurança detetados."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "RS.GI-3",
+   "measure": "O Plano de Resposta a Incidentes deve descrever os procedimentos de resposta para os diferentes tipos de incidente definidos na taxonomia de categorização de incidentes. Devem ser utilizadas ferramentas automatizadas para apoiar na investigação e a avaliação do impacto de incidentes previamente validados.",
+   "verification": "Registo documentado da inclusão de procedimentos de resposta a diferentes tipos de incidente, no Plano de Resposta a Incidentes. Evidência técnica da implementação de ferramentas automatizadas de apoio à investigação e avaliação do impacto de incidentes."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "RS.AI-1",
+   "measure": "A entidade deve realizar análises forenses dos artefactos recolhidos para determinar a causa raiz do incidente. A entidade deve garantir a existência de mecanismos ondemand, internos ou externos para a realização de análises forenses.",
+   "verification": "Registo documentado da realização de análises forenses."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "RS.AI-2",
+   "measure": "As ações realizadas durante uma investigação devem ser registadas e a integridade e a proveniência dos registos devem ser preservadas.",
+   "verification": "Registo documentado das ações realizadas durante a investigação dos incidentes."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "RS.AI-3",
+   "measure": "Os dados e metadados dos incidentes devem ser recolhidos e armazenados e a sua autenticidade, exatidão e rastreabilidade são protegidas.",
+   "verification": "Evidência do armazenamento dos dados e metadados dos incidentes e da implementação de mecanismos que garantam a preservação da integridade e proveniência dos mesmos."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "RS.AI-4",
+   "measure": "O resultado da análise de incidentes deve ser considerado na avaliação de impacto do incidente em causa.",
+   "verification": "Registo da inclusão dos resultados da análise das investigações realizadas, na avaliação de impacto do incidente."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "RS.MI-2",
+   "measure": "O Plano de Resposta a Incidentes deve conter critérios que permitam declarar a conclusão da resolução do incidente.",
+   "verification": "Registo da inclusão de critérios para declarar a conclusão da resolução do incidente no Plano de Resposta a Incidentes."
+  },
+  {
+   "level": "ELEVADO",
+   "control": "RC.CO-2",
+   "measure": "A entidade deve implementar uma estratégia de comunicação de crise para mitigar os impactos negativos durante uma crise. ANEXO IV Definição Autenticação Multi-fator Informação e Comunicação. Infrastructure-Infraestrutura de Desktop Virtual Network — Rede privada virtual.",
+   "verification": "Registo documentado da estratégia de comunicação para situações de crise."
+  }
+ ]
+}

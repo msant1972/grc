@@ -225,6 +225,13 @@ export class FrameworksService {
     };
   }
 
+  /** Garante o referencial no âmbito da entidade (idempotente; ignora se o catálogo não o tem). */
+  async ensureActive(orgId: string, code: string) {
+    const fw = (await this.catalog.frameworks()).find((f) => f.code === code);
+    if (!fw || (await this.scopeRow(orgId, code))) return;
+    await this.activate(orgId, { framework: code });
+  }
+
   /** Ativação automática (secção 4.1): RGPD em todas as entidades; NIS2 quando o enquadramento é ESSENTIAL/IMPORTANT. */
   async ensureDefaults(orgId: string, nis2Classification: string | null) {
     const wanted = ['GDPR'];

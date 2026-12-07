@@ -57,13 +57,13 @@ async function isoControlId(k: keyof FixtureIds['org'], code: string): Promise<s
 }
 
 describe('Catálogo multi-referencial', () => {
-  it('lista os 4 referenciais com o pivô ISO 27001 (25 cláusulas + 93 controlos)', async () => {
+  it('lista os 6 referenciais com o pivô ISO 27001 (25 cláusulas + 93 controlos)', async () => {
     const res = await api()
       .get('/api/v1/frameworks')
       .set(await auth('aOwner'))
       .expect(200);
     const byCode = Object.fromEntries(res.body.map((f: { code: string }) => [f.code, f]));
-    expect(Object.keys(byCode).sort()).toEqual(['GDPR', 'ISO27001_2022', 'NIS2', 'SOC2_TSC_2017']);
+    expect(Object.keys(byCode).sort()).toEqual(['DORA', 'GDPR', 'ISO27001_2022', 'NIS2', 'QNRCS', 'SOC2_TSC_2017']);
     expect(byCode.ISO27001_2022).toMatchObject({ isPivot: true, requirements: 118, mappingVersion: null });
     expect(byCode.NIS2).toMatchObject({ isPivot: false, mappingVersion: '1.0' });
   });
@@ -78,7 +78,7 @@ describe('Catálogo multi-referencial', () => {
       expect.objectContaining({ targetCode: 'A.8.24', strength: 'FULL', version: '1.0', isActive: true }),
     ]);
     await api()
-      .get('/api/v1/frameworks/DORA/controls')
+      .get('/api/v1/frameworks/XPTO/controls')
       .set(await auth('aCiso'))
       .expect(404);
   });

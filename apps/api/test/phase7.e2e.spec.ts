@@ -211,7 +211,7 @@ describe('Heatmaps e histórico', () => {
     expect(de.body.columns.map((c: { id: string }) => c.id)).toContain(ids.org.A);
     expect(de.body.cells.length).toBe(de.body.rows.length);
     const fe = await api().get(org('H', '/heatmaps/framework-entity')).set(h);
-    expect(fe.body.rows.length).toBe(4);
+    expect(fe.body.rows.length).toBe(6);
     const colA = fe.body.columns.findIndex((c: { id: string }) => c.id === ids.org.A);
     const isoRow = fe.body.rows.findIndex((r: { code: string }) => r.code === 'ISO27001_2022');
     expect(fe.body.cells[isoRow][colA].inScope).toBe(true);
@@ -222,7 +222,7 @@ describe('Heatmaps e histórico', () => {
     expect(cs.body.groups.flatMap((g: { items: unknown[] }) => g.items).length).toBeGreaterThan(90);
     const cov = await api().get(org('A', '/heatmaps/coverage')).set(a);
     expect(cov.status).toBe(200);
-    expect(cov.body.cells[0]).toHaveLength(4);
+    expect(cov.body.cells[0]).toHaveLength(6);
     const dt = await api().get(org('A', '/heatmaps/domain-time?framework=ISO27001_2022&months=6')).set(a);
     expect(dt.body.columns).toHaveLength(6);
     // Sem permissão de grupo, só a entidade ativa.

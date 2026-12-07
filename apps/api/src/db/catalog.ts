@@ -63,9 +63,26 @@ export const MappingFile = z.strictObject({
 });
 export type MappingFile = z.infer<typeof MappingFile>;
 
+/** Medidas mínimas por nível de conformidade (ex.: Anexo III do QNRCS). Níveis cumulativos. */
+export const LEVELS = ['BASICO', 'SUBSTANCIAL', 'ELEVADO'] as const;
+export const MeasuresFile = z.strictObject({
+  framework: code,
+  version: z.string().min(1).max(50),
+  measures: z.array(
+    z.strictObject({
+      level: z.enum(LEVELS),
+      control: code,
+      measure: z.string().min(1),
+      verification: z.string().min(1),
+    }),
+  ),
+});
+export type MeasuresFile = z.infer<typeof MeasuresFile>;
+
 export interface Catalog {
   frameworks: FrameworkFile[];
   mappings: MappingFile[];
+  measures: MeasuresFile[];
 }
 
 function readJsonDir<T>(dir: string, schema: z.ZodType<T>): T[] {
@@ -88,6 +105,7 @@ export function loadCatalog(dir = CATALOG_DIR): Catalog {
   const catalog = {
     frameworks: readJsonDir(join(dir, 'frameworks'), FrameworkFile),
     mappings: readJsonDir(join(dir, 'mappings'), MappingFile),
+    measures: readJsonDir(join(dir, 'measures'), MeasuresFile),
   };
   validateCatalog(catalog);
   return catalog;
@@ -136,6 +154,21 @@ export function validateCatalog(c: Catalog): void {
         if (!tgtCodes.has(t)) errors.push(`${m.source}/${row.source}: controlo pivô inexistente ${t}`);
     }
   }
+  for (const m of c.measures) {
+    const fw = byCode.get(m.framework);
+    if (!fw) {
+      errors.push(`Medidas: referencial inexistente ${m.framework}`);
+      continue;
+    }
+    const codes = new Set(fw.controls.map((x) => x.code));
+    const seen = new Set<string>();
+    for (const row of m.measures) {
+      if (!codes.has(row.control)) errors.push(`Medidas ${m.framework}: controlo inexistente ${row.control}`);
+      const k = `${row.control}|${row.level}`;
+      if (seen.has(k)) errors.push(`Medidas ${m.framework}: ${row.control} repetido no nível ${row.level}`);
+      seen.add(k);
+    }
+  }
   if (errors.length) throw new Error(`Catálogo inválido:\n - ${errors.join('\n - ')}`);
 }
 
@@ -143,6 +176,7 @@ export interface ImportSummary {
   frameworks: number;
   controls: number;
   mappings: number;
+  measures: number;
 }
 
 /** Importa o catálogo. Deve correr numa transação com privilégios de escrita no catálogo (vciso_system). */
@@ -150,7 +184,7 @@ export async function importCatalog(
   db: ClientBase,
   catalog: Catalog = loadCatalog(),
 ): Promise<ImportSummary> {
-  const summary: ImportSummary = { frameworks: 0, controls: 0, mappings: 0 };
+  const summary: ImportSummary = { frameworks: 0, controls: 0, mappings: 0, measures: 0 };
   const controlIds = new Map<string, string>(); // "FW|CODE" -> id
 
   // O índice único parcial só admite um pivô: retira-se primeiro a marca a quem a perdeu.
@@ -247,6 +281,29 @@ export async function importCatalog(
       await db.query(`UPDATE framework_controls SET own_control = true WHERE id = ANY($1::uuid[])`, [
         unmapped,
       ]);
+  }
+
+  for (const m of catalog.measures) {
+    const keep: string[] = [];
+    let sort = 0;
+    for (const row of m.measures) {
+      const controlId = controlIds.get(`${m.framework}|${row.control}`)!;
+      await db.query(
+        `INSERT INTO framework_control_measures (control_id, level, measure, verification, sort_order)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (control_id, level) DO UPDATE SET measure = EXCLUDED.measure, verification = EXCLUDED.verification,
+           sort_order = EXCLUDED.sort_order`,
+        [controlId, row.level, row.measure, row.verification, sort++],
+      );
+      keep.push(`${controlId}|${row.level}`);
+      summary.measures++;
+    }
+    await db.query(
+      `DELETE FROM framework_control_measures
+       WHERE control_id IN (SELECT fc.id FROM framework_controls fc JOIN frameworks f ON f.id = fc.framework_id WHERE f.code = $1)
+         AND NOT ((control_id::text || '|' || level) = ANY($2::text[]))`,
+      [m.framework, keep],
+    );
   }
 
   // Referenciais não-pivô sem ficheiro de mapeamento: todos os requisitos são próprios.

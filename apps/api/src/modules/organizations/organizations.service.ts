@@ -29,6 +29,12 @@ export const ORG_COLUMNS = {
   regulatoryProfile: organizations.regulatoryProfile,
   cyberOfficerUserId: organizations.cyberOfficerUserId,
   contactPoint: organizations.contactPoint,
+  qnrcsLevel: organizations.qnrcsLevel,
+  qnrcsLevelNotifiedAt: organizations.qnrcsLevelNotifiedAt,
+  qnrcsLevelReference: organizations.qnrcsLevelReference,
+  qnrcsRiskScore: organizations.qnrcsRiskScore,
+  doraEntityType: organizations.doraEntityType,
+  doraSimplifiedFramework: organizations.doraSimplifiedFramework,
   createdAt: organizations.createdAt,
   updatedAt: organizations.updatedAt,
 };
@@ -42,6 +48,12 @@ export interface OrgInput {
   regulatoryProfile?: 'EU' | 'PT';
   cyberOfficerUserId?: string | null;
   contactPoint?: Record<string, unknown> | null;
+  qnrcsLevel?: 'BASICO' | 'SUBSTANCIAL' | 'ELEVADO' | null;
+  qnrcsLevelNotifiedAt?: string | null;
+  qnrcsLevelReference?: string | null;
+  qnrcsRiskScore?: number | null;
+  doraEntityType?: 'FINANCIAL_ENTITY' | 'ICT_THIRD_PARTY_PROVIDER' | null;
+  doraSimplifiedFramework?: boolean;
 }
 
 export interface MemberInput {
@@ -136,7 +148,26 @@ export class OrganizationsService {
     if (input.regulatoryProfile !== undefined) patch.regulatoryProfile = input.regulatoryProfile;
     if (input.cyberOfficerUserId !== undefined) patch.cyberOfficerUserId = input.cyberOfficerUserId;
     if (input.contactPoint !== undefined) patch.contactPoint = input.contactPoint;
+    if (input.qnrcsLevel !== undefined) {
+      patch.qnrcsLevel = input.qnrcsLevel;
+      if (input.qnrcsLevel === null) {
+        // Sem nível não há notificação associada (CHECK da base de dados).
+        patch.qnrcsLevelNotifiedAt = null;
+        patch.qnrcsLevelReference = null;
+        patch.qnrcsRiskScore = null;
+      }
+    }
+    if (input.qnrcsLevel !== null) {
+      if (input.qnrcsLevelNotifiedAt !== undefined) patch.qnrcsLevelNotifiedAt = input.qnrcsLevelNotifiedAt;
+      if (input.qnrcsLevelReference !== undefined) patch.qnrcsLevelReference = input.qnrcsLevelReference;
+      if (input.qnrcsRiskScore !== undefined) patch.qnrcsRiskScore = input.qnrcsRiskScore;
+    }
+    if (input.doraEntityType !== undefined) patch.doraEntityType = input.doraEntityType;
+    if (input.doraSimplifiedFramework !== undefined) patch.doraSimplifiedFramework = input.doraSimplifiedFramework;
     await this.ctx.db.update(organizations).set(patch).where(eq(organizations.id, orgId));
+    // O nível QNRCS comunicado pelo CNCS e a declaração DORA ativam o referencial correspondente (âmbito manual, sem inferência).
+    if (input.qnrcsLevel) await this.frameworks.ensureActive(orgId, 'QNRCS');
+    if (input.doraEntityType) await this.frameworks.ensureActive(orgId, 'DORA');
     const after = await this.get(orgId);
     await this.audit.record({
       action: 'ORG_UPDATED',

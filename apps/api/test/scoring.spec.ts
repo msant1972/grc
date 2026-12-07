@@ -191,12 +191,38 @@ describe('catálogo normativo (db/catalog)', () => {
     expect(soc2.groups.every((g) => g.tscCategory)).toBe(true);
   });
 
-  it('NIS2, SOC 2 e RGPD têm um ficheiro de mapeamento para o pivô', () => {
+  it('NIS2, SOC 2, RGPD, QNRCS e DORA têm um ficheiro de mapeamento para o pivô', () => {
     expect(catalog.mappings.map((m) => `${m.source}->${m.target}`).sort()).toEqual([
+      'DORA->ISO27001_2022',
       'GDPR->ISO27001_2022',
       'NIS2->ISO27001_2022',
+      'QNRCS->ISO27001_2022',
       'SOC2_TSC_2017->ISO27001_2022',
     ]);
+  });
+
+  it('QNRCS tem 6 objetivos, 22 categorias e 107 controlos (Anexo I)', () => {
+    const q = fw('QNRCS');
+    expect(q.groups.length).toBe(22);
+    expect(q.controls.length).toBe(107);
+    expect(new Set(q.groups.map((g) => g.code.slice(0, 2)))).toEqual(
+      new Set(['GR', 'ID', 'PR', 'DE', 'RS', 'RC']),
+    );
+    for (const c of q.controls) expect(c.code).toMatch(/^(GR|ID|PR|DE|RS|RC)\.[A-Z]{2}-\d+$/);
+  });
+
+  it('as medidas mínimas do QNRCS (Anexo III) têm 43 Básico, 59 Substancial e 51 Elevado', () => {
+    const m = catalog.measures.find((x) => x.framework === 'QNRCS')!;
+    const n = (l: string) => m.measures.filter((x) => x.level === l).length;
+    expect([n('BASICO'), n('SUBSTANCIAL'), n('ELEVADO')]).toEqual([43, 59, 51]);
+  });
+
+  it('DORA cobre governação, incidentes, testes, terceiros e as cláusulas do art. 30.º', () => {
+    const codes = fw('DORA').controls.map((c) => c.code);
+    expect(codes).toEqual(
+      expect.arrayContaining(['ART5.2', 'ART6.1', 'ART17.1', 'ART19.1', 'ART24.1', 'ART26.1', 'ART28.3', 'ART30.1', 'ART30.2']),
+    );
+    expect(fw('DORA').framework.type).toBe('REGULATION');
   });
 
   it('a validação rejeita mapeamentos para códigos inexistentes ou para um destino que não é o pivô', () => {

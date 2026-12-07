@@ -1,0 +1,496 @@
+{
+ "framework": {
+  "code": "DORA",
+  "name": "Regulamento (UE) 2022/2554 (DORA)",
+  "shortName": "DORA",
+  "version": "2022/2554",
+  "type": "REGULATION",
+  "isPivot": false,
+  "description": "Resiliência operacional digital do setor financeiro: gestão do risco TIC (arts. 5.º a 16.º), incidentes (17.º a 23.º), testes (24.º a 27.º), terceiros TIC (28.º a 30.º) e partilha de informações (45.º). Aplicável desde 17-01-2025. Requisitos resumidos pela plataforma; consulte o texto oficial (docs/dora.md). Os prazos de notificação resultam das normas técnicas do art. 20.º."
+ },
+ "groups": [
+  {
+   "code": "ART5",
+   "title": "Art. 5.º — Governação e organização"
+  },
+  {
+   "code": "ART6",
+   "title": "Art. 6.º — Quadro de gestão do risco associado às TIC"
+  },
+  {
+   "code": "ART7",
+   "title": "Art. 7.º — Sistemas, protocolos e ferramentas de TIC"
+  },
+  {
+   "code": "ART8",
+   "title": "Art. 8.º — Identificação"
+  },
+  {
+   "code": "ART9",
+   "title": "Art. 9.º — Proteção e prevenção"
+  },
+  {
+   "code": "ART10",
+   "title": "Art. 10.º — Deteção"
+  },
+  {
+   "code": "ART11",
+   "title": "Art. 11.º — Resposta e recuperação"
+  },
+  {
+   "code": "ART12",
+   "title": "Art. 12.º — Salvaguarda, restauração e recuperação"
+  },
+  {
+   "code": "ART13",
+   "title": "Art. 13.º — Aprendizagem e evolução"
+  },
+  {
+   "code": "ART14",
+   "title": "Art. 14.º — Comunicação"
+  },
+  {
+   "code": "ART16",
+   "title": "Art. 16.º — Quadro simplificado de gestão do risco associado às TIC"
+  },
+  {
+   "code": "ART17",
+   "title": "Arts. 17.º a 19.º — Gestão, classificação e notificação de incidentes"
+  },
+  {
+   "code": "ART24",
+   "title": "Arts. 24.º a 27.º — Testes de resiliência operacional digital"
+  },
+  {
+   "code": "ART28",
+   "title": "Arts. 28.º a 30.º — Risco associado a terceiros prestadores de serviços de TIC"
+  },
+  {
+   "code": "ART45",
+   "title": "Art. 45.º — Partilha de informações sobre ciberameaças"
+  }
+ ],
+ "controls": [
+  {
+   "code": "ART5.1",
+   "group": "ART5",
+   "title": "Quadro de governação interna e de controlo do risco TIC",
+   "description": "Quadro de governação interna e de controlo que garanta uma gestão eficaz e prudente do risco associado às TIC (art. 5.º, n.º 1).",
+   "weight": 80
+  },
+  {
+   "code": "ART5.2",
+   "group": "ART5",
+   "title": "Responsabilidade final do órgão de administração",
+   "description": "O órgão de administração define, aprova, fiscaliza e responde pela aplicação do quadro de risco TIC: papéis, estratégia de resiliência e tolerância ao risco, continuidade, planos de auditoria TIC, orçamento e política de terceiros (art. 5.º, n.º 2).",
+   "weight": 90
+  },
+  {
+   "code": "ART5.3",
+   "group": "ART5",
+   "title": "Responsável pela monitorização dos acordos com terceiros TIC",
+   "description": "Cargo ou membro da direção de topo incumbido de fiscalizar a exposição ao risco dos acordos com terceiros prestadores de serviços de TIC (art. 5.º, n.º 3; exceto microempresas).",
+   "weight": 70
+  },
+  {
+   "code": "ART5.4",
+   "group": "ART5",
+   "title": "Competências e formação do órgão de administração",
+   "description": "Os membros do órgão de administração mantêm conhecimentos e competências para avaliar o risco TIC e o seu impacto, com formação específica regular (art. 5.º, n.º 4).",
+   "weight": 60
+  },
+  {
+   "code": "ART6.1",
+   "group": "ART6",
+   "title": "Quadro de gestão do risco TIC sólido e documentado",
+   "description": "Quadro de gestão do risco TIC abrangente e bem documentado, integrado no sistema global de gestão do risco (art. 6.º, n.º 1 a 3).",
+   "weight": 90
+  },
+  {
+   "code": "ART6.2",
+   "group": "ART6",
+   "title": "Função de controlo do risco TIC independente",
+   "description": "Atribuição da gestão e supervisão do risco TIC a uma função de controlo com independência adequada e segregação das funções de gestão, controlo e auditoria interna (art. 6.º, n.º 4; exceto microempresas).",
+   "weight": 80
+  },
+  {
+   "code": "ART6.3",
+   "group": "ART6",
+   "title": "Revisão anual do quadro e relatório de revisão",
+   "description": "Revisão do quadro pelo menos anual e após incidentes severos ou conclusões de supervisão; relatório de revisão enviado à autoridade a pedido (art. 6.º, n.º 5).",
+   "weight": 70
+  },
+  {
+   "code": "ART6.4",
+   "group": "ART6",
+   "title": "Auditoria interna do quadro de risco TIC e seguimento",
+   "description": "Auditorias internas periódicas por auditores competentes e processo formal de acompanhamento e correção atempada dos resultados críticos (art. 6.º, n.os 6 e 7).",
+   "weight": 70
+  },
+  {
+   "code": "ART6.5",
+   "group": "ART6",
+   "title": "Estratégia de resiliência operacional digital",
+   "description": "Estratégia que defina a tolerância ao risco TIC, objetivos de segurança com indicadores, arquitetura de referência, mecanismos de deteção e proteção, testes e estratégia de comunicação (art. 6.º, n.º 8).",
+   "weight": 90
+  },
+  {
+   "code": "ART7.1",
+   "group": "ART7",
+   "title": "Sistemas TIC atualizados, fiáveis e com capacidade adequada",
+   "description": "Sistemas, protocolos e ferramentas de TIC adequados à dimensão e às operações, tecnologicamente resilientes, com capacidade para tratar picos e dados em condições de tensão (art. 7.º).",
+   "weight": 70
+  },
+  {
+   "code": "ART8.1",
+   "group": "ART8",
+   "title": "Identificação e classificação de funções, ativos e dependências",
+   "description": "Identificação, classificação e documentação das funções empresariais apoiadas por TIC, ativos de informação e de TIC e respetivas dependências (art. 8.º, n.os 1 e 4).",
+   "weight": 90
+  },
+  {
+   "code": "ART8.2",
+   "group": "ART8",
+   "title": "Identificação contínua das fontes de risco e avaliação de ameaças e vulnerabilidades",
+   "description": "Identificação contínua de todas as fontes de risco TIC, ciberameaças e vulnerabilidades, com avaliação de risco em cada alteração importante da infraestrutura (art. 8.º, n.os 2 e 3).",
+   "weight": 80
+  },
+  {
+   "code": "ART8.3",
+   "group": "ART8",
+   "title": "Mapeamento de ativos, ligações e dependências de terceiros",
+   "description": "Mapeamento dos ativos e das interdependências com terceiros prestadores de serviços de TIC, incluindo as funções críticas ou importantes (art. 8.º, n.os 4 e 5).",
+   "weight": 80
+  },
+  {
+   "code": "ART8.4",
+   "group": "ART8",
+   "title": "Ativos TIC legados",
+   "description": "Avaliação periódica, pelo menos anual, do risco dos sistemas TIC legados (art. 8.º, n.º 7).",
+   "weight": 60
+  },
+  {
+   "code": "ART9.1",
+   "group": "ART9",
+   "title": "Monitorização contínua da segurança e do funcionamento dos sistemas",
+   "description": "Monitorização e controlo contínuos da segurança e do funcionamento dos sistemas e ferramentas de TIC, minimizando o impacto do risco por meio de ferramentas e políticas adequadas (art. 9.º, n.os 1 e 2).",
+   "weight": 80
+  },
+  {
+   "code": "ART9.2",
+   "group": "ART9",
+   "title": "Proteção da disponibilidade, autenticidade, integridade e confidencialidade",
+   "description": "Políticas e ferramentas para garantir a segurança dos meios de transferência de dados, minimizar o risco de corrupção ou perda de dados e impedir fugas de informação (art. 9.º, n.os 2 e 3).",
+   "weight": 80
+  },
+  {
+   "code": "ART9.3",
+   "group": "ART9",
+   "title": "Segurança das redes e segmentação",
+   "description": "Gestão da segurança das redes, mecanismos de contenção e isolamento de ligações e segmentação (art. 9.º, n.º 4, alínea a).",
+   "weight": 80
+  },
+  {
+   "code": "ART9.4",
+   "group": "ART9",
+   "title": "Gestão de identidades, autenticação e controlo de acessos",
+   "description": "Políticas de controlo de acesso baseadas no princípio da necessidade de conhecer, com mecanismos de autenticação forte e proteção das chaves (art. 9.º, n.º 4, alíneas c) e d)).",
+   "weight": 80
+  },
+  {
+   "code": "ART9.5",
+   "group": "ART9",
+   "title": "Criptografia e controlos criptográficos",
+   "description": "Políticas de criptografia e de proteção das chaves criptográficas segundo a classificação e a avaliação de risco (art. 9.º, n.º 4, alínea d)).",
+   "weight": 70
+  },
+  {
+   "code": "ART9.6",
+   "group": "ART9",
+   "title": "Gestão de alterações, patches e atualizações",
+   "description": "Políticas e procedimentos de gestão de alterações, patches e atualizações de software, equipamentos e componentes, incluindo ambientes de teste (art. 9.º, n.º 4, alínea e)).",
+   "weight": 80
+  },
+  {
+   "code": "ART10.1",
+   "group": "ART10",
+   "title": "Deteção de atividades anómalas e incidentes",
+   "description": "Mecanismos que permitam detetar atividades anómalas, incluindo problemas de desempenho de redes e incidentes TIC, e identificar pontos únicos de falha (art. 10.º, n.os 1 e 2).",
+   "weight": 80
+  },
+  {
+   "code": "ART10.2",
+   "group": "ART10",
+   "title": "Critérios de alerta e recursos de monitorização",
+   "description": "Critérios definidos para desencadear a deteção e resposta a incidentes, e recursos e capacidades suficientes para monitorizar a atividade do utilizador e as anomalias (art. 10.º, n.os 2 e 3).",
+   "weight": 70
+  },
+  {
+   "code": "ART11.1",
+   "group": "ART11",
+   "title": "Política de continuidade das atividades no domínio das TIC",
+   "description": "Política de continuidade das atividades TIC aprovada pelo órgão de administração, com mecanismos de resposta que garantam a continuidade das funções críticas (art. 11.º, n.os 1 e 2).",
+   "weight": 90
+  },
+  {
+   "code": "ART11.2",
+   "group": "ART11",
+   "title": "Planos de resposta e recuperação TIC",
+   "description": "Planos de resposta e de recuperação TIC documentados, com recursos redundantes e prioridades de recuperação, testados periodicamente (art. 11.º, n.os 1 a 6).",
+   "weight": 80
+  },
+  {
+   "code": "ART11.3",
+   "group": "ART11",
+   "title": "Análise de impacto nas atividades (BIA)",
+   "description": "Análise de impacto nas atividades da exposição a perturbações graves, com critérios quantitativos e qualitativos de impacto (art. 11.º, n.º 5).",
+   "weight": 80
+  },
+  {
+   "code": "ART11.4",
+   "group": "ART11",
+   "title": "Testes anuais dos planos de continuidade e recuperação",
+   "description": "Testes dos planos de continuidade e dos planos de resposta e recuperação, pelo menos anuais, incluindo cenários de ciberataque e de comutação para infraestrutura redundante (art. 11.º, n.º 6).",
+   "weight": 70
+  },
+  {
+   "code": "ART11.5",
+   "group": "ART11",
+   "title": "Gestão de crises e comunicação de crise",
+   "description": "Função de gestão de crises e procedimentos de comunicação interna e externa em caso de incidente ou perturbação (art. 11.º, n.os 6 e 7).",
+   "weight": 60
+  },
+  {
+   "code": "ART12.1",
+   "group": "ART12",
+   "title": "Políticas de salvaguarda (backup) e procedimentos de restauro",
+   "description": "Políticas e procedimentos de salvaguarda que especifiquem o âmbito dos dados e a frequência mínima, e métodos de restauração e recuperação (art. 12.º, n.º 1).",
+   "weight": 90
+  },
+  {
+   "code": "ART12.2",
+   "group": "ART12",
+   "title": "Testes periódicos de salvaguarda e restauro",
+   "description": "Testes periódicos dos procedimentos de salvaguarda e de restauração, com sistemas de salvaguarda segregados do sistema de origem (art. 12.º, n.os 2 e 3).",
+   "weight": 80
+  },
+  {
+   "code": "ART12.3",
+   "group": "ART12",
+   "title": "Redundância, local secundário de processamento e objetivos de recuperação (RTO/RPO)",
+   "description": "Capacidade redundante de TIC, local secundário de processamento com nível de serviço adequado e objetivos de tempo e de ponto de recuperação por função (art. 12.º, n.os 3 a 6).",
+   "weight": 70
+  },
+  {
+   "code": "ART12.4",
+   "group": "ART12",
+   "title": "Verificação de integridade na recuperação",
+   "description": "Verificações múltiplas, incluindo reconciliação, para garantir o mais elevado nível de integridade dos dados durante a recuperação (art. 12.º, n.º 7).",
+   "weight": 60,
+   "ownControl": true
+  },
+  {
+   "code": "ART13.1",
+   "group": "ART13",
+   "title": "Recolha de informação sobre vulnerabilidades e ciberameaças",
+   "description": "Capacidades para recolher informação sobre vulnerabilidades e ciberameaças e analisar o seu impacto potencial na resiliência (art. 13.º, n.os 1 e 2).",
+   "weight": 70
+  },
+  {
+   "code": "ART13.2",
+   "group": "ART13",
+   "title": "Revisões pós-incidente e lições aprendidas",
+   "description": "Revisão posterior a incidentes severos, analisando causas e melhorias, e comunicação das conclusões ao órgão de administração (art. 13.º, n.os 2 e 3).",
+   "weight": 80
+  },
+  {
+   "code": "ART13.3",
+   "group": "ART13",
+   "title": "Formação e sensibilização para a resiliência operacional digital",
+   "description": "Programas de sensibilização para a segurança das TIC e formação obrigatória em resiliência para o pessoal e a direção de topo, proporcionais às funções (art. 13.º, n.º 6).",
+   "weight": 70
+  },
+  {
+   "code": "ART13.4",
+   "group": "ART13",
+   "title": "Monitorização da eficácia da estratégia de resiliência",
+   "description": "Monitorização da eficácia da implementação da estratégia de resiliência, com acompanhamento de métricas e relato ao órgão de administração (art. 13.º, n.º 5).",
+   "weight": 60
+  },
+  {
+   "code": "ART14.1",
+   "group": "ART14",
+   "title": "Planos e política de comunicação de incidentes e vulnerabilidades",
+   "description": "Planos de comunicação que permitam divulgação responsável de incidentes e vulnerabilidades a clientes, contrapartes e público, com porta-voz designado (art. 14.º).",
+   "weight": 60
+  },
+  {
+   "code": "ART16.1",
+   "group": "ART16",
+   "title": "Quadro simplificado de gestão do risco TIC (entidades de regime simplificado)",
+   "description": "Para as entidades abrangidas pelo art. 16.º: quadro simplificado de gestão do risco TIC, com revisão periódica, continuidade e testes proporcionados. Aplicável apenas se a organização estiver marcada como regime simplificado.",
+   "weight": 60,
+   "ownControl": true
+  },
+  {
+   "code": "ART17.1",
+   "group": "ART17",
+   "title": "Processo de gestão de incidentes relacionados com as TIC",
+   "description": "Processo de gestão de incidentes para detetar, gerir e notificar incidentes TIC, com indicadores de alerta precoce, procedimentos e papéis definidos (art. 17.º, n.os 1 e 2).",
+   "weight": 90
+  },
+  {
+   "code": "ART17.2",
+   "group": "ART17",
+   "title": "Registo, classificação e resposta a incidentes e ciberameaças",
+   "description": "Registo de todos os incidentes e ciberameaças significativas, classificação por critérios (clientes, duração, perdas, âmbito geográfico, criticidade) e procedimentos de resposta (arts. 17.º e 18.º).",
+   "weight": 80
+  },
+  {
+   "code": "ART17.3",
+   "group": "ART17",
+   "title": "Papéis e responsabilidades e planos de comunicação de incidentes",
+   "description": "Atribuição de funções e responsabilidades por tipo e gravidade de incidente, com planos de comunicação a colaboradores, partes interessadas e autoridades (art. 17.º, n.º 3).",
+   "weight": 70
+  },
+  {
+   "code": "ART19.1",
+   "group": "ART17",
+   "title": "Notificação de incidentes de caráter severo à autoridade competente",
+   "description": "Notificação inicial, relatório intercalar e relatório final à autoridade competente, nos modelos e prazos definidos pelas normas técnicas do art. 20.º (art. 19.º, n.os 1 e 4).",
+   "weight": 100,
+   "ownControl": true
+  },
+  {
+   "code": "ART19.2",
+   "group": "ART17",
+   "title": "Informação aos clientes afetados por incidentes severos",
+   "description": "Informação, sem demora injustificada, aos clientes potencialmente afetados e medidas de proteção que podem tomar (art. 19.º, n.º 3).",
+   "weight": 70,
+   "ownControl": true
+  },
+  {
+   "code": "ART19.3",
+   "group": "ART17",
+   "title": "Notificação voluntária de ciberameaças significativas",
+   "description": "Possibilidade de notificar voluntariamente à autoridade competente ciberameaças significativas (art. 19.º, n.º 2).",
+   "weight": 40,
+   "ownControl": true
+  },
+  {
+   "code": "ART24.1",
+   "group": "ART24",
+   "title": "Programa de testes de resiliência operacional digital",
+   "description": "Programa de testes de resiliência, integrado no quadro de gestão do risco, com abordagem baseada no risco (art. 24.º, n.os 1 a 3).",
+   "weight": 90
+  },
+  {
+   "code": "ART24.2",
+   "group": "ART24",
+   "title": "Testes por partes independentes",
+   "description": "Testes realizados por partes independentes, internas ou externas, com gestão de conflitos de interesses (art. 24.º, n.º 4).",
+   "weight": 70
+  },
+  {
+   "code": "ART24.3",
+   "group": "ART24",
+   "title": "Priorização e correção das falhas detetadas nos testes",
+   "description": "Procedimentos para priorizar, classificar e corrigir todas as questões reveladas pelos testes, com validação interna da sua resolução (art. 24.º, n.º 5).",
+   "weight": 80
+  },
+  {
+   "code": "ART24.4",
+   "group": "ART24",
+   "title": "Testes anuais dos sistemas e aplicações críticos",
+   "description": "Testes adequados, pelo menos anuais, a todos os sistemas e aplicações que apoiem funções críticas ou importantes (art. 24.º, n.º 6).",
+   "weight": 80
+  },
+  {
+   "code": "ART25.1",
+   "group": "ART24",
+   "title": "Ferramentas e tipos de testes de segurança",
+   "description": "Avaliações e análises de vulnerabilidades, análises de código aberto, redes, lacunas de segurança, revisões de código, testes de cenário e de desempenho e testes de penetração (art. 25.º).",
+   "weight": 70
+  },
+  {
+   "code": "ART26.1",
+   "group": "ART24",
+   "title": "Testes de penetração baseados em ameaças (TLPT) a cada três anos",
+   "description": "Entidades financeiras identificadas pelas autoridades realizam TLPT pelo menos de três em três anos, sobre funções críticas ou importantes em produção (art. 26.º, n.os 1 a 4).",
+   "weight": 80,
+   "ownControl": true
+  },
+  {
+   "code": "ART26.2",
+   "group": "ART24",
+   "title": "Requisitos dos testadores TLPT, relatório e plano de correção",
+   "description": "TLPT por testadores com os requisitos do art. 27.º, relatório com resultados, plano de correção e certificação pela autoridade (arts. 26.º e 27.º).",
+   "weight": 70,
+   "ownControl": true
+  },
+  {
+   "code": "ART28.1",
+   "group": "ART28",
+   "title": "Gestão do risco de terceiros prestadores de serviços de TIC como parte do quadro",
+   "description": "O risco de terceiros TIC é gerido como parte integrante do quadro de risco, com responsabilidade mantida pela entidade financeira (art. 28.º, n.º 1).",
+   "weight": 90
+  },
+  {
+   "code": "ART28.2",
+   "group": "ART28",
+   "title": "Estratégia e política sobre risco de terceiros TIC",
+   "description": "Estratégia sobre o risco de terceiros TIC, incluindo política para serviços que apoiem funções críticas ou importantes, revista periodicamente (art. 28.º, n.os 2).",
+   "weight": 80
+  },
+  {
+   "code": "ART28.3",
+   "group": "ART28",
+   "title": "Registo de informação sobre acordos contratuais de serviços TIC",
+   "description": "Registo de informação atualizado sobre todos os acordos contratuais com terceiros prestadores de serviços de TIC, distinguindo as funções críticas ou importantes; disponível às autoridades (art. 28.º, n.º 3).",
+   "weight": 100
+  },
+  {
+   "code": "ART28.4",
+   "group": "ART28",
+   "title": "Avaliação pré-contratual e due diligence",
+   "description": "Avaliações antes de celebrar acordos: funções críticas, risco de supervisão, concentração, subcontratação e viabilidade da saída (art. 28.º, n.os 4 e 5; art. 29.º).",
+   "weight": 80
+  },
+  {
+   "code": "ART28.5",
+   "group": "ART28",
+   "title": "Risco de concentração e subcontratação",
+   "description": "Avaliação preliminar do risco de concentração TIC e das subcontratações de funções críticas ou importantes (art. 29.º).",
+   "weight": 80,
+   "ownControl": true
+  },
+  {
+   "code": "ART28.6",
+   "group": "ART28",
+   "title": "Rescisão e estratégias de saída",
+   "description": "Direito de rescisão em situações definidas e estratégias de saída com planos de transição para funções críticas ou importantes (art. 28.º, n.os 7 e 8).",
+   "weight": 80
+  },
+  {
+   "code": "ART30.1",
+   "group": "ART28",
+   "title": "Disposições contratuais mínimas com terceiros prestadores TIC",
+   "description": "Cláusulas contratuais mínimas: descrição de serviços, localização, proteção de dados, níveis de serviço, assistência em incidentes, cooperação com autoridades, rescisão e formação (art. 30.º, n.º 2).",
+   "weight": 90
+  },
+  {
+   "code": "ART30.2",
+   "group": "ART28",
+   "title": "Disposições contratuais adicionais para funções críticas ou importantes",
+   "description": "Cláusulas adicionais: níveis de serviço rigorosos, planos de contingência, participação em TLPT, direitos de acesso, inspeção e auditoria e estratégias de saída (art. 30.º, n.º 3).",
+   "weight": 90
+  },
+  {
+   "code": "ART45.1",
+   "group": "ART45",
+   "title": "Partilha de informações sobre ciberameaças",
+   "description": "Acordos de partilha de informações e de informações sobre ciberameaças dentro de comunidades de confiança, com notificação às autoridades (art. 45.º).",
+   "weight": 40
+  }
+ ]
+}

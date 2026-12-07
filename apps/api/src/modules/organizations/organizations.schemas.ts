@@ -15,7 +15,18 @@ export const CreateChildSchema = z
   .strict();
 
 export const UpdateOrgSchema = z
-  .object({ ...OrgFields, cyberOfficerUserId: z.uuid().nullish() })
+  .object({
+    ...OrgFields,
+    cyberOfficerUserId: z.uuid().nullish(),
+    // QNRCS: nível comunicado pelo CNCS (art. 9.º, n.º 5); a plataforma não o calcula.
+    qnrcsLevel: z.enum(['BASICO', 'SUBSTANCIAL', 'ELEVADO']).nullable(),
+    qnrcsLevelNotifiedAt: z.iso.date().nullable(),
+    qnrcsLevelReference: z.string().trim().max(255).nullable(),
+    qnrcsRiskScore: z.number().int().min(0).max(1200).nullable(),
+    // DORA: declaração manual do tipo de entidade.
+    doraEntityType: z.enum(['FINANCIAL_ENTITY', 'ICT_THIRD_PARTY_PROVIDER']).nullable(),
+    doraSimplifiedFramework: z.boolean(),
+  })
   .partial()
   .strict();
 

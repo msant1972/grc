@@ -1,0 +1,745 @@
+{
+ "framework": {
+  "code": "QNRCS",
+  "name": "Quadro Nacional de Referência para a Cibersegurança (QNRCS)",
+  "shortName": "QNRCS",
+  "version": "Reg. 756/2026",
+  "type": "REGULATION",
+  "isPivot": false,
+  "description": "Regulamento n.º 756/2026 do CNCS (DR 2.ª série n.º 118, 22-06-2026). Anexo I: 6 objetivos (Gerir, Identificar, Proteger, Detetar, Responder, Recuperar), 22 categorias e 107 controlos. As medidas mínimas por nível de conformidade (Anexo III) são carregadas separadamente. Transcrição de trabalho (docs/qnrcs.md); consulte o texto publicado."
+ },
+ "groups": [
+  {
+   "code": "GR.CO",
+   "title": "GR.CO — Contexto Organizacional (Gerir)"
+  },
+  {
+   "code": "GR.GR",
+   "title": "GR.GR — Estratégia de Gestão do Risco (Gerir)"
+  },
+  {
+   "code": "GR.FR",
+   "title": "GR.FR — Funções, Responsabilidades e Autoridades (Gerir)"
+  },
+  {
+   "code": "GR.PP",
+   "title": "GR.PP — Políticas e Planos de Cibersegurança (Gerir)"
+  },
+  {
+   "code": "GR.SP",
+   "title": "GR.SP — Supervisão (Gerir)"
+  },
+  {
+   "code": "GR.CA",
+   "title": "GR.CA — Gestão do Risco na Cadeia de Abastecimento (Gerir)"
+  },
+  {
+   "code": "ID.GA",
+   "title": "ID.GA — Gestão de Ativos (Identificar)"
+  },
+  {
+   "code": "ID.AR",
+   "title": "ID.AR — Avaliação do Risco (Identificar)"
+  },
+  {
+   "code": "ID.MC",
+   "title": "ID.MC — Melhoria Contínua (Identificar)"
+  },
+  {
+   "code": "PR.GA",
+   "title": "PR.GA — Gestão de Identidades, Autenticação e Controlo de Acessos (Proteger)"
+  },
+  {
+   "code": "PR.FC",
+   "title": "PR.FC — Formação e Sensibilização (Proteger)"
+  },
+  {
+   "code": "PR.SD",
+   "title": "PR.SD — Segurança de Dados (Proteger)"
+  },
+  {
+   "code": "PR.SP",
+   "title": "PR.SP — Segurança de plataformas (Proteger)"
+  },
+  {
+   "code": "PR.RI",
+   "title": "PR.RI — Resiliência da Infraestrutura Tecnológica (Proteger)"
+  },
+  {
+   "code": "DE.MC",
+   "title": "DE.MC — Monitorização Contínua de Segurança (Detetar)"
+  },
+  {
+   "code": "DE.AE",
+   "title": "DE.AE — Anomalias e Eventos (Detetar)"
+  },
+  {
+   "code": "RS.GI",
+   "title": "RS.GI — Gestão de Incidentes (Responder)"
+  },
+  {
+   "code": "RS.AI",
+   "title": "RS.AI — Análise de Incidentes (Responder)"
+  },
+  {
+   "code": "RS.NC",
+   "title": "RS.NC — Notificação e Comunicação de Incidentes (Responder)"
+  },
+  {
+   "code": "RS.MI",
+   "title": "RS.MI — Mitigação (Responder)"
+  },
+  {
+   "code": "RC.PR",
+   "title": "RC.PR — Plano de Recuperação (Recuperar)"
+  },
+  {
+   "code": "RC.CO",
+   "title": "RC.CO — Comunicações (Recuperar)"
+  }
+ ],
+ "controls": [
+  {
+   "code": "GR.CO-1",
+   "group": "GR.CO",
+   "title": "A missão, visão, estratégia de gestão dos riscos e objetivos da entidade são definidos e comunicados.",
+   "description": "A missão, visão, valores, estratégias de gestão dos riscos e objetivos são os princípios fundamentais de orientação de uma entidade. Estes princípios indicam a forma como a entidade se posiciona no seu setor de atividade e como procura ser reconhecida pelo pessoal, clientes, fornecedores e outras entidades terceiras."
+  },
+  {
+   "code": "GR.CO-2",
+   "group": "GR.CO",
+   "title": "As necessidades e expectativas das partes interessadas internas e externas são compreendidas e encontram-se refletidas na gestão dos riscos de cibersegurança da entidade.",
+   "description": "A entidade identifica as partes interessadas internas e externas relevantes e ausculta as suas necessidades e expectativas no contexto de cibersegurança, refletindo-as na sua estratégia de gestão dos riscos de cibersegurança."
+  },
+  {
+   "code": "GR.CO-3",
+   "group": "GR.CO",
+   "title": "Os requisitos legais, regulamentares e contratuais para a cibersegurança, são compreendidos e geridos.",
+   "description": "A entidade garante que cumpre com a legislação e regulamentação de cibersegurança nacional e europeia em vigor. Para esse efeito, a entidade define quais são os requisitos legais, regulamentares e contratuais nacionais e europeus que necessitam de ser observados e seguidos."
+  },
+  {
+   "code": "GR.CO-4",
+   "group": "GR.CO",
+   "title": "Os serviços críticos da entidade dos quais as partes interessadas externas dependem são identificados e comunicados.",
+   "description": "A entidade identifica os seus serviços críticos, dos quais as partes interessadas externas dependem, e utiliza esta informação, integrando-a e gerindo-a no seu processo de gestão dos riscos. Ao integrar a informação na gestão dos riscos, a entidade classifica e prioriza os serviços críticos identificados. A entidade comunica esta identificação às partes interessadas externas."
+  },
+  {
+   "code": "GR.CO-5",
+   "group": "GR.CO",
+   "title": "Os requisitos de resiliência necessários para suportar a prestação de serviços críticos são definidos.",
+   "description": "A entidade identifica e define quais são os requisitos de resiliência adequados para suportar a prestação dos seus serviços críticos. A entidade define e implementa um Plano de Continuidade de Negócio que contém disposições quanto a redundâncias, planos e tempos de resposta para a recuperação dos serviços críticos e respetivos processos. De maneira a garantir que o Plano de Continuidade de Negócio responde às necessidades a entidade realiza testes ao mesmo."
+  },
+  {
+   "code": "GR.CO-6",
+   "group": "GR.CO",
+   "title": "Os serviços externos dos quais a entidade depende, são identificados e comunicados.",
+   "description": "A entidade identifica as dependências externas que, em caso de falha, podem afetar as suas operações e serviços críticos, e partilha esta informação com as partes interessadas. A entidade identifica qual o seu papel na cadeia de abastecimento."
+  },
+  {
+   "code": "GR.GR-1",
+   "group": "GR.GR",
+   "title": "O apetite e a tolerância ao risco da entidade são definidos, aprovados, comunicados e revistos regularmente.",
+   "description": "A entidade define, aprova, comunica e atualiza o nível de risco que está disposta a aceitar por forma a permitir aferir as expectativas sobre o seu nível de risco tolerável. O apetite ao risco considera o contexto organizacional e o setor no qual a entidade se insere."
+  },
+  {
+   "code": "GR.GR-2",
+   "group": "GR.GR",
+   "title": "Os processos de gestão dos riscos de cibersegurança estão incluídos na estratégia transversal de gestão dos riscos da entidade.",
+   "description": "A entidade garante que os seus processos da gestão dos riscos se encontram devidamente definidos, aprovados e geridos. É assegurado que os processos de gestão dos riscos de cibersegurança são consistentes e transversais à entidade, e à sua estratégia de gestão do risco. Isto é, os processos de gestão dos riscos de cibersegurança são tidos em conta na gestão dos restantes riscos da entidade, e são devidamente acompanhados pelos órgãos de gestão, administração e direção, tal como os restantes riscos."
+  },
+  {
+   "code": "GR.GR-3",
+   "group": "GR.GR",
+   "title": "A entidade define a sua estratégia de tratamento do risco.",
+   "description": "A entidade define a resposta de tratamento do risco a aplica-a aos seus ativos, tendo em conta a sua tolerância ao risco."
+  },
+  {
+   "code": "GR.GR-4",
+   "group": "GR.GR",
+   "title": "A entidade estabelece um canal de comunicação interno para partilha de riscos de cibersegurança.",
+   "description": "A entidade determina e usa regularmente um canal interno a utilizar para comunicar os riscos de cibersegurança aos órgãos de gestão, direção e administração e às restantes áreas relevantes da entidade."
+  },
+  {
+   "code": "GR.GR-5",
+   "group": "GR.GR",
+   "title": "A entidade define uma Política de Gestão dos Riscos de Cibersegurança a qual prevê uma metodologia para a gestão dos riscos de cibersegurança.",
+   "description": "A entidade define, comunica, atualiza e revê, uma Política de Gestão dos Riscos de Cibersegurança por forma a refletir alterações nos requisitos legais e regulamentares, nas ameaças, em novas tecnologias, e na missão organizacional. Esta Política inclui a metodologia para calcular, registar, categorizar e dar prioridade aos riscos de cibersegurança da entidade."
+  },
+  {
+   "code": "GR.FR-1",
+   "group": "GR.FR",
+   "title": "Os órgãos de gestão, direção e administração compreendem as suas funções e responsabilidades, e promovem uma cultura de cibersegurança, ética e de melhoria contínua.",
+   "description": "Os órgãos de gestão, direção e administração demonstram estar comprometidos com a temática da cibersegurança, promovendo uma cultura de cibersegurança. Estes órgãos compreendem qual é o seu papel e responsabilidade na cibersegurança."
+  },
+  {
+   "code": "GR.FR-2",
+   "group": "GR.FR",
+   "title": "São atribuídos recursos adequados e proporcionais à estratégia de gestão do risco de cibersegurança, às funções, responsabilidades e políticas de cibersegurança da entidade.",
+   "description": "A entidade garante que são atribuídos recursos adequados e proporcionais à estratégia de risco de cibersegurança, às funções, responsabilidades e políticas da mesma."
+  },
+  {
+   "code": "GR.FR-3",
+   "group": "GR.FR",
+   "title": "As funções, responsabilidades e autoridades em matéria de cibersegurança são definidas e comunicadas ao pessoal, fornecedores e partes interessadas.",
+   "description": "As funções, responsabilidades e autoridades de cibersegurança dentro da entidade são documentadas,, aprovadas, alinhadas com as funções internas da entidade e partes interessadas externas e atualizadas. O estabelecido deve ser comunicado ao pessoal, fornecedores e outras partes interessadas."
+  },
+  {
+   "code": "GR.FR-4",
+   "group": "GR.FR",
+   "title": "A cibersegurança é contemplada nos processos de gestão de recursos humanos.",
+   "description": "Os processos organizacionais que gerem os recursos humanos, que incluem a seleção de candidatos, contratação, categorização das posições e a cessação de vínculo laboral, são avaliados e revistos com base nos requisitos de cibersegurança estabelecidos pela entidade."
+  },
+  {
+   "code": "GR.PP-1",
+   "group": "GR.PP",
+   "title": "As Políticas para a gestão de Cibersegurança, incluindo a Política de Cibersegurança, são definidas com base no contexto organizacional, na estratégia de cibersegurança e nas prioridades da entidade.",
+   "description": "A entidade define e aprova superiormente a sua Política de Cibersegurança e garante o compromisso dos órgãos de gestão, direção e administração com a Política. A entidade comunica às partes interessadas a existência da Política de Cibersegurança. A entidade desenvolve, e identifica na Política de Cibersegurança as várias políticas que compõem o seu processo da gestão da cibersegurança, e que poderão ser nomeadamente: a) Política de Gestão dos Riscos de Cibersegurança; b) Política de Gestão do Risco da Cadeia de Abastecimento; c) Política de Gestão do Ciclo de Vida de Ativos; d) Política de Classificação e Gestão de Dados; e) Política de Monitorização, Identificação e Documentação das Vulnerabilidades; f) Política de Palavra-Passe; g) Política de Gestão de Identidades, Autenticação e Controlo de Acessos; h) Política de Uso Aceitável; i) Política de Cópias de Segurança."
+  },
+  {
+   "code": "GR.PP-2",
+   "group": "GR.PP",
+   "title": "O Plano de Resposta a Incidentes é definido, comunicado, mantido e melhorado.",
+   "description": "O Plano de Reposta a Incidentes é definido, implementado e atualizado com frequência, com vista à sua melhoria. A entidade garante que as partes interessadas relevantes, internas e externas, têm o conhecimento apropriado de todas as atualizações efetuadas."
+  },
+  {
+   "code": "GR.PP-3",
+   "group": "GR.PP",
+   "title": "O Plano de Recuperação de Desastres é definido, comunicado, mantido e melhorado.",
+   "description": "O Plano de Recuperação de Desastres é definido, implementado e atualizado com frequência, com vista à sua melhoria. A entidade garante que as partes interessadas relevantes, internas e externas, têm o conhecimento apropriado de todas as atualizações efetuadas."
+  },
+  {
+   "code": "GR.SP-1",
+   "group": "GR.SP",
+   "title": "Os resultados da estratégia de gestão dos riscos de cibersegurança são analisados para informar os órgãos de gestão, direção e administração e, caso necessário, para adaptar a estratégia da entidade quanto aos riscos.",
+   "description": "Os responsáveis pela análise de atividades e desempenho da estratégia de gestão dos riscos de cibersegurança informam os órgãos de gestão, direção e administração e, quando necessário, adaptam a estratégia de acordo com os resultados obtidos, considerando possíveis limitações no normal funcionamento operacional da entidade, no orçamento e em processos de inovação, entre outros."
+  },
+  {
+   "code": "GR.SP-2",
+   "group": "GR.SP",
+   "title": "A estratégia de gestão de riscos de cibersegurança é regularmente revista e adaptada para garantir a cobertura dos requisitos e riscos organizacionais.",
+   "description": "A entidade revê regularmente a estratégia de gestão dos riscos de cibersegurança para incorporar requisitos e riscos organizacionais que sejam identificados através de análises de auditorias, de incidentes e do desempenho das funções de cibersegurança."
+  },
+  {
+   "code": "GR.SP-3",
+   "group": "GR.SP",
+   "title": "O desempenho da gestão dos riscos de cibersegurança da entidade é avaliado e revisto para alterações necessárias.",
+   "description": "A entidade avalia e revê o seu desempenho da gestão dos riscos de cibersegurança, através da implementação de mecanismos de avaliação e monitorização de desempenho, para garantir que alterações são consideradas e aplicadas quando necessário."
+  },
+  {
+   "code": "GR.CA-1",
+   "group": "GR.CA",
+   "title": "As políticas e processos de gestão dos riscos da cadeia de abastecimento são identificados, estabelecidos, avaliados e geridos.",
+   "description": "A entidade identifica e implementa processos e procedimentos para gerir os riscos de segurança associados à utilização de produtos e serviços fornecidos por terceiros, incluindo serviços de computação em nuvem. Estes procedimentos incluem as obrigações da própria entidade e as obrigações dos fornecedores para o início ou término da utilização dos produtos e serviços fornecidos por terceiros."
+  },
+  {
+   "code": "GR.CA-2",
+   "group": "GR.CA",
+   "title": "Os papéis e responsabilidades dos parceiros, fornecedores e clientes no âmbito da gestão da cibersegurança são definidos, comunicados e coordenados interna e externamente.",
+   "description": "A entidade define, coordena e comunica os papéis e responsabilidades no âmbito do sistema de gestão de cibersegurança das partes interessadas externas relevantes para a entidade, sendo este entendimento essencial para aumentar o nível de cibersegurança da entidade. A entidade comunica e efetua ações de sensibilização para garantir que o entendimento das partes interessadas sobre este tema é o adequado e necessário."
+  },
+  {
+   "code": "GR.CA-3",
+   "group": "GR.CA",
+   "title": "Os processos de gestão dos riscos de cibersegurança da cadeia de abastecimento da entidade estão incluídos nos processos transversais de cibersegurança e na estratégia de gestão dos riscos da entidade.",
+   "description": "A entidade inclui os riscos associados à sua cadeia de abastecimento, incluindo fornecedores, prestadores de serviços e parceiros tecnológicos e, de forma sistemática, identifica, avalia, gere e monitoriza estes riscos. A entidade garante o alinhamento da gestão de riscos da cadeia de abastecimento com a gestão de riscos de cibersegurança e risco global da entidade. Esta gestão do risco de cibersegurança da cadeia de abastecimento deve garantir a resiliência da entidade face a potenciais incidentes com origem nos seus fornecedores, parceiros, prestadores de serviços e outros."
+  },
+  {
+   "code": "GR.CA-4",
+   "group": "GR.CA",
+   "title": "Os fornecedores são periodicamente avaliados.",
+   "description": "A entidade define o processo de gestão de fornecedores na cadeia de abastecimento de acordo com as prestações contratualizadas com os mesmos."
+  },
+  {
+   "code": "GR.CA-5",
+   "group": "GR.CA",
+   "title": "A entidade define e integra nos contratos e outros acordos com fornecedores os requisitos para gerir os riscos de cibersegurança da cadeia de abastecimento.",
+   "description": "A entidade garante que os seus fornecedores cumprem com os requisitos de cibersegurança estabelecidos no quadro contratual. Os contratos e outros acordos com fornecedores são utilizados para implementar medidas adequadas, de modo a garantir o cumprimento dos objetivos da Política de Cibersegurança da entidade e da Política de Gestão dos Riscos para a Cadeia de Abastecimento."
+  },
+  {
+   "code": "GR.CA-6",
+   "group": "GR.CA",
+   "title": "Antes da contratação de fornecedores são realizados processos de devida diligência para reduzir os riscos da entidade.",
+   "description": "A entidade planeia e conduz processos de devida diligência antes de formalizar uma relação, contratação ou aquisição de serviço com um fornecedor, com o objetivo de minimizar a exposição ao risco."
+  },
+  {
+   "code": "GR.CA-7",
+   "group": "GR.CA",
+   "title": "A entidade avalia os riscos de cibersegurança da cadeia de abastecimento.",
+   "description": "Os fornecedores de redes e sistemas de informação, componentes e serviços de cibersegurança são identificados, priorizados e avaliados, recorrendo a um processo de avaliação do risco da cadeia de abastecimento de cibersegurança. A entidade, após a identificação dos fornecedores, categoriza-os considerando: 1) A exposição da sua informação aos mesmos; 2) O impacto na cadeia de abastecimento; 3) O tipo de bens e serviços fornecidos."
+  },
+  {
+   "code": "GR.CA-8",
+   "group": "GR.CA",
+   "title": "O Plano de Resposta a Incidentes e o Plano de Recuperação de Desastres são testados com o acompanhamento dos fornecedores.",
+   "description": "A entidade identifica os fornecedores e pontos de contacto a participar nas atividades previstas nos Planos de Resposta a Incidentes e Plano de Recuperação de Desastres e garante que os mesmos são envolvidos nos testes e nos exercícios planeados."
+  },
+  {
+   "code": "GR.CA-9",
+   "group": "GR.CA",
+   "title": "As práticas de cibersegurança da cadeia de abastecimento são integradas em programas de cibersegurança e de gestão de riscos organizacionais, e o seu desempenho é monitorizado ao longo do ciclo de vida dos produtos e serviços tecnológicos.",
+   "description": "A entidade garante que todas as práticas de segurança relacionadas com a cadeia de abastecimento são integradas na Política de Cibersegurança, garantindo também uma monitorização contínua de todo o ciclo de vida dos produtos e serviços tecnológicos adquiridos. Esta sinergia permite a manutenção de um ambiente seguro e resiliente, capaz de endereçar os riscos emergentes de forma proativa."
+  },
+  {
+   "code": "GR.CA-10",
+   "group": "GR.CA",
+   "title": "Aquando da definição de processos de gestão dos riscos da cadeia de abastecimento de cibersegurança a entidade inclui disposições para atividades que possam ocorrer durante ou após a cessação de contratos com fornecedores ou parceiros.",
+   "description": "A entidade garante que estão instituídos procedimentos internos para o término de parcerias, contratos ou acordos com fornecedores ou parceiros. Esta prática protege a entidade de determinados riscos inerentes às anteriores atividades ou responsabilidades dos fornecedores, como acesso não autorizado a informação ou sistemas, uso indevido de informação interna partilhada, divulgação de vulnerabilidades internas, entre outros aspetos."
+  },
+  {
+   "code": "ID.GA-1",
+   "group": "ID.GA",
+   "title": "Os equipamentos e os demais recursos físicos geridos ou detidos pela entidade são inventariados.",
+   "description": "A entidade inventaria os seus equipamentos e os demais recursos físicos existentes, por forma a garantir que existe um mapeamento estruturado dos mesmos, e realiza um mapeamento das dependências entre ativos. Todos os dispositivos inventariados são classificados de acordo com a sua relevância para a entidade."
+  },
+  {
+   "code": "ID.GA-2",
+   "group": "ID.GA",
+   "title": "Os recursos lógicos que suportam os processos dos serviços da entidade são inventariados",
+   "description": "A entidade inventaria os recursos lógicos que suportam os processos dos serviços da entidade, por forma a garantir que existe um mapeamento estruturado dos mesmos, e realiza um mapeamento das dependências entre ativos. Todos os dispositivos inventariados são classificados de acordo com a sua relevância para a entidade."
+  },
+  {
+   "code": "ID.GA-3",
+   "group": "ID.GA",
+   "title": "As redes e fluxos de comunicação são mapeados.",
+   "description": "A entidade dispõe de um inventário com todas as suas redes de comunicações e de gestão e o mapeamento dos seus fluxos de comunicação internos e externos. O mapeamento de fluxos de comunicação externos inclui, por exemplo, conexões VPN e acessos à internet. Esta informação é essencial para que a entidade tenha conhecimento dos ativos que suportam a sua infraestrutura de comunicações e dos respetivos fluxos de comunicação existentes."
+  },
+  {
+   "code": "ID.GA-4",
+   "group": "ID.GA",
+   "title": "Os serviços prestados por fornecedores são inventariados.",
+   "description": "A entidade mantém um inventário atualizado de todos os serviços externos prestados por fornecedores os quais utiliza e depende. Este inventário permite que a entidade tenha conhecimento do(s) responsáveis pela gestão destes serviços e das suas dependências."
+  },
+  {
+   "code": "ID.GA-5",
+   "group": "ID.GA",
+   "title": "Os ativos são classificados de acordo com a sua criticidade.",
+   "description": "A entidade classifica os seus ativos de acordo com a criticidade e valor que estes ativos representem para si. No processo de inventariação, a entidade: (1) Identifica um método de classificação de ativos que seja aprovado internamente; (2) Garante que os responsáveis pelos ativos os classificam de acordo com a importância dos mesmos para a entidade."
+  },
+  {
+   "code": "ID.GA-6",
+   "group": "ID.GA",
+   "title": "Os dados e respetivos metadados são identificados e registados.",
+   "description": "A entidade mantém um registo atualizado dos dados e respetivos metadados para cada tipo de dados designados. sendo que se entendem como dados designados os dados que a entidade explicitamente identifica, categoriza e sinaliza como requerendo tratamento, proteção ou gestão especial. Este inclui o seu tipo, localização, responsável e classificação em termos de criticidade. Esta prática permite à entidade uma melhor gestão dos dados gerados, guardados e que circulam na rede, facilitando a gestão ao nível do cumprimento de requisitos legais e a correta e ponderada aplicação de medidas de cibersegurança que restrinjam e protejam o uso e retenção dos dados com base no risco. Os metadados são dados sobre dados, isto é, informação que descreve os dados. São exemplos de metadados: a) Metadados descritivos (título, autor, palavras-chave); b) Metadados estruturais (formato, esquema); c) Metadados administrativos (acessos, políticas de armazenamento da informação); d) Metadados técnicos (arquivo, informações de codificação e local de armazenamento)."
+  },
+  {
+   "code": "ID.GA-7",
+   "group": "ID.GA",
+   "title": "Sistemas, hardware, software, serviços e dados são geridos ao longo dos seus ciclos de vida",
+   "description": "A entidade gere todos os aspetos relacionados com o ciclo de vida dos seus sistemas, hardware, software, serviços e dados ao longo dos seus ciclos de vida, desde a sua aquisição/criação até à sua eventual destruição. Este ciclo é monitorizado por forma a assegurar que os ativos da entidade são protegidos e mantidos em todas as suas fases da vida da forma mais eficiente e considerando o seu nível de risco. No ciclo de vidaé incluída a manutenção do software da entidade, que é sujeita a processos de aprovação. A manutenção é registada de forma a impedir a existência de acessos e utilização não autorizados. A entidade executa as tarefas de manutenção dos seus ativos críticos, de forma regular e atempada. A manutenção é registada, efetuada e supervisionada por pessoal da entidade com as autorizações e competências adequadas. A entidade tem procedimentos de autorização, monitorização, registo e de controlo do hardware, sendo este mantido, substituído e removido de acordo com o risco."
+  },
+  {
+   "code": "ID.GA-8",
+   "group": "ID.GA",
+   "title": "Os dados são destruídos de acordo com a Política de Classificação e Gestão de Dados definida.",
+   "description": "As informações digitais e físicas são sujeitas aos métodos apropriados de destruição, de acordo com a classificação de informação."
+  },
+  {
+   "code": "ID.GA-9",
+   "group": "ID.GA",
+   "title": "A entidade implementa um processo de gestão de alterações.",
+   "description": "A entidade implementa um processo formal de gestão de alterações, assegurando que todas as alterações nos sistemas de informação, planeadas ou não planeadas, e que possam ter impacto na infraestrutura, sistemas, aplicações, serviços ou processos internos, são geridas de forma controlada e segura. As alterações incluem, mas não se limitam a: Atualizações de software, patches de segurança e correções de vulnerabilidades; Alteração de configurações de servidores, redes ou bases de dados; Implementação de novas políticas de segurança, como regras de firewall; Alteração de permissões de acesso para utilizadores: Substituição ou atualização de hardware; Introdução de novas aplicações ou descontinuação de sistemas antigos."
+  },
+  {
+   "code": "ID.AR-1",
+   "group": "ID.AR",
+   "title": "As vulnerabilidades dos ativos são identificadas e documentadas com base na metodologia definida.",
+   "description": "Uma das bases da avaliação do risco da entidade é o processo de gestão de vulnerabilidades, nomeadamente, todas as vulnerabilidades conhecidas que não foram mitigadas. Estas vulnerabilidades são avaliadas em sede de análise do risco da entidade, sendo formalmente definida qual a estratégia a aplicar, respeitando a metodologia de gestão dos riscos da entidade."
+  },
+  {
+   "code": "ID.AR-2",
+   "group": "ID.AR",
+   "title": "A entidade partilha informações sobre ameaças de cibersegurança com partes interessadas.",
+   "description": "A entidade estabelece contacto com grupos de interesse sobre cibersegurança, para trocar experiências sobre boas práticas e ter acesso a informações relevantes sobre cibersegurança. As informações sobre ameaças podem ser recolhidas junto de fóruns ou em fontes de partilha de informações da especialidade. Caso as fontes de partilha de informação sejam de formato eletrónico e passíveis de ser consumidas por interfaces aplicacionais, devem ser sistematizados processos automáticos de recolha, tratamento e armazenamento das mesmas, para posterior correlação pelos sistemas de gestão e correlação de eventos de segurança."
+  },
+  {
+   "code": "ID.AR-3",
+   "group": "ID.AR",
+   "title": "As ameaças internas e externas são identificadas e documentadas com base na metodologia definida.",
+   "description": "No âmbito do processo de gestão dos riscos, a entidade identifica potenciais ameaças que possam explorar vulnerabilidades eventualmente existentes nos seus ativos. As ameaças podem ser internas ou externas à entidade, podendo ser de origem natural ou humana, e acidentais ou intencionais."
+  },
+  {
+   "code": "ID.AR-4",
+   "group": "ID.AR",
+   "title": "São identificados e registados potenciais impactos e as respetivas probabilidades de ameaças.",
+   "description": "A entidade identifica, na sua metodologia de gestão do risco, os critérios associados à aferição de probabilidade e impacto das ameaças. Os critérios para a definição da probabilidade e do impacto das ameaças devem considerar o contexto organizacional, os objetivos de negócio, bem como os próprios objetivos do processo de gestão dos riscos."
+  },
+  {
+   "code": "ID.AR-5",
+   "group": "ID.AR",
+   "title": "A entidade avalia os riscos identificados.",
+   "description": "A entidade avalia os riscos identificados com base na lista das ameaças e vulnerabilidades dos ativos, das medidas implementados e a sua eficácia. O risco é expresso como a combinação do impacto de um evento e a sua probabilidade de acontecer."
+  },
+  {
+   "code": "ID.AR-6",
+   "group": "ID.AR",
+   "title": "A entidade garante que as respostas aos riscos são identificadas e priorizadas.",
+   "description": "A entidade define a resposta adequada ao nível do risco encontrado. A prioridade de tratamento dos riscos é definida de acordo com o nível do risco observado e a criticidade do ativo para a entidade."
+  },
+  {
+   "code": "ID.AR-7",
+   "group": "ID.AR",
+   "title": "A entidade define processos para receber informação, analisar e responder a vulnerabilidades provenientes de fontes internas e externas.",
+   "description": "A entidade define um processo formal para receber a submissão de vulnerabilidades, provenientes de fontes internas ou externas (por exemplo: formulários semi-automatizados, testes internos, relatórios de segurança ou investigadores de segurança). Cada submissão é analisada, verificada e, no caso de se confirmar que a informação configura uma vulnerabilidade, a entidade segue o processo de resposta a vulnerabilidades conforme definido."
+  },
+  {
+   "code": "ID.MC-1",
+   "group": "ID.MC",
+   "title": "As melhorias são identificadas através de avaliações e a informação é partilhada com as partes interessadas.",
+   "description": "A entidade tem um compromisso com a melhoria dos seus processos de gestão do risco de cibersegurança, efetuando sessões de lições aprendidas, analisando os incidentes já ocorridos, entre outros, para reduzir o risco da ocorrência de incidentes futuros. A entidade partilha com as partes relevantes a informação sobre melhorias identificadas."
+  },
+  {
+   "code": "ID.MC-2",
+   "group": "ID.MC",
+   "title": "São identificadas melhorias a partir de testes e exercícios de cibersegurança.",
+   "description": "A entidade realiza testes e exercícios de cibersegurança, incluindo com partes interessadas, quando se justificar, para identificar pontos de melhoria. A entidade garante que Planos de Reposta a Incidentes, Planos de Recuperação de Desastres, e Planos de Continuidade de Negócio estabelecidos são testados, para que se possa determinar a eficácia, prontidão de execução dos mesmos e identificar possíveis pontos de falha."
+  },
+  {
+   "code": "ID.MC-3",
+   "group": "ID.MC",
+   "title": "As melhorias são identificadas a partir da execução de processos, procedimentos e atividades operacionais.",
+   "description": "A entidade avalia e atualiza regularmente os seus processos e procedimentos de cibersegurança para que as possíveis fragilidades existentes sejam identificadas e alvo de um plano de correção. A entidade extrai conclusões com os incidentes que ocorrem nas suas redes e sistemas de informação, identificando medidas operacionais e/ou processuais que possam melhorar a capacidade de deteção de novos incidentes."
+  },
+  {
+   "code": "PR.GA-1",
+   "group": "PR.GA",
+   "title": "Os ciclos de vida de gestão de identidades são definidos",
+   "description": "A entidade garante que as identidades e credenciais de acesso às suas redes e sistemas de informação são emitidas, geridas, verificadas, revogadas e auditadas em conformidade com os processos instituídos."
+  },
+  {
+   "code": "PR.GA-2",
+   "group": "PR.GA",
+   "title": "A entidade verifica a identidade dos utilizadores e vincula-a às respetivas credenciais.",
+   "description": "A identidade dos utilizadores é vinculada, revista e as suas credenciais confirmadas de forma iterativa e quando necessário."
+  },
+  {
+   "code": "PR.GA-3",
+   "group": "PR.GA",
+   "title": "São definidos mecanismos de autenticação de utilizadores, dispositivos e outros ativos de sistemas de informação.",
+   "description": "Os mecanismos de autenticação são definidos e mantidos de acordo com as características dos sistemas e dos perfis de acesso, por forma a permitir a manutenção da integridade e a confidencialidade da informação."
+  },
+  {
+   "code": "PR.GA-4",
+   "group": "PR.GA",
+   "title": "As afirmações de identidade são protegidas, transmitidas e verificadas.",
+   "description": "A entidade protege as afirmações de identidade utilizadas para transmitir a autenticação e as informações do utilizador, por exemplo, através de sistemas de início de sessão único (SSO — Single Sign-On). Entendem-se por afirmações de identidade, uma declaração digital utilizada durante a autenticação que confirma a identidade de um utilizador, dispositivo ou processo."
+  },
+  {
+   "code": "PR.GA-5",
+   "group": "PR.GA",
+   "title": "As permissões de acesso, os direitos e as autorizações são definidas numa política, são geridas, aplicadas e atualizadas, e incorporam os princípios do menor privilégio e da separação de funções.",
+   "description": "As permissões de acesso e as autorizações são geridas de acordo com os princípios de acesso adequados à função, de acordo com os princípios de necessidade de conhecer e de segregação de funções, sendo que estes princípios e medidas de cibersegurança se aplicam a sistemas de TIC e TO, sempre que aplicável. Entende-se, por menor privilégio o acesso às redes e sistemas de informação da entidade concedido de acordo com o correto desempenho das suas funções. Por segregação de funções, entende-se a divisão de atribuição de funções e de privilégios entre múltiplos indivíduos, de forma que um processo em particular não possa ser executado ou controlado apenas por um deles. O principal fundamento, para a aplicação desta prática de segregação de funções, é a prevenção de incidentes com impacto significativo nas atividades operacionais da entidade. Existindo múltiplas pessoas envolvidas, minimiza-se a oportunidade de transgressões e fomenta-se a probabilidade de estas serem detetadas e reportadas. O princípio de segregação de funções pode ser aplicado nos seguintes tipos de processos: 1 — Sequenciais: quando as atividades podem ser executadas em tarefas sequenciais e por pessoas diferentes (por exemplo: na atribuição de acessos, uma pessoa solicita, outra aprova e uma terceira atribui os acessos); 2 — Quórum: Quando as atividades requerem um quórum mínimo de aprovações para poderem ser executadas (por exemplo: a recuperação de uma chave de cifra, onde é requerida a presença de dois ou mais administradores de sistemas); 3 — Geoespacial: quando as atividades podem ser divididas em tarefas que são realizadas em locais diferentes (por exemplo: gestão de sistemas de informação, cujas tarefas são efetuadas por pessoal sediado em diferentes zonas geográficas)."
+  },
+  {
+   "code": "PR.GA-6",
+   "group": "PR.GA",
+   "title": "Os controlos de acesso físico a ativos da entidade são geridos, monitorizados e aplicados em função do risco.",
+   "description": "A entidade protege e gere os acessos físicos às suas infraestruturas de rede e de sistemas de informação. A entidade aplica este controlo ao seu pessoal, visitantes, e terceiros que colaboram com a entidade, nas zonas da entidade que sejam de acesso restrito e/ou a áreas sensíveis que alojem informação confidencial, redes e/ou sistemas de informação."
+  },
+  {
+   "code": "PR.GA-7",
+   "group": "PR.GA",
+   "title": "A entidade gere os seus acessos remotos.",
+   "description": "A entidade documenta, gere e controla os acessos remotos às suas redes e sistemas de informação. São considerados acessos remotos, todos os acessos feitos às redes e sistemas de informação por pessoal que comuniquem através de redes de comunicações externas à entidade. As VPN, quando criadas, devem ser consideradas redes de comunicações internas, observando-se os controlos de segurança apropriados. Cumulativamente, apenas são considerados acessos remotos a redes e sistemas de informação, aqueles que sejam realizados a sistemas que não estejam propositadamente disponíveis publicamente."
+  },
+  {
+   "code": "PR.FC-1",
+   "group": "PR.FC",
+   "title": "Todo o pessoal é sensibilizado e formado em matérias de cibersegurança.",
+   "description": "A entidade estabelece um plano de ações de sensibilização e formação em cibersegurança e define os processos e procedimentos necessários para garantir a sua correta implementação. A entidade mede o sucesso das suas ações de formação. As ações de sensibilização visam consciencializar um grupo abrangente de pessoas sobre um determinado tema enquanto as ações de formação têm como objetivo capacitar um determinado grupo de pessoas com conhecimento e competências específicas."
+  },
+  {
+   "code": "PR.FC-2",
+   "group": "PR.FC",
+   "title": "O pessoal com funções especializadas em cibersegurança e os órgãos de gestão, direção e administração recebem formação adequada para o exercício das suas funções.",
+   "description": "As pessoas que desempenham funções especializadas em cibersegurança e os órgãos de gestão, direção e administração são sensibilizadas e formadas de modo a possuírem os conhecimentos e as competências necessárias para desempenharem tarefas relevantes, tendo em conta os riscos de cibersegurança."
+  },
+  {
+   "code": "PR.SD-1",
+   "group": "PR.SD",
+   "title": "A entidade protege a confidencialidade, integridade e disponibilidade dos dados em repouso.",
+   "description": "As redes e sistemas de informação protegem a confidencialidade, integridade e disponibilidade dos dados armazenados."
+  },
+  {
+   "code": "PR.SD-2",
+   "group": "PR.SD",
+   "title": "A entidade protege a confidencialidade, integridade e disponibilidade dos dados em trânsito.",
+   "description": "A entidade protege adequadamente a integridade e a confidencialidade da informação transmitida. Este controlo é aplicado, quer a redes de comunicações internas, como externas. Para sistemas distribuídos, este controlo aplica-se em toda a linha, por forma a garantir a integridade entre os componentes e serviços que geram a informação e os componentes e serviços que a recebem. Quando for impraticável ou impossível garantir os controlos de cibersegurança necessários e as garantias de controlo efetivo através dos veículos contratuais apropriados, a entidade implementa os controlos compensatórios necessários ou explicitamente aceita o risco adicional e/ou transfere o risco para o fornecedor contratual."
+  },
+  {
+   "code": "PR.SD-3",
+   "group": "PR.SD",
+   "title": "A entidade implementa proteções que evitem exfiltração de dados.",
+   "description": "A entidade implementa controlos de segurança nas fronteiras das suas instalações ou das suas redes e sistemas de informação, para detetar acessos e atividades não autorizadas e impedir a exfiltração não autorizada de dados. É definido o âmbito de atuação e frequência da aplicação, com o objetivo de se adequar a mitigação do risco associado. Este risco deve ser calculado tendo por base a classificação de confidencialidade da informação."
+  },
+  {
+   "code": "PR.SD-4",
+   "group": "PR.SD",
+   "title": "A entidade protege a confidencialidade, integridade e disponibilidade dos dados em uso.",
+   "description": "As redes e sistemas de informação protegem a confidencialidade, integridade e disponibilidade da informação em utilização."
+  },
+  {
+   "code": "PR.SD-5",
+   "group": "PR.SD",
+   "title": "São realizadas, mantidas e testadas cópias de segurança dos dados da entidade.",
+   "description": "A entidade garante que as suas cópias de segurança são testadas e validadas regularmente, através da execução de planos de testes de restauro. Estes testes são efetuados no âmbito dos Planos de Continuidade do Negócio da entidade ou através de exercícios periódicos e planeados, para validação da integridade das cópias de segurança efetuadas."
+  },
+  {
+   "code": "PR.SP-1",
+   "group": "PR.SP",
+   "title": "É criada e mantida uma configuração base de redes e sistemas de informação que incorpora os princípios de segurança.",
+   "description": "A entidade estabelece uma configuração base para redes e sistemas de informação, para os seus componentes e para as suas comunicações e conectividades. Por configuração base, entende-se: 1) Programas informáticos instalados em estações de trabalho; 2) Equipamentos pessoais, tais como computadores portáteis, impressoras e outros dispositivos móveis; 3) Servidores e elementos de rede; 4) Versões e atualizações aplicadas a sistemas operativos e aplicações, configurações e parâmetros por omissão, topologia de rede e composição lógica das arquiteturas das redes e sistemas de informação."
+  },
+  {
+   "code": "PR.SP-2",
+   "group": "PR.SP",
+   "title": "Os logs de sistemas e o histórico de atividades são documentados, implementados e revistos de acordo com as Políticas da entidade.",
+   "description": "Os logs de sistemas e o histórico de atividades da entidade são determinados, documentados, implementados e revistos."
+  },
+  {
+   "code": "PR.SP-3",
+   "group": "PR.SP",
+   "title": "A instalação e execução de software não autorizado são impedidas.",
+   "description": "A entidade impede a instalação e execução de software não autorizado ou não aprovado nos dispositivos e sistemas corporativos. Estas ações, caso não sejam monitorizadas e corretamente prevenidas, constituem comportamentos de risco, possibilitando a introdução de vulnerabilidades, malware ou outro tipo de riscos/ameaças que comprometam a segurança, integridade ou confidencialidade dos sistemas ou informação da entidade."
+  },
+  {
+   "code": "PR.SP-4",
+   "group": "PR.SP",
+   "title": "É implementado um ciclo de vida de desenvolvimento seguro de software.",
+   "description": "A entidade aplica princípios de cibersegurança na especificação, desenho, desenvolvimento, implementação e modificação das suas redes e sistemas de informação. Estes princípios devem ser aplicados, quer a novos sistemas, como a sistemas que estejam a passar por alterações significativas. Para sistemas legados, estes princípios devem ser aplicados, na medida do possível, tendo em conta o estado atual do hardware, software e firmware desses sistemas."
+  },
+  {
+   "code": "PR.RI-1",
+   "group": "PR.RI",
+   "title": "A entidade protege a integridade das redes de comunicações.",
+   "description": "A integridade das redes de comunicações é protegida através da sua segregação e segmentação. A rede de comunicações é desenhada de forma a não ser possível aceder-se a qualquer sistema, a partir de qualquer ponto da mesma. São criadas zonas de segurança com propósitos identificados e com barreiras bem definidas e forçadas por equipamentos de rede de comunicações com capacidade para o efeito (routers, gateways, firewalls, entre outros). As segregações da rede de comunicação são documentadas em políticas que definam o seu modelo de governação, nomeadamente, que autorizações são necessárias para a aprovação de novos fluxos e que fluxos entre zonas são pré-aprovados. Os fluxos de informação entre sistemas obrigam a autorizações específicas e conformidade com as políticas definidas para o efeito. Exemplos do que as restrições de fluxos incluem: 1) Impedimentos de transmissão de informação sensível em claro para a Internet; 2) Bloqueio de tráfego externo que indica ser interno (forjado); 3) Restrição de acessos diretos à Internet que não sejam feitos através de um proxy corporativo; 4) Limitação de transferências de informação, com base em estruturas de dados e conteúdos. O controlo dos fluxos de comunicação é efetuado com base nas características da informação e no caminho que a mesma efetua ao longo do seu transporte. A aplicação de restrições deve ser efetuada nos equipamentos de fronteira, como routers, firewalls ou proxies. Os fluxos regulam a transferência de informação e os caminhos que podem ser abertos dentro de cada sistema ou entre sistemas. Estes são controlados operacionalmente e são sempre requeridas as autorizações prévias para que possam ser alterados."
+  },
+  {
+   "code": "PR.RI-2",
+   "group": "PR.RI",
+   "title": "Os ambientes de desenvolvimento e de teste são separados de ambientes de produção.",
+   "description": "A entidade efetua a separação dos ambientes das suas redes e dos seus sistemas de informação, de forma física ou lógica, de acordo com as suas funções. Os ambientes de desenvolvimento e testes estão segregados dos ambientes de produção, quer em termos de acessos, quer em termos de dados."
+  },
+  {
+   "code": "PR.RI-3",
+   "group": "PR.RI",
+   "title": "Os ativos tecnológicos da entidade são protegidos de ameaças naturais.",
+   "description": "A entidade protege as redes e sistemas de informação contra desastres naturais, falhas de energia, incêndios e inundações."
+  },
+  {
+   "code": "PR.RI-4",
+   "group": "PR.RI",
+   "title": "São implementados mecanismos para cumprir os requisitos de resiliência em situações adversas.",
+   "description": "A entidade implementa os controlos necessários para que possa cumprir os requisitos de resiliência básicos em situações fora do comum e que garantam a alocação de recursos e equipamentos adicionais. Caso seja necessário responder a situações adversas, coloca-se em prática o Plano de Continuidade de Negócio."
+  },
+  {
+   "code": "PR.RI-5",
+   "group": "PR.RI",
+   "title": "A entidade planeia a capacidade adequada dos recursos para garantir a disponibilidade das suas redes e sistemas de informação.",
+   "description": "A capacidade das redes e dos sistemas de informação é monitorizada e são efetuadas previsões sobre as necessidades de capacidade futura, para garantir que o desempenho dos sistemas está alinhado com os requisitos de prestação dos serviços críticos."
+  },
+  {
+   "code": "DE.MC-1",
+   "group": "DE.MC",
+   "title": "As redes e sistemas de informação são monitorizados para detetar potenciais incidentes.",
+   "description": "A entidade efetua a monitorização da sua rede e dos seus sistemas de informação, incluindo nos seus sistemas de IA e outros, incluindo a ligação com sistemas externos dos quais depende, como serviços de computação em nuvem. A monitorização está integrada com o processo de gestão e correlação de eventos de segurança. A monitorização e avaliação permitem que a entidade verifique a necessidade de correções, melhorias e, quando necessário, as comunique às partes interessadas relevantes."
+  },
+  {
+   "code": "DE.MC-2",
+   "group": "DE.MC",
+   "title": "O ambiente físico é monitorizado para possibilitar a deteção de potenciais incidentes de segurança.",
+   "description": "A entidade garante que os seus perímetros de segurança física são monitorizados. A monitorização dos controlos de proteção física é inserida no processo de gestão e correlação de eventos de segurança, associados a categorização e tipificação específica."
+  },
+  {
+   "code": "DE.MC-3",
+   "group": "DE.MC",
+   "title": "A atividade do pessoal da entidade é monitorizada para se detetar potenciais incidentes.",
+   "description": "A monitorização das atividades do pessoal da entidade está integrada no âmbito do processo de gestão e correlação de eventos de segurança. Esta atividade tem como objetivo recolher informação que possibilite uma atuação célere da entidade, no caso de existência de algum incidente que possa ter origem na atividade de um colaborador. A entidade garante também que a informação recolhida e o seu respetivo tratamento respeitam o enquadramento jurídico aplicável."
+  },
+  {
+   "code": "DE.MC-4",
+   "group": "DE.MC",
+   "title": "A entidade identifica e implementa mecanismos para deteção de código malicioso.",
+   "description": "A entidade implementa mecanismos que permitam a deteção e a prevenção de existência de atividade maliciosa nas suas redes e sistemas de informação."
+  },
+  {
+   "code": "DE.MC-5",
+   "group": "DE.MC",
+   "title": "A utilização de aplicações não autorizadas em dispositivos móveis é detetada.",
+   "description": "A entidade é capaz de detetar instalações indevidas de aplicações nas suas redes e sistemas de informação. A deteção deste tipo de atividades está integrada no processo de gestão e correlação de eventos de segurança da entidade."
+  },
+  {
+   "code": "DE.MC-6",
+   "group": "DE.MC",
+   "title": "As atividades dos prestadores de serviços externos são monitorizadas para deteção de incidentes.",
+   "description": "As atividades dos prestadores de serviços externos são monitorizadas pela entidade, para detetar se as suas redes e sistemas de informação são acedidos sem autorização."
+  },
+  {
+   "code": "DE.MC-7",
+   "group": "DE.MC",
+   "title": "O hardware, software, os ambientes em produção e os seus dados são monitorizados para detetar eventos potencialmente adversos.",
+   "description": "A entidade utiliza mecanismos de verificação que garantam a integridade de hardware, software, firmware e respetivos dados. Estes controlos têm como objetivo detetar manipulações não autorizadas ou erros inesperados devido a má utilização."
+  },
+  {
+   "code": "DE.AE-1",
+   "group": "DE.AE",
+   "title": "Os eventos detetados são analisados.",
+   "description": "A entidade implementa um processo de gestão e de correlação de eventos de segurança que: 1) Suporta o seu processo de análise e tratamento de eventos; 2) Suporta o processo de identificação de possíveis incidentes."
+  },
+  {
+   "code": "DE.AE-2",
+   "group": "DE.AE",
+   "title": "Os eventos são recolhidos e correlacionados a partir de várias fontes e sensores.",
+   "description": "A entidade implementa os mecanismos tecnológicos e processuais necessários, que permitam a recolha e correlação dos eventos gerados nas suas redes e sistemas de informação e nos dispositivos de segurança. Estes eventos devem ser correlacionados entre si e, se possível, enriquecidos com fontes de conhecimento externas sobre ameaças."
+  },
+  {
+   "code": "DE.AE-3",
+   "group": "DE.AE",
+   "title": "O impacto estimado e o âmbito dos eventos adversos detetados são compreendidos e identificados.",
+   "description": "A entidade efetua uma categorização e tipificação dos eventos, por forma a aferir qual o impacto dos mesmos sobre as suas redes e sistemas de informação. A categorização dos eventos irá suportar a entidade no processo de decisão sobre que ações desencadear para cada tipo de evento. Os eventos poderão dar origem a incidentes."
+  },
+  {
+   "code": "DE.AE-4",
+   "group": "DE.AE",
+   "title": "As informações sobre deteções de eventos são comunicadas.",
+   "description": "A entidade define uma estratégia de comunicação, que mantenha informadas as partes interessadas relevantes sobre a ocorrência de eventos. A estratégia é suportada num Plano de Comunicação que poderá ser consolidado com os outros planos de comunicação que a entidade disponha."
+  },
+  {
+   "code": "DE.AE-5",
+   "group": "DE.AE",
+   "title": "As informações sobre ciberameaças e outras informações contextuais são integradas na análise de eventos.",
+   "description": "A entidade incorpora a informação sobre ameaças provenientes de fontes de conhecimento legítimas e relevantes ao contexto do evento para a sua análise. Estes dados permitem uma maior clareza relativamente a potenciais táticas, técnicas e procedimentos utilizados por potenciais atacantes possibilitando uma análise mais aprofundada e fundamentada do contexto do(s) evento(s) para a determinação duma resposta mais direcionada e eficaz. Esta análise capacita a entidade em termos de resposta, priorização e mitigação de eventos de segurança potencialmente disruptivos às suas operações."
+  },
+  {
+   "code": "DE.AE-6",
+   "group": "DE.AE",
+   "title": "Os critérios para a declaração de incidentes são definidos",
+   "description": "Tendo como base a tipificação e categorização dos eventos do seu sistema de gestão e correlação de eventos de segurança, a entidade define quais são os critérios que devem justificar a necessidade de abertura de incidentes."
+  },
+  {
+   "code": "RS.GI-1",
+   "group": "RS.GI",
+   "title": "O Plano de Resposta a Incidentes é executado, em coordenação com as partes interessadas, durante ou após a ocorrência de um incidente.",
+   "description": "A entidade sistematiza o seu Plano de Resposta a Incidentes, em coordenação com as partes interessadas, por forma a garantir uma correta alocação de recursos (humanos, tecnológicos e processuais) na resolução do mesmo. A resolução dos incidentes segue um processo sistematizado, no âmbito do qual é identificado um responsável pelo seu tratamento. No processo de análise de evidências de um incidente, é relevante garantir-se a integridade das evidências analisadas e recolhidas."
+  },
+  {
+   "code": "RS.GI-2",
+   "group": "RS.GI",
+   "title": "As notificações dos sistemas de deteção são triadas e validadas.",
+   "description": "A entidade garante que as notificações de incidentes originados nos sistemas de deteção (internos ou externos) ou fora da entidade são analisados, categorizados e tratados de forma sistematizada."
+  },
+  {
+   "code": "RS.GI-3",
+   "group": "RS.GI",
+   "title": "Os incidentes são categorizados de acordo com o Plano de Resposta a Incidentes definido.",
+   "description": "A entidade garante que a categorização dos incidentes é efetuada de acordo com as regras definidas no seu Plano de Resposta a Incidentes."
+  },
+  {
+   "code": "RS.GI-4",
+   "group": "RS.GI",
+   "title": "Os incidentes são escalados ou elevados conforme necessário.",
+   "description": "A entidade implementa um processo de coordenação e de escalonamento de incidentes, alinhado com a categorização e criticidade dos mesmos."
+  },
+  {
+   "code": "RS.GI-5",
+   "group": "RS.GI",
+   "title": "São aplicados os critérios para iniciar a recuperação de incidentes.",
+   "description": "A entidade aplica os critérios definidos para dar início aos procedimentos de recuperação de incidentes, às caraterísticas conhecidas e presumíveis do incidente."
+  },
+  {
+   "code": "RS.AI-1",
+   "group": "RS.AI",
+   "title": "É realizada uma análise forense para determinar o que ocorreu durante um incidente e a sua causa raiz.",
+   "description": "A entidade cria as condições necessárias para que lhe seja possível efetuar análises forenses, no âmbito do processo de resposta a incidentes."
+  },
+  {
+   "code": "RS.AI-2",
+   "group": "RS.AI",
+   "title": "As ações realizadas durante uma investigação são registadas e a integridade e proveniência dos registos são preservadas.",
+   "description": "A entidade garante que todas as ações realizadas durante a investigação de um incidente são documentadas e que estes registos são protegidos de forma a garantir a sua integridade. Esta preservação é essencial para a realização de análises forenses e para demonstrar que foram tomadas as diligências necessárias para uma resposta eficaz ao incidente."
+  },
+  {
+   "code": "RS.AI-3",
+   "group": "RS.AI",
+   "title": "Os dados e metadados do incidente são recolhidos, e a sua integridade e proveniência são preservadas.",
+   "description": "A entidade recolhe dados e metadados das investigações realizadas dos incidentes, e dos dados analisados. A entidade preserva os dados e garante a sua integridade."
+  },
+  {
+   "code": "RS.AI-4",
+   "group": "RS.AI",
+   "title": "O impacto do incidente é estimado e validado.",
+   "description": "No processo de categorização dos incidentes, a entidade avalia o impacto que os incidentes causam aos seus ativos e, consequentemente, à sua operação, utilizando essa avaliação para definir qual a severidade a atribuir ao incidente."
+  },
+  {
+   "code": "RS.NC-1",
+   "group": "RS.NC",
+   "title": "As partes interessadas internas e externas são notificadas dos incidentes.",
+   "description": "A entidade define canais adequados para que os incidentes sejam reportados às partes interessadas relevantes, e identifica quais as partes interessadas que devem ser informadas dos incidentes. No processo de resposta a um incidente, a entidade identifica qual a informação que tem de ser partilhada com as partes interessadas externas."
+  },
+  {
+   "code": "RS.NC-2",
+   "group": "RS.NC",
+   "title": "Existe partilha voluntária de informação com partes interessadas externas.",
+   "description": "A entidade partilha, de forma voluntária, informações sobre os incidentes a grupos de interesse, para que estes possam beneficiar da partilha e melhorar tempos de resposta para identificar, detetar, conter e erradicar essas ameaças na sua circunscrição e no seu círculo de influência."
+  },
+  {
+   "code": "RS.MI-1",
+   "group": "RS.MI",
+   "title": "Os incidentes são contidos.",
+   "description": "A entidade define processos e procedimentos sistematizados para resolução e tratamento de incidentes que lhe permitam conter, efetivamente, os incidentes ocorridos."
+  },
+  {
+   "code": "RS.MI-2",
+   "group": "RS.MI",
+   "title": "Os incidentes são resolvidos.",
+   "description": "A entidade possui processos e procedimentos sistematizados para resolução e tratamento de incidentes que lhe permitam indicar que os incidentes são, efetivamente, resolvidos."
+  },
+  {
+   "code": "RC.PR-1",
+   "group": "RC.PR",
+   "title": "A entidade segue um plano de recuperação durante ou após um incidente.",
+   "description": "A entidade sistematiza o seu processo de recuperação de incidentes, por forma a garantir uma correta alocação de recursos (humanos/tecnológicos e processuais) à resolução dos mesmos. No processo de recuperação de um incidente é relevante garantir a integridade e disponibilidade dos sistemas."
+  },
+  {
+   "code": "RC.PR-2",
+   "group": "RC.PR",
+   "title": "As ações de recuperação são definidas, priorizadas e executadas.",
+   "description": "A entidade garante que todas as ações de recuperação de incidentes são ponderadas, planeadas e selecionadas com base no seu âmbito, prioridade e impacto para a entidade. É realizada uma abordagem estruturada e atempada para a recuperação dos sistemas, serviços e operações afetadas."
+  },
+  {
+   "code": "RC.PR-3",
+   "group": "RC.PR",
+   "title": "A integridade das cópias de segurança e de outros ativos de restauro é verificada antes da sua utilização.",
+   "description": "A entidade verifica a integridade e autenticidade das cópias de segurança e de outros ativos usados no âmbito da recuperação pós-incidentes, antes destes serem colocados novamente em operação. Esta verificação assegura que os elementos para recuperação não estão comprometidos ou corrompidos, reduzindo o risco de prolongar o tempo de recuperação ou situações de reincidência de incidentes."
+  },
+  {
+   "code": "RC.PR-4",
+   "group": "RC.PR",
+   "title": "A entidade considera os seus serviços críticos e a gestão dos riscos de cibersegurança para estabelecer normas operacionais pós-incidente.",
+   "description": "A entidade considera as conclusões retiradas de situações pós-incidente para redefinir, caso aplicável, as suas funções de missão crítica (e respetivas práticas operacionais) e postura de risco (incluindo novas vulnerabilidades identificadas pós-incidente). A entidade reflete quais as suas funções e operações mais críticas e prioritárias e pondera aumentar a sua ciberresiliência."
+  },
+  {
+   "code": "RC.PR-5",
+   "group": "RC.PR",
+   "title": "A integridade dos ativos restaurados é verificada, os sistemas e serviços são restaurados e o estado de normal funcionamento é confirmado.",
+   "description": "Após um incidente a entidade verifica a integridade dos ativos que foram restaurados antes dos mesmos serem colocados em funcionamento. A entidade restaura os sistemas e serviços e confirma o estado operacional normal dos mesmos."
+  },
+  {
+   "code": "RC.PR-6",
+   "group": "RC.PR",
+   "title": "O fim da recuperação do incidente é documentado e declarado com base em critérios predefinidos.",
+   "description": "Tendo por base procedimentos e processos de gestão de incidentes, a entidade declara o fim da recuperação do incidente, baseando-se em critérios específicos. Para dar como terminada a recuperação do incidente, a entidade garante que toda a documentação relacionada com o incidente é concluída."
+  },
+  {
+   "code": "RC.CO-1",
+   "group": "RC.CO",
+   "title": "As atividades de recuperação são comunicadas às partes interessadas, bem como aos órgãos de gestão, direção e administração.",
+   "description": "A entidade garante que as partes interessadas, internas e externas, são informadas quanto às atividades de recuperação e progressos no restauro para garantir o normal funcionamento dos sistemas e aplicações da entidade, após a ocorrência de incidentes. A entidade define uma estratégia de comunicação baseada num plano de comunicação produzido para o efeito. Este poderá ser consolidado com outros planos de comunicação existentes na entidade."
+  },
+  {
+   "code": "RC.CO-2",
+   "group": "RC.CO",
+   "title": "As atualizações sobre a recuperação de incidentes são partilhadas utilizando métodos aprovados pela entidade.",
+   "description": "A entidade comunica o que é relevante no contexto de cibersegurança. O fluxo de comunicação deve ser controlado pela entidade para minimizar potenciais impactos na sua credibilidade e reputação. A entidade define uma estratégia de comunicação, que se poderá basear noutras estratégias/ panos de comunicação existentes na entidade."
+  }
+ ]
+}
