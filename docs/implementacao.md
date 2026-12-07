@@ -578,6 +578,66 @@ Produção em `https://grc.graus.pt` nesta máquina, com certificado autoassinad
   `HttpOnly`, `SameSite=Strict`), sem erros de consola nem de CSP.
 - Backup e teste de reposição executados (resultado OK); rollback testado.
 
+## Fase 9 — QNRCS e DORA
+
+Referenciais adicionados ao motor multi-referencial (Fase 3): **QNRCS** (Regulamento n.º 756/2026, CNCS) e **DORA**
+(Regulamento (UE) 2022/2554). O NIST CSF 2.0 e o CIS v8.1 ficaram de fora por decisão do utilizador. O texto de
+ambos está transcrito em `docs/qnrcs.md` e `docs/dora.md` (transcrições de trabalho, não substituem o texto publicado).
+
+### Catálogo e dados (`0011`, `0012`)
+- `frameworks/qnrcs.json`: 6 objetivos (no prefixo do código), 22 categorias (grupos) e 107 controlos do Anexo I.
+  `mappings/qnrcs-iso27001.json` deriva-se das referências ISO/IEC 27001/27002 do próprio Anexo I: controlos da 27002
+  = `PARTIAL`, cláusulas da 27001 = `RELATED`. Os 25 controlos sem referência ISO ficam como controlos próprios
+  (`own_control`). Os mapeamentos são indicativos e a validar por um especialista.
+- `measures/qnrcs.json` → `framework_control_measures`: medidas mínimas cumulativas do Anexo III (43 Básico,
+  59 Substancial, 51 Elevado), com o critério de verificação. O importador aceita ficheiros `measures/*.json` de
+  qualquer referencial.
+- **O nível de conformidade não é calculado**: o Anexo II depende de matrizes setoriais publicadas à parte pelo CNCS.
+  Regista-se o nível notificado (`organizations.qnrcs_level`, data, referência e pontuação 0–1200; art. 9.º, n.º 5).
+  Registar o nível ativa o QNRCS na entidade.
+- `organization_measure_checks` (RLS): estado de cada medida por entidade (`NOT_ASSESSED`/`MET`/`PARTIAL`/`NOT_MET`).
+  A evidência do critério de verificação é a já ligada ao controlo da entidade (cofre de evidências).
+- Módulo `qnrcs`: `GET /organizations/:id/qnrcs` (objetivos, categorias, medidas do nível, resumo) e
+  `PUT .../qnrcs/measures/:measureId`. Página «QNRCS» no frontend.
+
+### DORA
+- `0011`: `organizations.dora_entity_type` (`FINANCIAL_ENTITY` | `ICT_THIRD_PARTY_PROVIDER`) é uma **declaração
+  manual** na edição da entidade; ativa o referencial DORA. Sem inferência a partir do setor.
+- `frameworks/dora.json`: 59 requisitos resumidos dos arts. 5.º a 16.º, 17.º a 19.º, 24.º a 28.º, 30.º e 45.º, com
+  mapeamento indicativo para o pivô ISO. Não cobre o quadro de superintendência dos prestadores críticos (arts. 31.º a 44.º).
+- **Incidentes (`0013`, `incidents/deadlines.ts`)**: regime `DORA` com as etapas `DORA_INITIAL`, `DORA_INTERMEDIATE`
+  (repetível) e `DORA_FINAL`. A classificação como incidente severo (`is_dora_major`, `dora_classified_at`) só é
+  permitida a entidades financeiras. Quando se aplica, **substitui as comunicações NIS2** (o DORA é ato setorial,
+  art. 1.º, n.º 2) e convive com o RGPD. Prazos implementados: notificação inicial 4 h após a classificação e no
+  máximo 24 h após o conhecimento; intercalar 72 h após a inicial; final 1 mês após o último intercalar.
+  **Estes prazos vêm das normas técnicas do art. 20.º (Reg. Delegado (UE) 2025/301), que não estão no regulamento
+  transcrito: confirmar antes de produção.** O destinatário é genérico («Autoridade competente (DORA)»).
+- **Terceiros TIC (`0014`)**: campos do registo de informação nos fornecedores (função suportada, LEI, país,
+  localização dos dados, contrato, substituibilidade, teste da saída), subcontratados (`vendor_subcontractors`, RLS) e
+  15 cláusulas do art. 30.º em `contract_clauses_status` (9 do n.º 2; 6 adicionais do n.º 3 para funções críticas).
+  Apoiar uma função crítica torna o fornecedor `TIER_1_CRITICAL`. `GET .../vendors/dora/register` (e `.csv`) devolve o
+  registo, o indicador de concentração (partilha do maior prestador nas funções críticas, funções difíceis de substituir)
+  e as lacunas. **A exportação é simplificada para gestão interna; não é o formato do ITS (xBRL-CSV) para a autoridade.**
+- **Testes (`0015`)**: `resilience_tests` (RLS), programa anual (cobertura das funções críticas, art. 24.º, n.º 6) e
+  TLPT de três em três anos (art. 26.º). Partilha de informações (art. 45.º): fora de âmbito.
+
+### Worker
+- Lembretes diários novos: testes de resiliência por realizar (30 dias), TLPT a vencer (180 dias) e revisão anual das
+  medidas QNRCS (um ano após a última verificação ou a notificação do nível). Estes lembretes não citam artigos do
+  Regime Jurídico da Cibersegurança porque o respetivo texto não está no repositório.
+
+### Verificação
+- Testes: catálogo (107 controlos, 43/59/51 medidas, DORA), `qnrcs.e2e`, prazos DORA (unitários), incidentes DORA
+  (e2e), `dora.e2e` (fornecedores, registo, CSV), `resilience.e2e` e lembretes; o teste IDOR cobre as rotas novas.
+- O `GET /frameworks` passa a listar 6 referenciais; os heatmaps «Referencial × Entidade» e «Cobertura» passam a ter 6 linhas/colunas.
+
+### Pontos em aberto desta fase
+- Confirmar os prazos DORA contra o Reg. Delegado (UE) 2025/301 e o destinatário por tipo de entidade (BdP, ASF, CMVM).
+- Obter o texto do Regime Jurídico da Cibersegurança (DL n.º 125/2025) para o relatório anual (art. 30.º), o
+  responsável de cibersegurança (art. 31.º) e a análise do risco residual (art. 29.º).
+- Anexo IV do QNRCS (entidades públicas relevantes, Grupos A e B): não implementado.
+- Validação dos mapeamentos QNRCS/DORA → ISO 27001 por um especialista.
+
 ## Pontos em aberto
 - Destino externo dos backups cifrados (`OFFSITE_REPOSITORY`) e cópia de `mfa.key`/`restic.pass` para um cofre
   fora do servidor.
