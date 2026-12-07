@@ -118,7 +118,8 @@
     "9.3": "RELATED",
     "A.5.2": "PARTIAL",
     "A.5.4": "PARTIAL",
-    "A.5.5": "PARTIAL"
+    "A.5.5": "PARTIAL",
+    "A.5.3": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -207,7 +208,8 @@
     "A.5.19": "PARTIAL",
     "A.5.20": "PARTIAL",
     "A.5.21": "PARTIAL",
-    "A.5.22": "PARTIAL"
+    "A.5.22": "PARTIAL",
+    "A.5.23": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -324,7 +326,8 @@
    "targets": {
     "A.5.12": "PARTIAL",
     "A.5.9": "PARTIAL",
-    "A.8.6": "PARTIAL"
+    "A.8.6": "PARTIAL",
+    "A.5.13": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -471,7 +474,8 @@
     "8.1": "RELATED",
     "8.3": "RELATED",
     "A.5.26": "PARTIAL",
-    "A.5.29": "PARTIAL"
+    "A.5.29": "PARTIAL",
+    "A.5.30": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -553,7 +557,8 @@
     "A.7.6": "PARTIAL",
     "A.7.8": "PARTIAL",
     "A.7.9": "PARTIAL",
-    "A.8.1": "PARTIAL"
+    "A.8.1": "PARTIAL",
+    "A.7.7": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -600,7 +605,9 @@
     "8.1": "RELATED",
     "A.5.10": "PARTIAL",
     "A.8.11": "PARTIAL",
-    "A.8.17": "PARTIAL"
+    "A.8.17": "PARTIAL",
+    "A.5.34": "RELATED",
+    "A.8.10": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -677,7 +684,9 @@
     "A.8.16": "PARTIAL",
     "A.8.19": "PARTIAL",
     "A.8.28": "PARTIAL",
-    "A.8.32": "PARTIAL"
+    "A.8.32": "PARTIAL",
+    "A.8.9": "PARTIAL",
+    "A.8.8": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -697,7 +706,8 @@
   {
    "source": "PR.SP-3",
    "targets": {
-    "A.8.7": "PARTIAL"
+    "A.8.7": "PARTIAL",
+    "A.8.19": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -711,7 +721,10 @@
     "A.8.27": "PARTIAL",
     "A.8.28": "PARTIAL",
     "A.8.30": "PARTIAL",
-    "A.8.33": "PARTIAL"
+    "A.8.33": "PARTIAL",
+    "A.8.26": "PARTIAL",
+    "A.8.29": "PARTIAL",
+    "A.8.31": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -728,7 +741,9 @@
     "A.8.22": "PARTIAL",
     "A.8.23": "PARTIAL",
     "A.8.26": "PARTIAL",
-    "A.8.8": "PARTIAL"
+    "A.8.8": "PARTIAL",
+    "A.8.1": "RELATED",
+    "A.8.7": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -759,7 +774,12 @@
     "A.7.6": "PARTIAL",
     "A.7.8": "PARTIAL",
     "A.8.14": "PARTIAL",
-    "A.8.32": "PARTIAL"
+    "A.8.32": "PARTIAL",
+    "A.7.13": "PARTIAL",
+    "A.7.1": "RELATED",
+    "A.7.3": "RELATED",
+    "A.7.4": "RELATED",
+    "A.7.9": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -901,7 +921,8 @@
     "A.5.24": "PARTIAL",
     "A.5.25": "PARTIAL",
     "A.5.7": "PARTIAL",
-    "A.8.15": "PARTIAL"
+    "A.8.15": "PARTIAL",
+    "A.8.8": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -953,7 +974,8 @@
     "A.8.14": "PARTIAL",
     "A.8.16": "PARTIAL",
     "A.8.17": "PARTIAL",
-    "A.8.5": "PARTIAL"
+    "A.8.5": "PARTIAL",
+    "A.5.35": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -966,14 +988,16 @@
     "A.5.26": "PARTIAL",
     "A.8.13": "PARTIAL",
     "A.8.32": "PARTIAL",
-    "A.8.8": "PARTIAL"
+    "A.8.8": "PARTIAL",
+    "A.5.24": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
   {
    "source": "RS.GI-2",
    "targets": {
-    "9.1": "RELATED"
+    "9.1": "RELATED",
+    "A.5.25": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -1054,7 +1078,8 @@
     "10.2": "RELATED",
     "6.1.3": "RELATED",
     "7.5": "RELATED",
-    "8.3": "RELATED"
+    "8.3": "RELATED",
+    "A.5.26": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -1080,7 +1105,9 @@
     "A.5.24": "PARTIAL",
     "A.5.26": "PARTIAL",
     "A.5.29": "PARTIAL",
-    "A.8.13": "PARTIAL"
+    "A.8.13": "PARTIAL",
+    "A.5.30": "PARTIAL",
+    "A.8.14": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -1090,7 +1117,9 @@
     "10.1": "RELATED",
     "5.1": "RELATED",
     "7.4": "RELATED",
-    "A.5.6": "PARTIAL"
+    "A.5.6": "PARTIAL",
+    "A.5.26": "RELATED",
+    "A.5.29": "PARTIAL"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
   },
@@ -1102,9 +1131,97 @@
     "5.3": "RELATED",
     "7.4": "RELATED",
     "A.5.5": "PARTIAL",
-    "A.5.6": "PARTIAL"
+    "A.5.6": "PARTIAL",
+    "A.5.26": "RELATED"
    },
    "rationale": "Derivado das referências ISO/IEC 27001:2022 e 27002:2022 indicadas no Anexo I do QNRCS (27002 = PARTIAL; cláusulas 27001 = RELATED)."
+  },
+  {
+   "source": "GR.SP-1",
+   "targets": {
+    "A.5.35": "PARTIAL",
+    "9.3": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "GR.SP-2",
+   "targets": {
+    "A.5.31": "RELATED",
+    "A.5.36": "PARTIAL",
+    "9.3": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "GR.SP-3",
+   "targets": {
+    "A.5.35": "PARTIAL",
+    "A.5.36": "PARTIAL",
+    "9.1": "PARTIAL",
+    "9.2": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "ID.GA-9",
+   "targets": {
+    "A.8.32": "PARTIAL",
+    "A.8.9": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "RS.AI-2",
+   "targets": {
+    "A.5.28": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "RS.AI-3",
+   "targets": {
+    "A.5.28": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "RC.PR-2",
+   "targets": {
+    "A.5.29": "PARTIAL",
+    "A.5.30": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "RC.PR-3",
+   "targets": {
+    "A.8.13": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "RC.PR-4",
+   "targets": {
+    "A.5.29": "RELATED",
+    "A.5.30": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "RC.PR-5",
+   "targets": {
+    "A.8.13": "RELATED",
+    "A.5.30": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
+  },
+  {
+   "source": "RC.PR-6",
+   "targets": {
+    "A.5.27": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_iec_27001_2022_qnrcs.md (correspondência por função QNRCS); a ISO não impõe níveis de maturidade por subcapacidade."
   }
  ]
 }

@@ -320,7 +320,7 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - NIS2 (só entidades essenciais/importantes e incidentes significativos, Art. 23.º, n.º 3 — basta um critério):
   - alerta precoce 24 h e notificação 72 h após a tomada de conhecimento (24 h para prestadores de serviços de confiança,
     detetados pelo critério QTSP/NON_QUALIFIED_TSP do último enquadramento);
-  - perfil PT (DL n.º 125/2025, a confirmar contra o texto publicado): comunicação do fim do impacto 24 h depois do fim do
+  - perfil PT (DL n.º 125/2025, arts. 41.º a 44.º, verificado): comunicação do fim do impacto 24 h depois do fim do
     impacto; relatório final 30 dias úteis após essa comunicação (feriados nacionais com Páscoa calculada); incidente
     resolvido em ≤ 2 h só exige a comunicação do fim do impacto;
   - perfil EU: relatório final 1 mês após a notificação ou, havendo relatório de progresso, 1 mês após a resolução.
@@ -639,7 +639,11 @@ Módulo `rjc` (`/organizations/:orgId/rjc`, permissão `incidents.manage`), migr
 - **Relatório anual** (art. 30.º): um por ano (`rjc_annual_reports`), com estatística trimestral e análise dos incidentes significativos gerada a partir dos incidentes; texto livre para as restantes alíneas; estados RASCUNHO → ASSINADO (só o responsável designado) → SUBMETIDO; texto imutável depois de assinado; exportação em Markdown. Prazo: último dia útil de janeiro (obrigatório para entidades essenciais, a pedido para as importantes).
 - **Acordos de partilha de informações** (art. 24.º; DORA art. 45.º): registo com TLP, datas de adesão/retirada e das notificações à autoridade (n.º 6).
 - **Lembretes** (worker): responsável/ponto de contacto por designar ou comunicar (mensal), acordos por notificar, relatório anual em janeiro.
-- **Não modelado**: relatórios intercalares semanais a pedido da autoridade (art. 44.º, n.º 3), regra de fim de semana/feriado do DORA para entidades não sistémicas, registo DORA em xBRL-CSV.
+- **Art. 44.º** (migração `0019_incident_art44.sql`): a triagem do incidente regista utilizadores afetados, zona afetada, estimativa de recuperação e a data em que a autoridade pediu relatórios semanais (`security_incidents.affected_users`, `geographic_scope`, `recovery_estimate`, `weekly_reports_requested_at`). No perfil PT o pedido gera o prazo do relatório intercalar semanal (n.º 3: 7 dias após o pedido e, depois, após o último intercalar, até ao relatório final); os dados alimentam o relatório anual.
+- **Catálogo**: novos requisitos DORA 18.1 e 20.1 e RGPD art. 29; alvos promovidos a FULL (A.8.24, A.8.11, A.8.7, A.8.13, A.8.20, A.8.16); ao fim desta fase o catálogo tem 6 referenciais, 408 requisitos e 1186 mapeamentos.
+- **ESLint**: `pnpm lint` (configuração plana em `eslint.config.mjs`, regras recomendadas de `typescript-eslint`).
+- **Verificação**: 244 testes (`rjc.e2e`, prazos semanais em `phase5-logic`; o teste IDOR cobre as rotas novas).
+- **Não modelado**: regra de fim de semana/feriado do DORA para entidades não sistémicas e registo DORA em xBRL-CSV (falta o texto legal / a especificação ITS).
 
 Também em `docs/`: `iso27001-2022.md` (texto da norma) e os mapeamentos `mapeamento_iso_27001_2022_para_*.md` (RGPD, DORA, SOC 2, QNRCS, NIS2).
 
@@ -650,12 +654,11 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
 - ISO/IEC 27001:2022: os 93 controlos do Anexo A e as cláusulas 4–10 (incluindo 6.3) coincidem com o texto da norma; não existe cláusula 10.3 (os mapeamentos RGPD/DORA/SOC 2 citam-na por engano).
 - Todos os alvos dos mapeamentos existem no catálogo ISO.
 - Acrescentados 96 alvos em falta (PARTIAL/RELATED) em SOC 2 (29), NIS2 (19), RGPD (45+) e DORA (3+6), e novos requisitos mapeados (DORA 12.4, 19.1–19.3, 26.2, 28.5; RGPD arts. 6–8, 10, 12, 15–22, 45–49).
-- Não alinhável automaticamente: QNRCS (o catálogo usa os códigos oficiais GR/ID/PR/DE/RS/RC; o documento usa capacidades 1.1–5.3). DORA arts. 18, 20, 27, 29 e RGPD art. 29 não existem como requisitos no catálogo.
+- QNRCS: validado contra `docs/mapeamento_iso_iec_27001_2022_qnrcs.md`. O documento usa categorias simplificadas (GR.1–RC.3, capacidades 1.1–5.3) que não coincidem com os códigos oficiais do catálogo (GR.CO, GR.GR, …, RC.CO); a comparação fez-se por correspondência de função (por exemplo GR.1 Contexto ↔ GR.CO, RS.2 Comunicações ↔ RS.NC) e acrescentaram-se 51 alvos em falta (PARTIAL/RELATED), incluindo requisitos que estavam sem mapeamento (GR.SP, RC.PR-2 a 6, ID.GA-9, RS.GI-2, RS.MI-1, RS.AI-2/3). Divergências do documento mantidas fora da matriz: agrupa DE/RS/RC por categorias que o QNRCS oficial não tem (RC.2 «Melhorias» ≈ ID.MC) e associa A.5.5/A.5.6 a «Ambiente de Negócio». Os arts. 18 e 20 do DORA e o art. 29 do RGPD passaram a existir no catálogo; o art. 27 do DORA e o art. 29 do DORA estão cobertos pelos requisitos 26.2 e 28.5.
 
 ## Pontos em aberto desta fase
 - Confirmar os prazos DORA contra o Reg. Delegado (UE) 2025/301 (a regra de fins de semana e feriados para entidades não sistémicas não está modelada). O destinatário é a autoridade declarada pela entidade (`organizations.dora_authority`: BdP, ASF ou CMVM, migração 0017); sem declaração, mantém-se «Autoridade competente (DORA)». O âmbito de cada autoridade não é validado pela plataforma.
-- Obter o texto do Regime Jurídico da Cibersegurança (DL n.º 125/2025) para o relatório anual (art. 30.º), o
-  responsável de cibersegurança (art. 31.º) e a análise do risco residual (art. 29.º).
+- Análise do risco residual (art. 29.º do DL n.º 125/2025): a periodicidade depende de regulamentação do CNCS e não está modelada.
 - Anexo IV do QNRCS (entidades públicas relevantes, Grupos A e B): implementado (migração 0016). A qualificação A/B é declarada em `organizations.qnrcs_public_group`; o catálogo (`db/catalog/public-measures/qnrcs.json`, 18 medidas B e 40 no A, que acumula o B) fica em `public_entity_measures` e a verificação por entidade em `organization_public_measure_checks` (RLS). As linhas do anexo que juntam duas medidas (T.MA/H-PF no B, H.EC/H-PF no A) foram separadas e a segunda `T.PPT` do Grupo A tem o código `T.PPT-2`. Não há mapeamento destas medidas para a ISO 27001 nem ligação a controlos.
 - Validação dos mapeamentos QNRCS/DORA → ISO 27001 por um especialista.
 
@@ -663,9 +666,8 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
 - Destino externo dos backups cifrados (`OFFSITE_REPOSITORY`) e cópia de `mfa.key`/`restic.pass` para um cofre
   fora do servidor.
 - DNS de `grc.graus.pt` e, se o servidor ficar acessível da Internet, certificado de uma CA (Let's Encrypt).
-- ESLint não foi configurado na Fase 1 (apenas Prettier e `tsc` em modo strict).
 - Revisão dos mapeamentos v1.0 (NIS2/SOC 2/RGPD → ISO 27001) por um especialista de conformidade.
-- Perfil PT dos prazos NIS2 (DL n.º 125/2025) a confirmar contra o texto publicado e a regulamentação do CNCS.
+- Perfil PT dos prazos NIS2: verificado contra os arts. 41.º a 44.º do DL n.º 125/2025 (`docs/dl125-2025.md`); falta apenas a regulamentação do CNCS.
 - Critérios próprios da plataforma **validados pelo cliente (2026-12-07)**: limiares das vagas do plano de remediação,
   pesos do questionário de fornecedores, redução máxima de 60 % do risco residual, pesos do rating externo e dos
   controlos-chave de ransomware e benchmark de demonstração.
