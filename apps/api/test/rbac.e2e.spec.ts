@@ -70,6 +70,50 @@ describe('RBAC hierárquico', () => {
     expect(res.body.sector).toBe('Energia');
   });
 
+  it('sub-holding: editar e remover; remoção recusada com filhas ou registos imutáveis', async () => {
+    const h = await auth('hAdmin');
+    const sub = await api()
+      .post(`/api/v1/organizations/${ids.org.H}/children`)
+      .set(h)
+      .send({ name: 'Sub-holding temporária', orgType: 'SUB_HOLDING' })
+      .expect(201);
+    const subId: string = sub.body.id;
+    const edited = await api()
+      .patch(`/api/v1/organizations/${subId}`)
+      .set(h)
+      .send({ name: 'Sub-holding renomeada', taxId: '500000000', riskAppetiteThreshold: 8, regulatoryProfile: 'EU' })
+      .expect(200);
+    expect(edited.body).toMatchObject({ name: 'Sub-holding renomeada', taxId: '500000000', riskAppetiteThreshold: 8 });
+
+    // Com uma filha, não remove; sem filhas, remove.
+    const child = await api()
+      .post(`/api/v1/organizations/${subId}/children`)
+      .set(h)
+      .send({ name: 'Filha da sub-holding', orgType: 'SUBSIDIARY' })
+      .expect(201);
+    await api().delete(`/api/v1/organizations/${subId}`).set(h).expect(409);
+
+    // Um snapshot da SoA (imutável) impede a remoção da filha, com 409 e não 500.
+    await asSystem((db) =>
+      db.query(
+        `INSERT INTO soa_snapshots (organization_id, version_label, snapshot_data, sha256_hash) VALUES ($1, 'v1', '{}', repeat('a', 64))`,
+        [child.body.id],
+      ),
+    );
+    const blocked = await api().delete(`/api/v1/organizations/${child.body.id}`).set(h).expect(409);
+    expect(blocked.body.message).toContain('SoA');
+
+    const other = await api()
+      .post(`/api/v1/organizations/${subId}/children`)
+      .set(h)
+      .send({ name: 'Filha removível', orgType: 'BUSINESS_UNIT' })
+      .expect(201);
+    await api().delete(`/api/v1/organizations/${other.body.id}`).set(h).expect(204);
+    const tree = await api().get(`/api/v1/organizations/${subId}/tree`).set(h).expect(200);
+    expect(tree.body.map((o: { id: string }) => o.id)).toEqual([subId, child.body.id]);
+    await api().delete(`/api/v1/organizations/${ids.org.H}`).set(h).expect(403); // Holding nunca
+  });
+
   it('gestão de utilizadores: admin local gere a sua entidade; CISO não; regras de papel aplicadas', async () => {
     const h = await auth('aAdmin');
     const add = await api()

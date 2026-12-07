@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { Building2, Pencil, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { orgIcon } from '../../components/OrgSwitcher';
 import { Badge } from '../../components/ui/badge';
@@ -94,7 +94,12 @@ export function StructurePage() {
 
         {selected ? (
           <div className="space-y-6">
-            <OrgDetails org={selected} />
+            <OrgDetails
+              org={selected}
+              canManage={orgManage.write}
+              hasChildren={!!tree.data?.some((o) => o.parentId === selected.id)}
+              onRemoved={() => setSelectedId(selected.parentId)}
+            />
             {usersManage.write ? (
               <MembersCard org={selected} />
             ) : (
@@ -119,14 +124,81 @@ export function StructurePage() {
   );
 }
 
-function OrgDetails({ org }: { org: Organization }) {
+function OrgDetails({
+  org,
+  canManage,
+  hasChildren,
+  onRemoved,
+}: {
+  org: Organization;
+  canManage: boolean;
+  hasChildren: boolean;
+  onRemoved: () => void;
+}) {
+  const qc = useQueryClient();
+  const activeOrgId = useTenant((s) => s.activeOrgId);
+  const setActiveOrg = useTenant((s) => s.setActiveOrg);
+  const remove = useMutation({
+    mutationFn: () => orgApi<void>(`/organizations/${org.id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      // Se a entidade removida era o contexto ativo, passa-se para a entidade-mãe.
+      if (org.id === activeOrgId) setActiveOrg(org.parentId);
+      onRemoved();
+      void qc.invalidateQueries({ queryKey: ['org-tree'] });
+      void qc.invalidateQueries({ queryKey: ['me'] });
+    },
+  });
+  const resetRemove = remove.reset;
+  useEffect(() => resetRemove(), [org.id, resetRemove]);
+
+  const removable = org.orgType !== 'HOLDING' && !hasChildren;
+  const removeHint =
+    org.orgType === 'HOLDING'
+      ? 'Uma Holding não pode ser removida aqui'
+      : hasChildren
+        ? 'Remova primeiro as entidades filhas'
+        : 'Remover entidade';
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{org.name}</CardTitle>
-        <Badge tone="neutral">{ORG_TYPE_LABELS[org.orgType]}</Badge>
+        <div className="flex min-w-0 items-center gap-2">
+          <CardTitle>{org.name}</CardTitle>
+          <Badge tone="neutral">{ORG_TYPE_LABELS[org.orgType]}</Badge>
+        </div>
+        {canManage && (
+          <div className="flex items-center gap-2">
+            <EditOrgDialog org={org} />
+            <Tooltip content={removeHint}>
+              <span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={!removable}
+                  loading={remove.isPending}
+                  aria-label={`Remover ${org.name}`}
+                  onClick={() => {
+                    if (
+                      confirm(
+                        `Remover "${org.name}"? São apagados todos os dados desta entidade (riscos, avaliações, evidências, utilizadores atribuídos). Esta ação não pode ser desfeita.`,
+                      )
+                    )
+                      remove.mutate();
+                  }}
+                >
+                  <Trash2 /> Remover
+                </Button>
+              </span>
+            </Tooltip>
+          </div>
+        )}
       </CardHeader>
       <CardBody>
+        {remove.error && (
+          <div className="mb-4">
+            <ErrorText>{remove.error instanceof ApiError ? remove.error.message : 'Erro inesperado'}</ErrorText>
+          </div>
+        )}
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
           <Item label="NIF" value={org.taxId} mono />
           <Item label="Setor" value={org.sector} />
@@ -143,6 +215,133 @@ function OrgDetails({ org }: { org: Organization }) {
         </dl>
       </CardBody>
     </Card>
+  );
+}
+
+function EditOrgDialog({ org }: { org: Organization }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const initial = () => ({
+    name: org.name,
+    taxId: org.taxId ?? '',
+    sector: org.sector ?? '',
+    riskAppetiteThreshold: String(org.riskAppetiteThreshold),
+    regulatoryProfile: org.regulatoryProfile,
+  });
+  const [form, setForm] = useState(initial);
+  const save = useMutation({
+    mutationFn: () =>
+      orgApi<Organization>(`/organizations/${org.id}`, {
+        method: 'PATCH',
+        body: {
+          name: form.name,
+          taxId: form.taxId.trim() || null,
+          sector: form.sector.trim() || null,
+          riskAppetiteThreshold: Number(form.riskAppetiteThreshold),
+          regulatoryProfile: form.regulatoryProfile,
+        },
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['org-tree'] });
+      void qc.invalidateQueries({ queryKey: ['me'] });
+      setOpen(false);
+    },
+  });
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) {
+          setForm(initial());
+          save.reset();
+        }
+      }}
+    >
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => {
+          setForm(initial());
+          save.reset();
+          setOpen(true);
+        }}
+      >
+        <Pencil /> Editar
+      </Button>
+      <DialogContent title="Editar entidade" description={`${ORG_TYPE_LABELS[org.orgType]}. O tipo não pode ser alterado.`}>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save.mutate();
+          }}
+        >
+          <Field label="Nome" htmlFor="edit-name">
+            <Input
+              id="edit-name"
+              required
+              minLength={2}
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              autoFocus
+            />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="NIF" htmlFor="edit-tax">
+              <Input
+                id="edit-tax"
+                value={form.taxId}
+                onChange={(e) => setForm({ ...form, taxId: e.target.value })}
+              />
+            </Field>
+            <Field label="Setor" htmlFor="edit-sector">
+              <Input
+                id="edit-sector"
+                value={form.sector}
+                onChange={(e) => setForm({ ...form, sector: e.target.value })}
+              />
+            </Field>
+            <Field label="Perfil regulatório" htmlFor="edit-profile">
+              <Select
+                id="edit-profile"
+                value={form.regulatoryProfile}
+                onChange={(e) => setForm({ ...form, regulatoryProfile: e.target.value as 'EU' | 'PT' })}
+              >
+                <option value="PT">Portugal (DL 125/2025)</option>
+                <option value="EU">União Europeia</option>
+              </Select>
+            </Field>
+            <Field label="Apetite ao risco" htmlFor="edit-appetite" hint="Pontuação máxima aceite (1–25).">
+              <Input
+                id="edit-appetite"
+                type="number"
+                min={1}
+                max={25}
+                required
+                value={form.riskAppetiteThreshold}
+                onChange={(e) => setForm({ ...form, riskAppetiteThreshold: e.target.value })}
+              />
+            </Field>
+          </div>
+          <p className="text-xs text-fg-muted">
+            A classificação NIS2 resulta do enquadramento no módulo vCISO e não se edita aqui.
+          </p>
+          <ErrorText>
+            {save.error instanceof ApiError ? save.error.message : save.error ? 'Erro inesperado' : undefined}
+          </ErrorText>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={save.isPending}>
+              Guardar
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

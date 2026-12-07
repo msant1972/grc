@@ -158,6 +158,12 @@ export class OrganizationsService {
       .from(organizations)
       .where(eq(organizations.parentId, orgId));
     if (n > 0) throw new ConflictException('A organização tem filhas; remova-as primeiro');
+    const blockers = await this.immutableRecords(orgId);
+    if (blockers.length) {
+      throw new ConflictException(
+        `A entidade tem registos que a lei ou a auditoria obrigam a conservar (${blockers.join('; ')}) e não pode ser removida.`,
+      );
+    }
     await this.audit.record({
       action: 'ORG_DELETED',
       entityType: 'organization',
@@ -165,6 +171,37 @@ export class OrganizationsService {
       before: org,
     });
     await this.ctx.db.delete(organizations).where(eq(organizations.id, orgId));
+  }
+
+  /**
+   * Registos protegidos por triggers de imutabilidade ou FKs RESTRICT, que impediriam o DELETE em cascata:
+   * enquadramentos NIS2, snapshots da SoA, versões/adendas de políticas aprovadas e comunicações de incidentes.
+   */
+  private async immutableRecords(orgId: string): Promise<string[]> {
+    const res = await this.ctx.db.execute<{
+      scoping: number;
+      soa: number;
+      policies: number;
+      addenda: number;
+      submissions: number;
+    }>(sql`
+      SELECT
+        (SELECT count(*)::int FROM nis2_scoping_assessments WHERE organization_id = ${orgId}) AS scoping,
+        (SELECT count(*)::int FROM soa_snapshots WHERE organization_id = ${orgId}) AS soa,
+        (SELECT count(*)::int FROM policy_versions
+          WHERE organization_id = ${orgId} AND status IN ('APPROVED', 'PUBLISHED', 'ARCHIVED')) AS policies,
+        (SELECT count(*)::int FROM policy_local_addenda
+          WHERE organization_id = ${orgId} AND status IN ('APPROVED', 'PUBLISHED', 'ARCHIVED')) AS addenda,
+        (SELECT count(*)::int FROM incident_submissions WHERE organization_id = ${orgId}) AS submissions`);
+    const r = res.rows[0];
+    if (!r) return [];
+    const out: string[] = [];
+    if (r.scoping) out.push(`${r.scoping} enquadramento(s) NIS2`);
+    if (r.soa) out.push(`${r.soa} snapshot(s) da SoA`);
+    if (r.policies) out.push(`${r.policies} versão(ões) de política aprovada(s)`);
+    if (r.addenda) out.push(`${r.addenda} adenda(s) aprovada(s)`);
+    if (r.submissions) out.push(`${r.submissions} comunicação(ões) regulatória(s) de incidentes`);
+    return out;
   }
 
   async listMembers(orgId: string) {
