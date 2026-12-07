@@ -16,6 +16,7 @@ import {
 import { canonicalJson, sha256 } from '../common/util/hash';
 import { importCatalog } from './catalog';
 import { seedPhase6Demo } from './seed-phase6';
+import { seedPhase7Demo } from './seed-phase7';
 
 /**
  * Seed: catálogo normativo e super-admin da plataforma (sempre); árvore de demonstração (apenas em development).
@@ -155,6 +156,7 @@ async function seedDemo(db: Client, password: string) {
   await seedRiskDemo(db, { holding, logistica, retalho, armazens });
   await seedPhase5Demo(db, { holding, logistica });
   await seedPhase6Demo(db, logistica.id);
+  await seedPhase7Demo(db, { holding, logistica });
 }
 
 /** Fase 5: políticas, formação, incidente com prazos, privacidade e fornecedores (só na primeira execução). */

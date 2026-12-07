@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calculator, FileWarning, Plus } from 'lucide-react';
+import { FileWarning, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -12,6 +12,7 @@ import { api } from '../../lib/api';
 import { cn } from '../../lib/utils';
 import { useSession, useTenant } from '../../stores/session';
 import { PageHeader } from '../placeholder/ComingSoon';
+import { QuantificationSection } from './QuantificationSection';
 import { fmtDate } from '../vciso/types';
 import {
   EXCEPTION_STATUS_LABELS,
@@ -26,13 +27,14 @@ const orgApi = <T,>(path: string, opts: Parameters<typeof api>[1] = {}) =>
   api<T>(path, { ...opts, tenant: false });
 const MANAGE = ['FULL', 'GROUP', 'LOCAL', 'SUBTREE', 'CHILDREN_ONLY'];
 
-/** Quantificação & Exceções: exceções temporárias a controlos (Fase 4); a quantificação financeira chega na Fase 7. */
+/** Quantificação & Exceções: quantificação financeira do risco (Fase 7) e exceções temporárias a controlos (Fase 4). */
 export function ExceptionsPage() {
   const orgId = useTenant((s) => s.activeOrgId);
   const org = useActiveOrg();
   const userId = useSession((s) => s.user?.id);
   const { data: perms } = usePermissions();
   const p = perms?.permissions['exceptions.approve'];
+  const quant = perms?.permissions['riskquant.manage'];
   const canRequest = !!p?.write;
   const canDecide = !!p?.scopes.some((s) => MANAGE.includes(s));
   const [status, setStatus] = useState<ExceptionStatus | ''>('');
@@ -55,7 +57,7 @@ export function ExceptionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Quantificação & Exceções"
-        subtitle={`${org?.name ?? ''} · Exceções temporárias a controlos (máximo 12 meses), com aprovação e expiração automática.`}
+        subtitle={`${org?.name ?? ''} · Impacto financeiro de cenários (Monte Carlo) e exceções temporárias a controlos (máximo 12 meses).`}
         actions={
           canRequest && (
             <Button onClick={() => setRequesting(true)}>
@@ -176,14 +178,9 @@ export function ExceptionsPage() {
         </Card>
       )}
 
-      <Card>
-        <EmptyState icon={Calculator} title="Quantificação financeira do risco">
-          <p>Perda esperada anual (ALE) por simulação de Monte Carlo e índice de risco de ransomware.</p>
-          <p className="mt-3">
-            <Badge tone="primary">Disponível na Fase 7 do roteiro</Badge>
-          </p>
-        </EmptyState>
-      </Card>
+      {orgId && quant?.read && (
+        <QuantificationSection orgId={orgId} canManage={!!quant.scopes.some((s) => MANAGE.includes(s))} />
+      )}
 
       {orgId && requesting && <RequestDialog orgId={orgId} onClose={() => setRequesting(false)} />}
       {orgId && deciding && (

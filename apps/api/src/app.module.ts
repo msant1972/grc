@@ -18,6 +18,8 @@ import { PrivacyModule } from './modules/privacy/privacy.module';
 import { VendorsModule } from './modules/vendors/vendors.module';
 import { EvidenceModule } from './modules/evidence/evidence.module';
 import { AuditsModule } from './modules/audits/audits.module';
+import { ExposureModule } from './modules/exposure/exposure.module';
+import { ReportingModule } from './modules/reporting/reporting.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { RbacModule } from './modules/rbac/rbac.module';
 import { RisksModule } from './modules/risks/risks.module';
@@ -38,6 +40,8 @@ import { VcisoModule } from './modules/vciso/vciso.module';
     VendorsModule,
     EvidenceModule,
     AuditsModule,
+    ExposureModule,
+    ReportingModule,
     VcisoModule,
     RisksModule,
   ],

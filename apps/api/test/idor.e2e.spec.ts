@@ -176,7 +176,40 @@ beforeAll(async () => {
       `INSERT INTO report_runs (organization_id, report_type, status, file_path) VALUES ($1, 'AUDIT_PACK', 'COMPLETED', 'reports/x/idor.zip') RETURNING id`,
       [B],
     );
+    // Fase 7: ativos externos, problemas, conectores, KPIs, modelos de relatório e quantificações de B
+    const extAssetId = await one(
+      `INSERT INTO external_assets (organization_id, asset_type, value) VALUES ($1, 'DOMAIN', 'idor-b.invalid') RETURNING id`,
+      [B],
+    );
+    const secFindingId = await one(
+      `INSERT INTO security_findings (organization_id, external_asset_id, factor, severity, source, check_code, title)
+       VALUES ($1, $2, 'DNS', 'LOW', 'INTERNAL_PASSIVE', 'IDOR', 'IDOR problema') RETURNING id`,
+      [B, extAssetId],
+    );
+    const connectorId = await one(
+      `INSERT INTO finding_connectors (organization_id, name, source_code, token_hash, token_prefix)
+       VALUES ($1, 'IDOR conector', 'IDOR', encode(gen_random_bytes(32), 'hex'), 'vcf_idor') RETURNING id`,
+      [B],
+    );
+    const kpiId = await one(
+      `INSERT INTO kpi_definitions (organization_id, code, name, kind, query_key, unit) VALUES ($1, 'IDOR_KPI', 'IDOR', 'KPI', 'DSR_OVERDUE', 'count') RETURNING id`,
+      [B],
+    );
+    const reportDefId = await one(
+      `INSERT INTO report_definitions (organization_id, template_code, name) VALUES ($1, 'BOARD_QUARTERLY', 'IDOR') RETURNING id`,
+      [B],
+    );
+    const quantId = await one(
+      `INSERT INTO risk_quantifications (organization_id, scenario, title, assumptions) VALUES ($1, 'OTHER', 'IDOR', '{}') RETURNING id`,
+      [B],
+    );
     return {
+      'external-assets:id': extAssetId,
+      'security-findings:id': secFindingId,
+      'finding-connectors:id': connectorId,
+      'kpi-definitions:id': kpiId,
+      'report-definitions:id': reportDefId,
+      'risk-quantifications:id': quantId,
       'evidences:id': evidenceId,
       organizationControlId: control.rows[0]!.id,
       collectorId,
@@ -217,6 +250,14 @@ afterAll(async () => {
   // Os snapshots da SoA e as versões de enquadramento são imutáveis e ficam (a base de testes é recriada a cada corrida).
   if (bResources) {
     await asSystem(async (db) => {
+      await db.query('DELETE FROM security_findings WHERE id = $1', [bResources['security-findings:id']]);
+      await db.query('DELETE FROM external_assets WHERE id = $1', [bResources['external-assets:id']]);
+      await db.query('DELETE FROM finding_connectors WHERE id = $1', [bResources['finding-connectors:id']]);
+      await db.query('DELETE FROM kpi_definitions WHERE id = $1', [bResources['kpi-definitions:id']]);
+      await db.query('DELETE FROM report_definitions WHERE id = $1', [bResources['report-definitions:id']]);
+      await db.query('DELETE FROM risk_quantifications WHERE id = $1', [
+        bResources['risk-quantifications:id'],
+      ]);
       await db.query('DELETE FROM control_exceptions WHERE id = $1', [bResources.exceptionId]);
       await db.query('DELETE FROM report_runs WHERE id = $1', [bResources.runId]);
       await db.query('DELETE FROM control_tests WHERE id = $1', [bResources.testId]);
@@ -290,6 +331,7 @@ const SAMPLE_BODIES: { match: RegExp; body: object }[] = [
     body: { rootCause: 'Causa de teste', correctiveAction: 'Ação de teste' },
   },
   { match: /\/findings\/:findingId\/verify$/, body: { decision: 'CLOSE' } },
+  { match: /\/security-findings\/:id$/, body: { status: 'RESOLVED' } },
 ];
 
 function send(method: string, url: string, token: string, headers: Record<string, string> = {}, path = '') {

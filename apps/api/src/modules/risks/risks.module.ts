@@ -4,10 +4,12 @@ import { ExceptionsService } from './exceptions.service';
 import { RisksController } from './risks.controller';
 import { RisksService } from './risks.service';
 import { SoaService } from './soa.service';
+import { QuantController } from './quant.controller';
+import { QuantService } from './quant.service';
 
 @Module({
   imports: [FrameworksModule],
-  controllers: [RisksController],
-  providers: [RisksService, ExceptionsService, SoaService],
+  controllers: [RisksController, QuantController],
+  providers: [RisksService, ExceptionsService, SoaService, QuantService],
 })
 export class RisksModule {}

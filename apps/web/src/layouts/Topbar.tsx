@@ -1,10 +1,11 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
-import { Bell, Check, LogOut, Monitor, Moon, Search, Sun } from 'lucide-react';
+import { Check, LogOut, Monitor, Moon, Search, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CommandPalette } from '../components/CommandPalette';
+import { NotificationsBell } from '../components/NotificationsBell';
 import { ContextBadge, OrgSwitcher } from '../components/OrgSwitcher';
-import { Kbd, Tooltip } from '../components/ui/misc';
+import { Kbd } from '../components/ui/misc';
 import { useMe, usePermissions } from '../hooks/useMe';
 import { useTheme } from '../hooks/useTheme';
 import { logout } from '../lib/api';
@@ -40,13 +41,7 @@ export function Topbar() {
         <span className="flex-1 text-left">Pesquisar…</span>
         <Kbd>Ctrl K</Kbd>
       </button>
-      <Tooltip content="Notificações — disponíveis com o módulo de reporting (Fase 7)">
-        <span>
-          <button type="button" disabled className="flex size-9 items-center justify-center rounded-md text-fg-muted opacity-60" aria-label="Notificações">
-            <Bell className="size-4.5" />
-          </button>
-        </span>
-      </Tooltip>
+      <NotificationsBell />
       <UserMenu />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </header>
@@ -75,16 +70,32 @@ function UserMenu() {
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <button type="button" className="flex items-center gap-2 rounded-md py-1 pr-2 pl-1 hover:bg-muted" aria-label="Menu do utilizador">
-          <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">{initials}</span>
+        <button
+          type="button"
+          className="flex items-center gap-2 rounded-md py-1 pr-2 pl-1 hover:bg-muted"
+          aria-label="Menu do utilizador"
+        >
+          <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
+            {initials}
+          </span>
           <span className="hidden text-left leading-tight xl:block">
             <span className="block text-sm font-medium text-fg">{user?.fullName}</span>
-            <span className="block text-xs text-fg-muted">{perms?.roles[0] ? ROLE_LABELS[perms.roles[0]] : user?.isSuperAdmin ? 'Administrador da Plataforma' : ''}</span>
+            <span className="block text-xs text-fg-muted">
+              {perms?.roles[0]
+                ? ROLE_LABELS[perms.roles[0]]
+                : user?.isSuperAdmin
+                  ? 'Administrador da Plataforma'
+                  : ''}
+            </span>
           </span>
         </button>
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content align="end" sideOffset={6} className="z-50 w-72 rounded-lg border border-border bg-surface p-1.5 shadow-xl">
+        <Menu.Content
+          align="end"
+          sideOffset={6}
+          className="z-50 w-72 rounded-lg border border-border bg-surface p-1.5 shadow-xl"
+        >
           <div className="px-2.5 py-2">
             <div className="text-sm font-medium text-fg">{user?.fullName}</div>
             <div className="text-xs text-fg-muted">{user?.email}</div>
@@ -116,7 +127,9 @@ function UserMenu() {
             onSelect={() => {
               void logout().then(() => qc.clear());
             }}
-            className={cn('flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-critical outline-none data-highlighted:bg-critical-soft')}
+            className={cn(
+              'flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-critical outline-none data-highlighted:bg-critical-soft',
+            )}
           >
             <LogOut className="size-4" />
             Terminar sessão

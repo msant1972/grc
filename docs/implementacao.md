@@ -456,12 +456,93 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
   confere com o manifesto (0 problemas de integridade).
 - `.gitignore`: `storage/` passou a `/storage/` e `apps/api/storage/` (o padrão antigo ignorava `src/common/storage`).
 
+## Fase 7 — Reporting, heatmaps, exposição e dashboards
+
+### Base de dados (`0010_reporting_exposure.sql`)
+- `organizations.loss_tolerance_eur` (tolerância a perdas, herdada do ascendente mais próximo) e `compliance_target`
+  (meta mínima, 85 % por omissão); `remediation_tasks.completed_at` mantido por trigger (para o burn-up).
+- Ativos externos com token de verificação, último scan/erro, notas e unicidade por organização/fornecedor/valor.
+- `security_findings`: fornecedor, `fingerprint`, motivo e autor da mudança de estado, conector; identidade única por
+  (organização, ativo, origem, verificação, fingerprint) para upsert idempotente.
+- Nova tabela `finding_connectors` (desvio: a especificação não a tem) com token `vcf_…` mostrado uma vez (guarda-se o
+  SHA-256) e funções SECURITY DEFINER `app_finding_connector_resolve`/`app_finding_connector_ingest`.
+- `risk_quantifications`: título, simulação (semente, histograma, tetos de coima); `compliance_snapshots` único por dia.
+- Catálogo de 15 KPIs/KRIs da plataforma (`kpi_definitions` com `organization_id` NULL) e modelos de relatório com
+  CHECK de 12 códigos e agendamento por predefinição.
+
+### Motor de indicadores (`reporting/engine.ts`, `reporting/indicators.ts`)
+- Partilhado pela API e pelo worker: cumprimento por referencial/domínio, rating externo, exposição a riscos acima do
+  apetite, suscetibilidade a ransomware e 18 métricas (`QUERY_KEYS`) — os KPIs referem uma métrica, nunca SQL livre.
+- Postura (C10) = (0,5 × cumprimento + 0,3 × rating/8,5 + 0,2 × (100 − % riscos acima do apetite)) / 10, renormalizada
+  quando falta uma componente.
+- `dailySnapshots` (worker, 03:00 e ao arrancar): `compliance_snapshots` global e por domínio, `kpi_measurements` e
+  `security_ratings` (organização e fornecedores com ativos verificados), upsert idempotente no dia.
+
+### Superfície de ataque (`exposure/`)
+- Só verificações **passivas** (DNS SPF/DMARC, subdomínio órfão, certificado/TLS, cabeçalhos HTTP) e só depois de
+  provado o controlo do domínio por registo TXT `_vciso-challenge.<host>` = `vciso-verify=<token>`. Endereços IP exigem
+  a autorização escrita registada como evidência e só recebem resultados de conectores.
+- Rating 0–850 por fator (Web 25 %, Rede 25 %, SSL/TLS 20 %, DNS 15 %, Dark Web 15 %), penalizações por severidade
+  (150/75/25/5/0) e notas A–E nas fronteiras 700/600/400/200. Os pesos são um critério da plataforma.
+- Scan diário às 02:00 e a pedido (`pg_notify exposure_scan`): cria, resolve automaticamente o que deixou de ser visto e
+  reabre o que reaparece; notifica os CISOs de novos críticos/altos.
+- Problemas: aceitar o risco ou marcar falso positivo exige justificação; responsáveis de controlo só tratam os dos
+  seus controlos; tarefa de remediação a partir de um problema (prazo por severidade).
+- Webhook `POST /integrations/webhooks/findings` (`Authorization: Bearer vcf_…`, até 500 por pedido): autentica antes
+  de validar o corpo (401 antes de 400).
+
+### Quantificação financeira (`risks/quant.ts`, funções puras)
+- Monte Carlo com 10 000 iterações e distribuições PERT (gamma de Marsaglia–Tsang) por componente: interrupção
+  (volume de negócios/365 × % dependente × dias; dias da BIA: mín. = RTO, provável = MTPD, máx. = 2 × MTPD), resposta e
+  reputação. Semente guardada: a mesma entrada reproduz o mesmo resultado.
+- Tetos de coima NIS2 (essencial 10 M€/2 %, importante 7 M€/1,4 %) e RGPD (20 M€/4 %) — informativos, nunca somados.
+- Suscetibilidade a ransomware: 85 % de 7 controlos-chave ISO com pesos (critério da plataforma) + 15 % de exposição
+  externa; comparação com `industry_benchmarks` (o seed usa um valor de **demonstração**, identificado como tal).
+- Desvio: a simulação corre no pedido da API (≈ 20 ms), não no worker.
+
+### Relatórios (`reporting/report-builder.ts`, `report-doc.ts`, `jobs/report-runs.ts`)
+- 12 modelos (administração trimestral, estado de referencial, consolidado do grupo, base NIS2 anual, prontidão SOC 2,
+  RoPA, privacidade, revisão pela direção 9.3.2, fornecedores, rating externo, ransomware e instantâneo do dashboard),
+  cada um com a permissão de leitura exigida para pedir, receber ou descarregar.
+- Formatos PDF (pdfkit), CSV (tabela principal, neutralização de fórmulas) e JSON. Desvio: sem XLSX/PPTX.
+- Agendamento por predefinição (semanal/mensal/trimestral/anual, gerado às 06:00) em vez de cron livre; a definição é
+  desativada se o autor perder a permissão; os destinatários sem permissão para o modelo não recebem.
+- Execuções guardadas em `storage/reports` com SHA-256; notificação "relatório pronto" ao requerente e destinatários.
+- C17 "Descarregar Relatório": PDF gerado no servidor a partir dos mesmos dados do dashboard (desvio: não é uma captura
+  de ecrã do browser).
+
+### Frontend
+- ECharts 6 (renderizador SVG, importação modular) numa biblioteca `components/charts/` com C1–C17: gauge de 5 segmentos
+  (percentagem e rating), cartão de programa com evolução mensal, banner, cartões de KPI, rating por fator, barras por
+  severidade, contadores, impacto financeiro, comparação setorial, postura, lista por referencial, vista do atacante,
+  gauge de cenário, radar atual vs. alvo, tarefas, progresso por severidade e botão de relatório.
+- Cores das séries (referenciais/vagas): ordem categórica validada para daltonismo e contraste nos dois temas
+  (`--series-1..4`). Desvio: as cores por referencial da secção 6.1 (#1D4ED8/#4F46E5/#0891B2/#7C3AED) não passam a
+  separação mínima entre azul e índigo; os níveis de desempenho mantêm `--level-*`.
+- Dashboard executivo com vista de entidade (6.2) e consolidada (6.1: comparação por subsidiária com clique para a
+  entidade, treemap, radar NIS2 Art. 21.º, governação Art. 20.º); `/heatmaps` (5 vistas, histórico "à data de", filtro
+  NIS2), `/exposure`, `/reports` (KPIs com tendência, modelos, execuções, metas) e quantificação em
+  `/risk-quantification`. Os heatmaps são tabelas HTML com o valor em cada célula (acessíveis e clicáveis) em vez da
+  série `heatmap` do ECharts.
+- Sino de notificações no topo; todas as rotas com carregamento diferido (o ECharts só é descarregado ao abrir um
+  gráfico).
+- O seed acrescenta ativos verificados da TechLogística com problemas e um conector, ~8 meses de histórico sintético
+  (snapshots, KPIs e ratings derivados da fotografia atual com uma progressão gradual), tolerância da Holding,
+  quantificação de ransomware e 3 relatórios agendados.
+
+### Verificação
+- `pnpm test`: 201 testes (18 unitários da Fase 7 — rating, Monte Carlo, suscetibilidade, postura, agendamento — e 13
+  e2e com DNS/TLS/HTTP simulados; IDOR alargado às novas rotas).
+- Todos os modelos gerados em PDF/CSV e revistos; percurso Playwright pelos dashboards (claro e escuro), heatmaps,
+  exposição, quantificação, relatórios e descarga do C17, sem erros de consola.
+
 ## Pontos em aberto
 - Domínio público e certificado TLS (Fase 8).
 - Destino externo dos backups cifrados (secção 10).
 - ESLint não foi configurado na Fase 1 (apenas Prettier e `tsc` em modo strict).
 - Revisão dos mapeamentos v1.0 (NIS2/SOC 2/RGPD → ISO 27001) por um especialista de conformidade.
 - Os limiares das vagas do plano de remediação são um critério da plataforma, a validar com o cliente.
-- O bundle do frontend passou os 800 kB: dividir por rota (lazy) quando entrarem os gráficos da Fase 7.
 - Perfil PT dos prazos NIS2 (DL n.º 125/2025) a confirmar contra o texto publicado e a regulamentação do CNCS.
 - Os pesos do questionário de fornecedores e a redução máxima de 60 % do risco residual são critérios da plataforma.
+- Pesos do rating externo e dos controlos-chave de ransomware: critérios da plataforma, a validar; substituir o
+  benchmark de demonstração por uma fonte publicada.

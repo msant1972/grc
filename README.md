@@ -13,7 +13,7 @@ Especificação: [docs/vciso3.md](docs/vciso3.md). Estado e decisões de impleme
 | 4 | Motor vCISO (enquadramento NIS2, diagnóstico CMMI, plano em 3 vagas), BIA, riscos 5×5, exceções e SoA | ✅ Concluída |
 | 5 | Governação (políticas, adendas, formação, revisão 9.3), sala de crise NIS2/RGPD, privacidade (RoPA, AIPD, pedidos de titulares) e TPRM | ✅ Concluída |
 | 6 | Cofre de evidências (SHA-256, coletores via webhook), auditorias internas/externas, PBC, constatações e CAPA, testes de controlo, SOC 2 Tipo II, pacote de auditoria | ✅ Concluída |
-| 7 | Reporting, heatmaps, exposição e dashboards | Por fazer |
+| 7 | Snapshots diários, KPIs/KRIs, relatórios agendados (PDF/CSV/JSON), heatmaps, superfície de ataque com rating 0–850, quantificação Monte Carlo e dashboards executivos | ✅ Concluída |
 | 8 | Deploy bare-metal (Nginx, PM2, TLS, backups) | Por fazer |
 
 ## Estrutura

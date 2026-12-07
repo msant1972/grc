@@ -6,6 +6,9 @@ import { expireExceptions } from './jobs/exceptions-expiry';
 import { processQueuedReports, requeueStale } from './jobs/audit-pack';
 import { maintainEvidence } from './jobs/evidence-expiry';
 import { sendReminders } from './jobs/governance-reminders';
+import { dailySnapshots } from './jobs/daily-snapshots';
+import { scanExposure } from './jobs/exposure-scan';
+import { enqueueScheduledReports, processQueuedGenericReports } from './jobs/report-runs';
 
 /**
  * Processo worker (PM2 fork, 1 instância): único sítio onde correm tarefas agendadas e assíncronas.
@@ -69,6 +72,8 @@ async function main() {
       .then(async () => {
         const r = await asSystem(processQueuedReports);
         if (r.completed || r.failed) console.log(`[worker] pacotes de auditoria: ${JSON.stringify(r)}`);
+        const g = await asSystem(processQueuedGenericReports);
+        if (g.completed || g.failed) console.log(`[worker] relatórios: ${JSON.stringify(g)}`);
       })
       .catch((err) => console.error('[worker] fila de relatórios', err));
     return draining;
@@ -81,11 +86,64 @@ async function main() {
     await asSystem((db) => requeueStale(db));
     await drain();
   });
+  // Superfície de ataque: verificações passivas diárias (02:00) e pedidos manuais via NOTIFY exposure_scan.
+  let scanning: Promise<void> = Promise.resolve();
+  const scan = (assetId?: string) => {
+    scanning = scanning
+      .then(async () => {
+        const r = await asSystem((db) => scanExposure(db, assetId));
+        if (r.assets) console.log(`[worker] verificações passivas: ${JSON.stringify(r)}`);
+        // O rating do dia reflete logo o resultado da verificação.
+        if (assetId) {
+          const { rows } = await asSystem((db) =>
+            db.query<{ organization_id: string }>(
+              'SELECT organization_id FROM external_assets WHERE id = $1',
+              [assetId],
+            ),
+          );
+          if (rows[0]) await asSystem((db) => dailySnapshots(db, rows[0]!.organization_id));
+        }
+      })
+      .catch((err) => console.error('[worker] verificações passivas', err));
+    return scanning;
+  };
+  const SCAN = 'exposure-scan';
+  await boss.createQueue(SCAN);
+  await boss.schedule(SCAN, '0 2 * * *', null, { tz: 'Europe/Lisbon' });
+  await boss.work(SCAN, async () => {
+    await scan();
+  });
+
+  // Histórico diário de cumprimento, KPIs e ratings (03:00, depois das verificações), e ao arrancar.
+  const SNAPSHOTS = 'daily-snapshots';
+  await boss.createQueue(SNAPSHOTS);
+  await boss.schedule(SNAPSHOTS, '0 3 * * *', null, { tz: 'Europe/Lisbon' });
+  await boss.work(SNAPSHOTS, async () => {
+    const r = await asSystem((db) => dailySnapshots(db));
+    console.log(`[worker] instantâneos diários: ${JSON.stringify(r)}`);
+  });
+  await boss.send(SNAPSHOTS, {});
+
+  // Relatórios agendados (06:00).
+  const SCHEDULED = 'scheduled-reports';
+  await boss.createQueue(SCHEDULED);
+  await boss.schedule(SCHEDULED, '0 6 * * *', null, { tz: 'Europe/Lisbon' });
+  await boss.work(SCHEDULED, async () => {
+    const n = await asSystem(enqueueScheduledReports);
+    if (n) console.log(`[worker] relatórios agendados: ${n}`);
+    await drain();
+  });
+  await boss.send(SCHEDULED, {});
+
   const listener = new Client({ connectionString: ownerUrl });
   await listener.connect();
-  listener.on('notification', () => void drain());
-  listener.on('error', (err) => console.error('[worker] LISTEN report_runs', err));
+  listener.on('notification', (msg) => {
+    if (msg.channel === 'exposure_scan') void scan(msg.payload || undefined);
+    else void drain();
+  });
+  listener.on('error', (err) => console.error('[worker] LISTEN', err));
   await listener.query('LISTEN report_runs');
+  await listener.query('LISTEN exposure_scan');
   void drain();
 
   const stop = async () => {
