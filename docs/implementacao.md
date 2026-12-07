@@ -8,7 +8,7 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 | :--- | :--- | :--- |
 | Ubuntu Server 24.04 LTS | Ubuntu 26.04.1 LTS | Sistema instalado no servidor. |
 | PostgreSQL 16+ | PostgreSQL 18 (repositório Ubuntu) | Cumpre "16+"; atualizações de segurança pela distribuição. |
-| 6 vCPU / 8 GB dedicados | 8 cores / 14 GB, partilhados com o ambiente de trabalho | A máquina é desenvolvimento e produção. O tuning (secção 8.3) e o PM2 são revistos na Fase 8. |
+| 6 vCPU / 8 GB dedicados | 8 cores / 14 GB, partilhados com o ambiente de trabalho | A máquina é desenvolvimento e produção. Tuning e PM2 revistos na Fase 8. |
 | Prisma ou Drizzle | Drizzle | SQL-first: ltree, RLS, triggers e roles ficam em SQL. |
 
 ## Fase 1
@@ -536,9 +536,52 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - Todos os modelos gerados em PDF/CSV e revistos; percurso Playwright pelos dashboards (claro e escuro), heatmaps,
   exposição, quantificação, relatórios e descarga do C17, sem erros de consola.
 
+## Fase 8 — Deploy bare-metal
+
+Produção em `https://grc.graus.pt` nesta máquina, com certificado autoassinado. Procedimentos em
+[operacao.md](operacao.md).
+
+### Ficheiros
+- `deploy/setup-ubuntu.sh`: provisionamento idempotente (pacotes, utilizador `vciso`, segredos, PostgreSQL,
+  TLS, Nginx, serviço PM2, timers de backup). Não toca no `ufw`.
+- `deploy/deploy.sh`: releases a partir de um commit git, build como `vciso`, migrations e seed, troca atómica
+  do symlink `current`, `pm2 reload` com verificação de saúde e `--rollback`.
+- `ecosystem.config.cjs`, `deploy/nginx-vciso.conf`, `deploy/nginx-proxy-params.conf`,
+  `deploy/nginx-security-headers.conf`, `deploy/postgres-tuning.conf` e `deploy/logrotate-vciso`.
+- `deploy/backup/`: backup diário e teste de reposição mensal (scripts e timers systemd).
+
+### Diferenças face à especificação
+| Especificação | Implementação | Motivo |
+| :--- | :--- | :--- |
+| API em `127.0.0.1:3000` | `127.0.0.1:3100` | A API de desenvolvimento já usa a 3000 nesta máquina. |
+| Certbot / Let's Encrypt | Certificado autoassinado (ECDSA P-256, 825 dias) | Pedido para `grc.graus.pt`. O bloco ACME fica pronto para migrar (ver operacao.md). |
+| `/opt/vciso-platform/apps/...` | `/opt/vciso-platform/current/apps/...` (releases + symlink) | Atualização atómica e rollback. `storage/` fica fora das releases. |
+| Segredos no `env` do PM2 | `node --env-file=/etc/vciso/vciso.env` | Os segredos não ficam no `dump.pm2`. |
+| `cron` às 03:00 UTC | Timer systemd `OnCalendar=03:00 UTC` (`Persistent=true`) | Fuso explícito (o servidor está em Europe/Lisbon), recupera execuções falhadas e regista no journal. |
+| Tuning para 8 GB dedicados | `shared_buffers` 2 GB, `effective_cache_size` 6 GB, 8 workers | 14 GB partilhados com o ambiente de trabalho e a base de desenvolvimento. |
+| Cabeçalhos no `server` | Snippet incluído no `server` e em cada `location` com `add_header` | No Nginx, um `add_header` numa location anula os herdados. Também `default_server` com 444 e `ssl_reject_handshake`, COOP e `object-src 'none'`. |
+| Destino externo dos backups | Repositório restic local; `OFFSITE_REPOSITORY` em `/etc/vciso/backup.env` | Destino ainda por definir. O script já faz `restic copy` quando estiver configurado. |
+
+### Notas
+- Os roles PostgreSQL são do cluster, por isso `vciso_prod` usa os mesmos `vciso_owner`/`vciso_app` (e as
+  mesmas palavras-passe) que a base de desenvolvimento. Num servidor dedicado o setup gera palavras-passe novas.
+- `pg_dump` corre como `postgres`: com `FORCE ROW LEVEL SECURITY`, o dono das tabelas não vê as linhas sem
+  contexto de tenant.
+- Não há dados de demonstração em produção: o seed só cria o catálogo e o super-admin `admin@grc.graus.pt`, com o
+  2FA por configurar no primeiro login.
+
+### Verificação
+- `ss -ltnp`: só o Nginx em 80/443; a API em `127.0.0.1:3100`; o PostgreSQL em `127.0.0.1:5432`.
+- Cabeçalhos de segurança e de cache verificados com `curl` (HTML `no-cache`, assets `immutable`); HTTP→HTTPS 301;
+  pedidos por IP recusados.
+- Playwright contra `https://grc.graus.pt`: login, inscrição MFA, refresh após recarregar (cookies `Secure`,
+  `HttpOnly`, `SameSite=Strict`), sem erros de consola nem de CSP.
+- Backup e teste de reposição executados (resultado OK); rollback testado.
+
 ## Pontos em aberto
-- Domínio público e certificado TLS (Fase 8).
-- Destino externo dos backups cifrados (secção 10).
+- Destino externo dos backups cifrados (`OFFSITE_REPOSITORY`) e cópia de `mfa.key`/`restic.pass` para um cofre
+  fora do servidor.
+- DNS de `grc.graus.pt` e, se o servidor ficar acessível da Internet, certificado de uma CA (Let's Encrypt).
 - ESLint não foi configurado na Fase 1 (apenas Prettier e `tsc` em modo strict).
 - Revisão dos mapeamentos v1.0 (NIS2/SOC 2/RGPD → ISO 27001) por um especialista de conformidade.
 - Os limiares das vagas do plano de remediação são um critério da plataforma, a validar com o cliente.

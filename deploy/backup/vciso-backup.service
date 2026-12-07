@@ -1,0 +1,10 @@
+[Unit]
+Description=vCISO GRC — backup cifrado (pg_dump + storage, restic)
+After=postgresql.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vciso-backup
+Nice=10
+IOSchedulingClass=idle

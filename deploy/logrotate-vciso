@@ -1,0 +1,11 @@
+# vCISO GRC — logs do PM2 (copytruncate: o PM2 mantém os ficheiros abertos).
+/var/log/vciso/*.log {
+    daily
+    rotate 30
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su vciso vciso
+}

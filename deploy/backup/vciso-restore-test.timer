@@ -1,0 +1,9 @@
+[Unit]
+Description=vCISO GRC — teste de reposição mensal (1.º domingo, 05:00 UTC)
+
+[Timer]
+OnCalendar=Sun *-*-01..07 05:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=vCISO GRC — backup diário às 03:00 UTC
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

@@ -2,6 +2,7 @@
 
 Plataforma multi-tenant hierárquica (Holding → subsidiárias) para ISO/IEC 27001:2022, NIS2, SOC 2 e RGPD.
 Especificação: [docs/vciso3.md](docs/vciso3.md). Estado e decisões de implementação: [docs/implementacao.md](docs/implementacao.md).
+Produção (instalação, atualização, backups): [docs/operacao.md](docs/operacao.md).
 
 ## Estado
 
@@ -14,7 +15,7 @@ Especificação: [docs/vciso3.md](docs/vciso3.md). Estado e decisões de impleme
 | 5 | Governação (políticas, adendas, formação, revisão 9.3), sala de crise NIS2/RGPD, privacidade (RoPA, AIPD, pedidos de titulares) e TPRM | ✅ Concluída |
 | 6 | Cofre de evidências (SHA-256, coletores via webhook), auditorias internas/externas, PBC, constatações e CAPA, testes de controlo, SOC 2 Tipo II, pacote de auditoria | ✅ Concluída |
 | 7 | Snapshots diários, KPIs/KRIs, relatórios agendados (PDF/CSV/JSON), heatmaps, superfície de ataque com rating 0–850, quantificação Monte Carlo e dashboards executivos | ✅ Concluída |
-| 8 | Deploy bare-metal (Nginx, PM2, TLS, backups) | Por fazer |
+| 8 | Deploy bare-metal: Nginx com TLS, PM2 (API em cluster + worker), tuning PostgreSQL, releases com rollback, backups cifrados (restic) com teste de reposição | ✅ Concluída |
 
 ## Estrutura
 
@@ -26,7 +27,9 @@ apps/api   NestJS 11 + Drizzle (PostgreSQL), prefixo /api/v1
   src/jobs/        Tarefas do worker (pg-boss): expiração das exceções e lembretes (formação, fornecedores, pedidos de titulares, revisões)
   test/            Vitest: RLS, imutabilidade, autenticação, RBAC, IDOR em todas as rotas
 apps/web   React 19 + Vite + Tailwind v4: login com MFA, shell (OrgSwitcher, banner de crise, sidebar RBAC, tema), estrutura societária
-deploy/db  Bootstrap dos roles e bases PostgreSQL
+deploy/    Produção: setup-ubuntu.sh, deploy.sh, Nginx, tuning PostgreSQL, backups (ver docs/operacao.md)
+  db/      Bootstrap dos roles e bases PostgreSQL
+ecosystem.config.cjs  PM2 (vciso-api ×2 cluster, vciso-worker ×1 fork)
 ```
 
 ## Desenvolvimento

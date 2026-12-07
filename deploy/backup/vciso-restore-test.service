@@ -1,0 +1,9 @@
+[Unit]
+Description=vCISO GRC — teste de reposição do último backup
+After=postgresql.service vciso-backup.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vciso-restore-test
+Nice=10
+IOSchedulingClass=idle
