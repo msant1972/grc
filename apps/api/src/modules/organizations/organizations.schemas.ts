@@ -30,6 +30,8 @@ export const UpdateOrgSchema = z
     doraSimplifiedFramework: z.boolean(),
     // Autoridade de supervisão (destinatária das notificações de incidentes severos).
     doraAuthority: z.enum(['BDP', 'ASF', 'CMVM']).nullable(),
+    // Instituição de crédito significativa, contraparte central ou plataforma de negociação (sem derrogação de fim de semana/feriado).
+    doraNoWeekendDerogation: z.boolean(),
   })
   .partial()
   .strict();

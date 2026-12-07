@@ -89,6 +89,7 @@ export const organizations = pgTable(
     doraAuthority: varchar('dora_authority', { length: 10 }),
     cyberOfficerNotifiedAt: date('cyber_officer_notified_at'),
     contactPointNotifiedAt: date('contact_point_notified_at'),
+    doraNoWeekendDerogation: boolean('dora_no_weekend_derogation').default(false).notNull(),
   },
   (table) => [
     index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),

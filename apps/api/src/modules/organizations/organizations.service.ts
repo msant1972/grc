@@ -36,6 +36,7 @@ export const ORG_COLUMNS = {
   qnrcsPublicGroup: organizations.qnrcsPublicGroup,
   doraEntityType: organizations.doraEntityType,
   doraAuthority: organizations.doraAuthority,
+  doraNoWeekendDerogation: organizations.doraNoWeekendDerogation,
   doraSimplifiedFramework: organizations.doraSimplifiedFramework,
   createdAt: organizations.createdAt,
   updatedAt: organizations.updatedAt,
@@ -58,6 +59,7 @@ export interface OrgInput {
   doraEntityType?: 'FINANCIAL_ENTITY' | 'ICT_THIRD_PARTY_PROVIDER' | null;
   doraSimplifiedFramework?: boolean;
   doraAuthority?: 'BDP' | 'ASF' | 'CMVM' | null;
+  doraNoWeekendDerogation?: boolean;
 }
 
 export interface MemberInput {
@@ -169,6 +171,8 @@ export class OrganizationsService {
     if (input.qnrcsPublicGroup !== undefined) patch.qnrcsPublicGroup = input.qnrcsPublicGroup;
     if (input.doraEntityType !== undefined) patch.doraEntityType = input.doraEntityType;
     if (input.doraAuthority !== undefined) patch.doraAuthority = input.doraAuthority;
+    if (input.doraNoWeekendDerogation !== undefined)
+      patch.doraNoWeekendDerogation = input.doraNoWeekendDerogation;
     if (input.doraSimplifiedFramework !== undefined)
       patch.doraSimplifiedFramework = input.doraSimplifiedFramework;
     await this.ctx.db.update(organizations).set(patch).where(eq(organizations.id, orgId));

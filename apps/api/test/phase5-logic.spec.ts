@@ -260,3 +260,39 @@ describe('Relatórios intercalares semanais (DL 125/2025, art. 44.º, n.º 3)', 
     expect(stage(f, 'INTERMEDIATE_REPORT')).toBeUndefined();
   });
 });
+
+describe('DORA: derrogação de fins de semana e feriados (Reg. Delegado (UE) 2025/301, art. 5.º, n.º 5)', () => {
+  const dora = (over: Partial<IncidentFacts> = {}) => base({ doraEntity: true, doraApplies: true, ...over });
+  const iso = (d: Date | null | undefined) => d?.toISOString();
+
+  it('incidente ocorrido ao sábado: notificação inicial até às 12h00 de segunda-feira', () => {
+    const f = dora({ awareAt: new Date('2026-03-07T10:00:00Z') }); // sábado
+    expect(iso(stage(f, 'DORA_INITIAL')?.dueAt)).toBe('2026-03-09T12:00:00.000Z');
+  });
+  it('prazo que termina ao fim de semana é adiado para o dia útil seguinte', () => {
+    const f = dora({ awareAt: new Date('2026-03-06T15:00:00Z') }); // sexta; +24 h = sábado
+    expect(iso(stage(f, 'DORA_INITIAL')?.dueAt)).toBe('2026-03-09T12:00:00.000Z');
+  });
+  it('em dia útil, o prazo normal mantém-se', () => {
+    const f = dora({ awareAt: new Date('2026-03-03T10:00:00Z') });
+    expect(iso(stage(f, 'DORA_INITIAL')?.dueAt)).toBe('2026-03-04T10:00:00.000Z');
+  });
+  it('feriado nacional conta como fim de semana (Sexta-feira Santa)', () => {
+    const f = dora({ awareAt: new Date('2026-04-03T09:00:00Z') });
+    expect(iso(stage(f, 'DORA_INITIAL')?.dueAt)).toBe('2026-04-06T11:00:00.000Z'); // segunda 12h00 (hora de verão de Lisboa)
+  });
+  it('entidades sistémicas não beneficiam da derrogação', () => {
+    const f = dora({ awareAt: new Date('2026-03-07T10:00:00Z'), doraNoWeekendDerogation: true });
+    expect(iso(stage(f, 'DORA_INITIAL')?.dueAt)).toBe('2026-03-08T10:00:00.000Z');
+  });
+  it('relatório intercalar: 72 h que terminam ao domingo passam para segunda às 12h00', () => {
+    const f = dora({ submitted: { DORA_INITIAL: new Date('2026-03-05T10:00:00Z') } }); // quinta + 72 h = domingo
+    expect(iso(stage(f, 'DORA_INTERMEDIATE')?.dueAt)).toBe('2026-03-09T12:00:00.000Z');
+    const g = dora({ submitted: { DORA_INITIAL: new Date('2026-03-06T10:00:00Z') } }); // sexta + 72 h = segunda
+    expect(iso(stage(g, 'DORA_INTERMEDIATE')?.dueAt)).toBe('2026-03-09T10:00:00.000Z');
+  });
+  it('relatório final: termo ao fim de semana passa para o fim do dia útil seguinte', () => {
+    const f = dora({ submitted: { DORA_INITIAL: new Date('2026-02-07T10:00:00Z') } });
+    expect(iso(stage(f, 'DORA_FINAL')?.dueAt)).toBe('2026-03-09T23:59:59.000Z'); // 7/3 é sábado
+  });
+});

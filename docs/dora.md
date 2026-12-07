@@ -5,7 +5,7 @@
 - **Fonte:** Jornal Oficial da União Europeia, L 333, de 27.12.2022, p. 1–79 (versão portuguesa).
 - **Aplicável a partir de:** 17 de janeiro de 2025 (art. 64.º).
 - **Natureza deste ficheiro:** transcrição de trabalho convertida do PDF, para consulta e referência no desenvolvimento da plataforma. Não substitui o texto publicado no Jornal Oficial. As notas de rodapé estão reunidas no final; as remissões `(n)` no texto correspondem à sua numeração.
-- **Nota:** os prazos de notificação de incidentes (notificação inicial, relatório intercalar e final) não constam deste regulamento; são fixados nas normas técnicas de regulamentação adotadas ao abrigo do art. 20.º.
+- **Nota:** os prazos de notificação de incidentes (notificação inicial, relatório intercalar e final) não constam deste regulamento; são fixados nas normas técnicas de regulamentação adotadas ao abrigo do art. 20.º (Regulamento Delegado (UE) 2025/301, art. 5.º; ver a secção «Prazos de notificação» no fim deste documento).
 
 ## Índice
 
@@ -1825,3 +1825,19 @@ Pelo Parlamento Europeu                                      Pelo Conselho A Pre
 37. Regulamento (UE) n.º 806/2014 do Parlamento Europeu e do Conselho, de 15 de julho de 2014, que estabelece regras e um procedimento uniformes para a resolução de instituições de crédito e de certas empresas de investimento no quadro de um Mecanismo Único de Resolução e de um Fundo Único de Resolução bancária e que altera o Regulamento (UE) n.º 1093/2010 (JO L 225 de 30.7.2014, p. 1).
 38. Diretiva (UE) 2019/2034 do Parlamento Europeu e do Conselho, de 27 de novembro de 2019, relativa à supervisão prudencial das empresas de investimento e que altera as Diretivas 2002/87/CE, 2009/65/CE, 2011/61/UE, 2013/36/UE, 2014/59/UE e 2014/65/UE (JO L 314 de 5.12.2019, p. 64).
 39. Diretiva 2006/43/CE do Parlamento Europeu e do Conselho, de 17 de maio de 2006, relativa à revisão legal das contas anuais e consolidadas, que altera as Diretivas 78/660/CEE e 83/349/CEE do Conselho e que revoga a Diretiva 84/253/CEE do Conselho (JO L 157 de 9.6.2006, p. 87).
+
+
+## Prazos de notificação — Regulamento Delegado (UE) 2025/301, art. 5.º
+
+> Texto transcrito para consulta; fonte: regulamentação delegada adotada ao abrigo do art. 20.º, primeiro parágrafo, alínea a), subalínea ii) do Regulamento (UE) 2022/2554.
+
+1. As entidades financeiras apresentam a notificação inicial no prazo de 4 horas a contar do momento em que o incidente relacionado com as TIC tenha sido classificado como tendo caráter severo e, o mais tardar, 24 horas a contar do momento em que a entidade financeira tenha tomado conhecimento do incidente.
+2. Apresentam o relatório intercalar no prazo de 72 horas a contar da apresentação da notificação inicial. Quando as atividades regulares tiverem sido restabelecidas antes do termo desse prazo, apresentam o relatório intercalar nesse momento.
+3. Apresentam o relatório final o mais tardar 1 mês após a apresentação do relatório intercalar ou, se aplicável, após a última atualização do relatório intercalar.
+4. Sempre que não possam cumprir os prazos dos n.os 1, 2 e 3, informam a autoridade competente sem demora injustificada e, o mais tardar, até ao termo dos prazos, explicando os motivos do atraso.
+5. Em derrogação dos n.os 1 e 2, as entidades financeiras que não sejam instituições de crédito classificadas como significativas nos termos do artigo 6.º, n.º 4, do Regulamento (UE) n.º 1024/2013, contrapartes centrais ou operadores de plataformas de negociação, e sempre que o incidente ocorra durante um fim de semana ou um feriado, ou sempre que o prazo para a notificação inicial ou o relatório intercalar termine durante um fim de semana ou um feriado, podem apresentar a notificação inicial ou o relatório intercalar até às 12h00 do dia útil seguinte.
+
+Notas de aplicação:
+- A derrogação aplica-se por defeito a todas as entidades financeiras, exceto instituições de crédito significativas (MUS), contrapartes centrais e operadores de plataformas de negociação.
+- Tem duplo gatilho: o incidente ocorre ao fim de semana/feriado, ou o prazo (4 h/24 h ou 72 h) termina ao fim de semana/feriado.
+- Abrange apenas a notificação inicial e o relatório intercalar. Se o termo do relatório final (1 mês) cair num sábado, domingo ou feriado, aplica-se o Regulamento (CEE, Euratom) n.º 1182/71: o vencimento passa para o fim do dia útil seguinte.

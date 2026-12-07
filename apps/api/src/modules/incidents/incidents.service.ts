@@ -581,6 +581,7 @@ export class IncidentsService {
         profile: organizations.regulatoryProfile,
         doraType: organizations.doraEntityType,
         doraAuthority: organizations.doraAuthority,
+        doraNoWeekendDerogation: organizations.doraNoWeekendDerogation,
       })
       .from(organizations)
       .where(eq(organizations.id, orgId));
@@ -618,6 +619,7 @@ export class IncidentsService {
       doraEntity: org?.doraType === 'FINANCIAL_ENTITY',
       doraApplies: org?.doraType === 'FINANCIAL_ENTITY' && inc.isDoraMajor,
       doraAuthority: (org?.doraAuthority as DoraAuthority | null) ?? null,
+      doraNoWeekendDerogation: org?.doraNoWeekendDerogation ?? false,
       doraClassifiedAt: dt(inc.doraClassifiedAt),
     };
   }

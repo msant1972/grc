@@ -79,6 +79,7 @@ export interface Organization {
   qnrcsPublicGroup?: 'A' | 'B' | null;
   doraEntityType?: 'FINANCIAL_ENTITY' | 'ICT_THIRD_PARTY_PROVIDER' | null;
   doraAuthority?: 'BDP' | 'ASF' | 'CMVM' | null;
+  doraNoWeekendDerogation?: boolean;
 }
 
 export interface Member {

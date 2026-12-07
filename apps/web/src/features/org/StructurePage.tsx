@@ -231,6 +231,7 @@ function EditOrgDialog({ org }: { org: Organization }) {
     regulatoryProfile: org.regulatoryProfile,
     doraEntityType: org.doraEntityType ?? '',
     doraAuthority: org.doraAuthority ?? '',
+    doraNoWeekendDerogation: !!org.doraNoWeekendDerogation,
   });
   const [form, setForm] = useState(initial);
   const save = useMutation({
@@ -245,6 +246,7 @@ function EditOrgDialog({ org }: { org: Organization }) {
           regulatoryProfile: form.regulatoryProfile,
           doraEntityType: form.doraEntityType || null,
           doraAuthority: form.doraEntityType === 'FINANCIAL_ENTITY' ? form.doraAuthority || null : null,
+          doraNoWeekendDerogation: form.doraEntityType === 'FINANCIAL_ENTITY' && form.doraNoWeekendDerogation,
         },
       }),
     onSuccess: () => {
@@ -360,6 +362,25 @@ function EditOrgDialog({ org }: { org: Organization }) {
                   <option value="CMVM">CMVM</option>
                 </Select>
               </Field>
+            )}
+            {form.doraEntityType === 'FINANCIAL_ENTITY' && (
+              <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={form.doraNoWeekendDerogation}
+                  onChange={(e) => setForm({ ...form, doraNoWeekendDerogation: e.target.checked })}
+                />
+                <span>
+                  Instituição de crédito significativa (MUS), contraparte central ou operador de plataforma de
+                  negociação
+                  <span className="block text-xs text-fg-secondary">
+                    Não beneficia da derrogação de fins de semana e feriados (Reg. Delegado (UE) 2025/301,
+                    art. 5.º, n.º 5): os prazos da notificação inicial e do relatório intercalar não são
+                    adiados.
+                  </span>
+                </span>
+              </label>
             )}
             <Field label="Apetite ao risco" htmlFor="edit-appetite" hint="Pontuação máxima aceite (1–25).">
               <Input
