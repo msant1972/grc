@@ -77,6 +77,14 @@ export const NAV: NavSection[] = [
         description: 'Nível de conformidade do CNCS, objetivos e medidas mínimas do Anexo III.',
       },
       {
+        label: 'RJC',
+        to: '/rjc',
+        icon: ShieldCheck,
+        actions: ['incidents.manage'],
+        phase: 9,
+        description: 'Relatório anual, responsável, ponto de contacto e acordos de partilha (DL 125/2025).',
+      },
+      {
         label: 'Plano vCISO',
         to: '/vciso',
         icon: Sparkles,

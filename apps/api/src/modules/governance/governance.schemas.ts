@@ -89,6 +89,9 @@ export const ContactsSchema = z
       .strict()
       .nullable(),
     vendorNotificationHours: z.number().int().min(1).max(168),
+    // Comunicação à autoridade (arts. 31.º, n.º 3, e 32.º, n.º 3 do RJC).
+    cyberOfficerNotifiedAt: z.iso.date().nullish(),
+    contactPointNotifiedAt: z.iso.date().nullish(),
   })
   .partial()
   .strict();

@@ -954,6 +954,8 @@ export class GovernanceService {
         cyberOfficerUserId: organizations.cyberOfficerUserId,
         contactPoint: organizations.contactPoint,
         vendorNotificationHours: organizations.vendorNotificationHours,
+        cyberOfficerNotifiedAt: organizations.cyberOfficerNotifiedAt,
+        contactPointNotifiedAt: organizations.contactPointNotifiedAt,
         cyberOfficerName: users.fullName,
         cyberOfficerEmail: users.email,
       })
@@ -968,9 +970,16 @@ export class GovernanceService {
     this.assertGovManage();
     if (input.cyberOfficerUserId) await this.assertMember(orgId, input.cyberOfficerUserId);
     const before = await this.contacts(orgId);
+    // Mudar o responsável de cibersegurança invalida a comunicação anterior (art. 31.º, n.º 5), salvo nova data.
+    const reset =
+      input.cyberOfficerUserId !== undefined &&
+      input.cyberOfficerUserId !== before.cyberOfficerUserId &&
+      input.cyberOfficerNotifiedAt === undefined
+        ? { cyberOfficerNotifiedAt: null }
+        : {};
     await this.ctx.db
       .update(organizations)
-      .set({ ...input, updatedAt: new Date().toISOString() })
+      .set({ ...input, ...reset, updatedAt: new Date().toISOString() })
       .where(eq(organizations.id, orgId));
     const after = await this.contacts(orgId);
     await this.audit.record({

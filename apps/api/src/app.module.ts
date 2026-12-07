@@ -14,6 +14,7 @@ import { HealthController } from './modules/health/health.controller';
 import { FrameworksModule } from './modules/frameworks/frameworks.module';
 import { QnrcsModule } from './modules/qnrcs/qnrcs.module';
 import { ResilienceModule } from './modules/resilience/resilience.module';
+import { RjcModule } from './modules/rjc/rjc.module';
 import { IncidentsModule } from './modules/incidents/incidents.module';
 import { GovernanceModule } from './modules/governance/governance.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
@@ -38,6 +39,7 @@ import { VcisoModule } from './modules/vciso/vciso.module';
     FrameworksModule,
     QnrcsModule,
     ResilienceModule,
+    RjcModule,
     IncidentsModule,
     GovernanceModule,
     PrivacyModule,

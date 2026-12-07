@@ -87,6 +87,8 @@ export const organizations = pgTable(
     doraSimplifiedFramework: boolean('dora_simplified_framework').default(false).notNull(),
     qnrcsPublicGroup: varchar('qnrcs_public_group', { length: 1 }),
     doraAuthority: varchar('dora_authority', { length: 10 }),
+    cyberOfficerNotifiedAt: date('cyber_officer_notified_at'),
+    contactPointNotifiedAt: date('contact_point_notified_at'),
   },
   (table) => [
     index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),
@@ -3109,6 +3111,111 @@ export const resilienceTests = pgTable(
     check(
       'resilience_tests_tester_kind_check',
       sql`(tester_kind)::text = ANY ((ARRAY['INTERNAL'::character varying, 'EXTERNAL'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const rjcAnnualReports = pgTable(
+  'rjc_annual_reports',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    year: integer().notNull(),
+    status: varchar({ length: 20 }).default('DRAFT').notNull(),
+    activitiesSummary: text('activities_summary'),
+    recommendations: text(),
+    problemsMeasures: text('problems_measures'),
+    otherInfo: text('other_info'),
+    snapshot: jsonb().default({}).notNull(),
+    snapshotAt: timestamp('snapshot_at', { withTimezone: true, mode: 'string' }),
+    signedBy: uuid('signed_by'),
+    signedAt: timestamp('signed_at', { withTimezone: true, mode: 'string' }),
+    submittedAt: timestamp('submitted_at', { withTimezone: true, mode: 'string' }),
+    createdBy: uuid('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'rjc_annual_reports_created_by_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'rjc_annual_reports_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.signedBy],
+      foreignColumns: [users.id],
+      name: 'rjc_annual_reports_signed_by_fkey',
+    }).onDelete('set null'),
+    unique('rjc_annual_reports_organization_id_year_key').on(table.organizationId, table.year),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check('rjc_annual_reports_check', sql`((status)::text = 'DRAFT'::text) OR (signed_at IS NOT NULL)`),
+    check(
+      'rjc_annual_reports_check1',
+      sql`((status)::text <> 'SUBMITTED'::text) OR (submitted_at IS NOT NULL)`,
+    ),
+    check(
+      'rjc_annual_reports_status_check',
+      sql`(status)::text = ANY ((ARRAY['DRAFT'::character varying, 'SIGNED'::character varying, 'SUBMITTED'::character varying])::text[])`,
+    ),
+    check('rjc_annual_reports_year_check', sql`(year >= 2024) AND (year <= 2100)`),
+  ],
+);
+
+export const infoSharingAgreements = pgTable(
+  'info_sharing_agreements',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    counterparties: text(),
+    purpose: text(),
+    tlp: varchar({ length: 10 }).default('AMBER').notNull(),
+    joinedAt: date('joined_at').notNull(),
+    withdrawnAt: date('withdrawn_at'),
+    notifiedAt: date('notified_at'),
+    withdrawalNotifiedAt: date('withdrawal_notified_at'),
+    notes: text(),
+    createdBy: uuid('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_info_sharing_org').using('btree', table.organizationId.asc().nullsLast().op('uuid_ops')),
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'info_sharing_agreements_created_by_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'info_sharing_agreements_organization_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check('info_sharing_agreements_check', sql`(withdrawn_at IS NULL) OR (withdrawn_at >= joined_at)`),
+    check(
+      'info_sharing_agreements_check1',
+      sql`(withdrawal_notified_at IS NULL) OR (withdrawn_at IS NOT NULL)`,
+    ),
+    check(
+      'info_sharing_agreements_tlp_check',
+      sql`(tlp)::text = ANY ((ARRAY['CLEAR'::character varying, 'GREEN'::character varying, 'AMBER'::character varying, 'AMBER_STRICT'::character varying, 'RED'::character varying])::text[])`,
     ),
   ],
 );

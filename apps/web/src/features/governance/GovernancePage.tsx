@@ -69,6 +69,8 @@ interface Contacts {
   cyberOfficerName: string | null;
   contactPoint: { name: string; email: string; phone?: string | null; notes?: string | null } | null;
   vendorNotificationHours: number;
+  cyberOfficerNotifiedAt: string | null;
+  contactPointNotifiedAt: string | null;
   can: { manage: boolean };
 }
 
@@ -795,6 +797,8 @@ function ContactsTab({ orgId }: { orgId: string }) {
     email: string;
     phone: string;
     hours: number;
+    officerNotified: string;
+    contactNotified: string;
   } | null>(null);
   const data = q.data;
   const form = f ?? {
@@ -803,6 +807,8 @@ function ContactsTab({ orgId }: { orgId: string }) {
     email: data?.contactPoint?.email ?? '',
     phone: data?.contactPoint?.phone ?? '',
     hours: data?.vendorNotificationHours ?? 12,
+    officerNotified: data?.cyberOfficerNotifiedAt ?? '',
+    contactNotified: data?.contactPointNotifiedAt ?? '',
   };
   const m = useMutation({
     mutationFn: () =>
@@ -815,6 +821,8 @@ function ContactsTab({ orgId }: { orgId: string }) {
               ? { name: form.name, email: form.email, phone: form.phone || null }
               : null,
           vendorNotificationHours: Number(form.hours),
+          cyberOfficerNotifiedAt: form.officerNotified || null,
+          contactPointNotifiedAt: form.contactNotified || null,
         },
       }),
     onSuccess: () => {
@@ -885,6 +893,32 @@ function ContactsTab({ orgId }: { orgId: string }) {
               disabled={ro}
               value={form.phone ?? ''}
               onChange={(e) => set({ phone: e.target.value })}
+            />
+          </Field>
+          <Field
+            label="Responsável comunicado à autoridade em"
+            htmlFor="ct-offn"
+            hint="RJC, art. 31.º: 20 dias úteis após o início de funções."
+          >
+            <Input
+              id="ct-offn"
+              type="date"
+              disabled={ro}
+              value={form.officerNotified}
+              onChange={(e) => set({ officerNotified: e.target.value })}
+            />
+          </Field>
+          <Field
+            label="Ponto de contacto comunicado à autoridade em"
+            htmlFor="ct-ptn"
+            hint="RJC, art. 32.º: 20 dias úteis."
+          >
+            <Input
+              id="ct-ptn"
+              type="date"
+              disabled={ro}
+              value={form.contactNotified}
+              onChange={(e) => set({ contactNotified: e.target.value })}
             />
           </Field>
           <div className="flex items-end justify-end sm:col-span-2">

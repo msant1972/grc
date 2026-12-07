@@ -54,6 +54,8 @@ import {
   publicEntityMeasures,
   vendorSubcontractors,
   resilienceTests,
+  rjcAnnualReports,
+  infoSharingAgreements,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -123,6 +125,8 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   vendors: many(vendors),
   vendorSubcontractors: many(vendorSubcontractors),
   resilienceTests: many(resilienceTests),
+  rjcAnnualReports: many(rjcAnnualReports),
+  infoSharingAgreements: many(infoSharingAgreements),
   controlEvidences: many(controlEvidences),
   processingActivityControls: many(processingActivityControls),
   riskControlLinks: many(riskControlLinks),
@@ -237,6 +241,13 @@ export const usersRelations = relations(users, ({ many }) => ({
   securityIncidents: many(securityIncidents),
   vendors: many(vendors),
   resilienceTests: many(resilienceTests),
+  rjcAnnualReports_createdBy: many(rjcAnnualReports, {
+    relationName: 'rjcAnnualReports_createdBy_users_id',
+  }),
+  rjcAnnualReports_signedBy: many(rjcAnnualReports, {
+    relationName: 'rjcAnnualReports_signedBy_users_id',
+  }),
+  infoSharingAgreements: many(infoSharingAgreements),
   organizationMeasureChecks: many(organizationMeasureChecks),
   organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
 }));
@@ -1119,6 +1130,34 @@ export const resilienceTestsRelations = relations(resilienceTests, ({ one }) => 
   }),
   organization: one(organizations, {
     fields: [resilienceTests.organizationId],
+    references: [organizations.id],
+  }),
+}));
+
+export const rjcAnnualReportsRelations = relations(rjcAnnualReports, ({ one }) => ({
+  user_createdBy: one(users, {
+    fields: [rjcAnnualReports.createdBy],
+    references: [users.id],
+    relationName: 'rjcAnnualReports_createdBy_users_id',
+  }),
+  organization: one(organizations, {
+    fields: [rjcAnnualReports.organizationId],
+    references: [organizations.id],
+  }),
+  user_signedBy: one(users, {
+    fields: [rjcAnnualReports.signedBy],
+    references: [users.id],
+    relationName: 'rjcAnnualReports_signedBy_users_id',
+  }),
+}));
+
+export const infoSharingAgreementsRelations = relations(infoSharingAgreements, ({ one }) => ({
+  user: one(users, {
+    fields: [infoSharingAgreements.createdBy],
+    references: [users.id],
+  }),
+  organization: one(organizations, {
+    fields: [infoSharingAgreements.organizationId],
     references: [organizations.id],
   }),
 }));

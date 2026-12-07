@@ -631,7 +631,19 @@ ambos está transcrito em `docs/qnrcs.md` e `docs/dora.md` (transcrições de tr
   (e2e), `dora.e2e` (fornecedores, registo, CSV), `resilience.e2e` e lembretes; o teste IDOR cobre as rotas novas.
 - O `GET /frameworks` passa a listar 6 referenciais; os heatmaps «Referencial × Entidade» e «Cobertura» passam a ter 6 linhas/colunas.
 
-### Pontos em aberto desta fase
+### Fase 10 — RJC (DL n.º 125/2025)
+
+Módulo `rjc` (`/organizations/:orgId/rjc`, permissão `incidents.manage`), migração `0018_rjc.sql`:
+
+- **Responsável de cibersegurança e ponto de contacto** (arts. 31.º e 32.º): datas de comunicação à autoridade (`cyber_officer_notified_at`, `contact_point_notified_at`) editáveis em Governação → Pontos de contacto; mudar o responsável limpa a comunicação anterior.
+- **Relatório anual** (art. 30.º): um por ano (`rjc_annual_reports`), com estatística trimestral e análise dos incidentes significativos gerada a partir dos incidentes; texto livre para as restantes alíneas; estados RASCUNHO → ASSINADO (só o responsável designado) → SUBMETIDO; texto imutável depois de assinado; exportação em Markdown. Prazo: último dia útil de janeiro (obrigatório para entidades essenciais, a pedido para as importantes).
+- **Acordos de partilha de informações** (art. 24.º; DORA art. 45.º): registo com TLP, datas de adesão/retirada e das notificações à autoridade (n.º 6).
+- **Lembretes** (worker): responsável/ponto de contacto por designar ou comunicar (mensal), acordos por notificar, relatório anual em janeiro.
+- **Não modelado**: relatórios intercalares semanais a pedido da autoridade (art. 44.º, n.º 3), regra de fim de semana/feriado do DORA para entidades não sistémicas, registo DORA em xBRL-CSV.
+
+Também em `docs/`: `iso27001-2022.md` (texto da norma) e os mapeamentos `mapeamento_iso_27001_2022_para_*.md` (RGPD, DORA, SOC 2, QNRCS, NIS2).
+
+## Pontos em aberto desta fase
 - Confirmar os prazos DORA contra o Reg. Delegado (UE) 2025/301 (a regra de fins de semana e feriados para entidades não sistémicas não está modelada). O destinatário é a autoridade declarada pela entidade (`organizations.dora_authority`: BdP, ASF ou CMVM, migração 0017); sem declaração, mantém-se «Autoridade competente (DORA)». O âmbito de cada autoridade não é validado pela plataforma.
 - Obter o texto do Regime Jurídico da Cibersegurança (DL n.º 125/2025) para o relatório anual (art. 30.º), o
   responsável de cibersegurança (art. 31.º) e a análise do risco residual (art. 29.º).

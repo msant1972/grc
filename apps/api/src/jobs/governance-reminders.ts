@@ -170,6 +170,58 @@ export async function sendReminders(db: ClientBase): Promise<Record<string, numb
       [],
     );
 
+    // RJC (DL 125/2025): avisos mensais enquanto o responsável (art. 31.º) ou o ponto de contacto (art. 32.º) não
+    // estiverem designados e comunicados à autoridade; acordos de partilha (art. 24.º, n.º 6) por notificar.
+    await run(
+      'rjcContacts',
+      `INSERT INTO notifications (user_id, organization_id, category, title, link)
+       SELECT x.user_id, x.organization_id, 'DEADLINE', x.title, x.link FROM (
+         SELECT c.user_id, o.id AS organization_id,
+                CASE WHEN o.cyber_officer_user_id IS NULL THEN 'RJC: designar o responsável de cibersegurança (art. 31.º)'
+                     WHEN o.cyber_officer_notified_at IS NULL THEN 'RJC: comunicar o responsável de cibersegurança à autoridade (art. 31.º)'
+                     WHEN o.contact_point IS NULL THEN 'RJC: designar o ponto de contacto permanente (art. 32.º)'
+                     ELSE 'RJC: comunicar o ponto de contacto permanente à autoridade (art. 32.º)' END AS title,
+                '/rjc?contacts=' || to_char(current_date, 'YYYY-MM') AS link
+           FROM organizations o
+           CROSS JOIN LATERAL (${ciso('o.id')}) c
+          WHERE o.nis2_classification IN ('ESSENTIAL', 'IMPORTANT')
+            AND (o.cyber_officer_user_id IS NULL OR o.cyber_officer_notified_at IS NULL
+                 OR o.contact_point IS NULL OR o.contact_point_notified_at IS NULL)) x
+       WHERE ${notExists}`,
+      [],
+    );
+
+    await run(
+      'rjcAgreements',
+      `INSERT INTO notifications (user_id, organization_id, category, title, link)
+       SELECT x.user_id, x.organization_id, 'DEADLINE', x.title, x.link FROM (
+         SELECT c.user_id, a.organization_id,
+                left('RJC: notificar a autoridade do acordo de partilha de informações "' || a.name || '" (art. 24.º, n.º 6)', 255) AS title,
+                '/rjc?agreement=' || a.id || '&m=' || to_char(current_date, 'YYYY-MM') AS link
+           FROM info_sharing_agreements a
+           CROSS JOIN LATERAL (${ciso('a.organization_id')}) c
+          WHERE a.notified_at IS NULL OR (a.withdrawn_at IS NOT NULL AND a.withdrawal_notified_at IS NULL)) x
+       WHERE ${notExists}`,
+      [],
+    );
+
+    // Relatório anual (art. 30.º): entidades essenciais, em janeiro, até ao último dia útil do mês.
+    await run(
+      'rjcAnnualReport',
+      `INSERT INTO notifications (user_id, organization_id, category, title, link)
+       SELECT x.user_id, x.organization_id, 'DEADLINE', x.title, x.link FROM (
+         SELECT c.user_id, o.id AS organization_id,
+                'RJC: relatório anual de ' || (extract(year FROM current_date)::int - 1) || ' por assinar e submeter até ao último dia útil de janeiro' AS title,
+                '/rjc?report=' || (extract(year FROM current_date)::int - 1) AS link
+           FROM organizations o
+           CROSS JOIN LATERAL (${ciso('o.id')}) c
+          WHERE o.nis2_classification = 'ESSENTIAL' AND extract(month FROM current_date) = 1
+            AND NOT EXISTS (SELECT 1 FROM rjc_annual_reports r WHERE r.organization_id = o.id
+                              AND r.year = extract(year FROM current_date)::int - 1 AND r.status = 'SUBMITTED')) x
+       WHERE ${notExists}`,
+      [],
+    );
+
     await db.query('COMMIT');
     return out;
   } catch (err) {

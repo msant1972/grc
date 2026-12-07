@@ -334,6 +334,8 @@ const SAMPLE_BODIES: { match: RegExp; body: object }[] = [
   { match: /\/security-findings\/:id$/, body: { status: 'RESOLVED' } },
   { match: /\/qnrcs\/measures\/:measureId$/, body: { status: 'MET' } },
   { match: /\/qnrcs\/public-measures\/:measureId$/, body: { status: 'MET' } },
+  { match: /\/rjc\/annual-reports$/, body: { year: 2024 } },
+  { match: /\/rjc\/agreements$/, body: { name: 'Acordo IDOR', joinedAt: '2026-01-01' } },
   {
     match: /\/vendors\/:id\/subcontractors$/,
     body: { name: 'Subcontratado IDOR', serviceDescription: 'Serviço de teste' },
