@@ -241,7 +241,7 @@
   {
    "source": "ART12.1",
    "targets": {
-    "A.8.13": "PARTIAL"
+    "A.8.13": "FULL"
    },
    "rationale": "Cobertura indicativa dos controlos ISO/IEC 27001:2022; as obrigações próprias do DORA exigem evidência específica."
   },
@@ -474,6 +474,21 @@
     "A.8.13": "RELATED"
    },
    "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md; a ISO não define prazos nem modelos regulamentares."
+  },
+  {
+   "source": "ART18.1",
+   "targets": {
+    "A.5.25": "PARTIAL",
+    "A.5.26": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md: a ISO deixa os critérios de severidade e os modelos ao critério da entidade."
+  },
+  {
+   "source": "ART20.1",
+   "targets": {
+    "A.5.24": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md: a ISO deixa os critérios de severidade e os modelos ao critério da entidade."
   }
  ]
 }

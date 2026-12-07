@@ -241,3 +241,22 @@ describe('Prazos DORA (arts. 17.º a 20.º; prazos a confirmar nas normas técni
     expect(stages).toContain('EARLY_WARNING');
   });
 });
+
+describe('Relatórios intercalares semanais (DL 125/2025, art. 44.º, n.º 3)', () => {
+  const req = new Date('2026-03-20T09:00:00Z');
+  it('sem pedido da autoridade não há relatório intercalar', () => {
+    expect(stage(base(), 'INTERMEDIATE_REPORT')).toBeUndefined();
+  });
+  it('com pedido: 7 dias após o pedido e, depois, 7 dias após o último intercalar', () => {
+    expect(stage(base({ weeklyReportsRequestedAt: req }), 'INTERMEDIATE_REPORT')?.dueAt).toEqual(
+      new Date(req.getTime() + 7 * 24 * H),
+    );
+    const last = new Date('2026-03-26T10:00:00Z');
+    const f = base({ weeklyReportsRequestedAt: req, latestSubmitted: { INTERMEDIATE_REPORT: last } });
+    expect(stage(f, 'INTERMEDIATE_REPORT')?.dueAt).toEqual(new Date(last.getTime() + 7 * 24 * H));
+  });
+  it('termina com o relatório final submetido', () => {
+    const f = base({ weeklyReportsRequestedAt: req, submitted: { FINAL_REPORT: new Date() } });
+    expect(stage(f, 'INTERMEDIATE_REPORT')).toBeUndefined();
+  });
+});

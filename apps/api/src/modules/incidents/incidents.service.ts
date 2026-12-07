@@ -228,6 +228,10 @@ export class IncidentsService {
       'criteria',
       'maliciousSuspected',
       'crossBorderImpact',
+      'affectedUsers',
+      'geographicScope',
+      'recoveryEstimate',
+      'weeklyReportsRequestedAt',
       'doraMajor',
       'doraClassifiedAt',
       'doraCriteria',
@@ -248,6 +252,13 @@ export class IncidentsService {
     }
     if (input.maliciousSuspected !== undefined) patch.maliciousSuspected = input.maliciousSuspected;
     if (input.crossBorderImpact !== undefined) patch.crossBorderImpact = input.crossBorderImpact;
+    if (input.affectedUsers !== undefined) patch.affectedUsers = input.affectedUsers;
+    if (input.geographicScope !== undefined) patch.geographicScope = input.geographicScope;
+    if (input.recoveryEstimate !== undefined) patch.recoveryEstimate = input.recoveryEstimate;
+    if (input.weeklyReportsRequestedAt !== undefined)
+      patch.weeklyReportsRequestedAt = input.weeklyReportsRequestedAt
+        ? new Date(input.weeklyReportsRequestedAt).toISOString()
+        : null;
     if (input.isPersonalDataBreach !== undefined) patch.isPersonalDataBreach = input.isPersonalDataBreach;
     if (input.gdprRiskLevel !== undefined) patch.gdprRiskLevel = input.gdprRiskLevel;
     if (input.gdprRole) patch.gdprRole = input.gdprRole;
@@ -598,6 +609,7 @@ export class IncidentsService {
       gdprRiskLevel: (inc.gdprRiskLevel as IncidentFacts['gdprRiskLevel']) ?? null,
       gdprRole: inc.gdprRole === 'PROCESSOR' ? 'PROCESSOR' : 'CONTROLLER',
       detectedAt: new Date(inc.detectedAt),
+      weeklyReportsRequestedAt: dt(inc.weeklyReportsRequestedAt),
       awareAt: dt(inc.awareAt),
       impactEndedAt: dt(inc.impactEndedAt),
       resolvedAt: dt(inc.resolvedAt),

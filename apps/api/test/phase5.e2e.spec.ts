@@ -722,7 +722,10 @@ describe('Incidentes DORA — entidade financeira', () => {
   });
   afterAll(async () => {
     await asSystem(async (db) => {
-      await db.query('UPDATE organizations SET dora_entity_type = $2, dora_authority = NULL WHERE id = $1', [ids.org.A, prev]);
+      await db.query('UPDATE organizations SET dora_entity_type = $2, dora_authority = NULL WHERE id = $1', [
+        ids.org.A,
+        prev,
+      ]);
       // O banner de crise de outras suites só vê incidentes abertos.
       await db.query(`UPDATE security_incidents SET status = 'CLOSED' WHERE id = $1`, [incidentId]);
     });
@@ -749,7 +752,10 @@ describe('Incidentes DORA — entidade financeira', () => {
 
   it('classificado como severo: planeia notificação inicial, intercalar e final; substitui a NIS2', async () => {
     await asSystem((db) =>
-      db.query(`UPDATE organizations SET dora_entity_type = 'FINANCIAL_ENTITY', dora_authority = 'CMVM' WHERE id = $1`, [ids.org.A]),
+      db.query(
+        `UPDATE organizations SET dora_entity_type = 'FINANCIAL_ENTITY', dora_authority = 'CMVM' WHERE id = $1`,
+        [ids.org.A],
+      ),
     );
     const res = await api()
       .patch(org('A', `/incidents/${incidentId}/triage`))

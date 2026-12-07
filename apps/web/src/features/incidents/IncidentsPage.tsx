@@ -78,6 +78,10 @@ interface IncidentDetail extends Omit<
   gdprRole: 'CONTROLLER' | 'PROCESSOR';
   maliciousSuspected: boolean | null;
   crossBorderImpact: boolean | null;
+  affectedUsers: number | null;
+  geographicScope: string | null;
+  recoveryEstimate: string | null;
+  weeklyReportsRequestedAt: string | null;
   classification: string | null;
   regulatoryProfile: 'PT' | 'EU';
   trustServiceProvider: boolean;
@@ -666,6 +670,10 @@ function TriageForm({ orgId, inc, onDone }: { orgId: string; inc: IncidentDetail
     considerableDamage: !!c.considerableDamage,
     maliciousSuspected: !!inc.maliciousSuspected,
     crossBorderImpact: !!inc.crossBorderImpact,
+    affectedUsers: inc.affectedUsers?.toString() ?? '',
+    geographicScope: inc.geographicScope ?? '',
+    recoveryEstimate: inc.recoveryEstimate ?? '',
+    weeklyRequested: toLocalInput(inc.weeklyReportsRequestedAt),
     awareAt: toLocalInput(inc.awareAt ?? inc.detectedAt),
     isPersonalDataBreach: inc.isPersonalDataBreach,
     gdprRiskLevel: inc.gdprRiskLevel ?? 'RISK',
@@ -685,6 +693,10 @@ function TriageForm({ orgId, inc, onDone }: { orgId: string; inc: IncidentDetail
           },
           maliciousSuspected: f.maliciousSuspected,
           crossBorderImpact: f.crossBorderImpact,
+          affectedUsers: f.affectedUsers === '' ? null : Number(f.affectedUsers),
+          geographicScope: f.geographicScope.trim() || null,
+          recoveryEstimate: f.recoveryEstimate.trim() || null,
+          weeklyReportsRequestedAt: fromLocalInput(f.weeklyRequested),
         });
       if (inc.can.manageNis2 && inc.doraEntity)
         Object.assign(body, {
@@ -749,12 +761,57 @@ function TriageForm({ orgId, inc, onDone }: { orgId: string; inc: IncidentDetail
         {check('maliciousSuspected', 'Suspeita de ato ilícito ou malicioso', !inc.can.manageNis2)}
         {check('crossBorderImpact', 'Impacto transfronteiriço', !inc.can.manageNis2)}
       </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Utilizadores afetados (art. 44.º)" htmlFor="tr-users">
+          <Input
+            id="tr-users"
+            type="number"
+            min={0}
+            disabled={!inc.can.manageNis2}
+            value={f.affectedUsers}
+            onChange={(e) => setF({ ...f, affectedUsers: e.target.value })}
+          />
+        </Field>
+        <Field label="Distribuição geográfica / zona afetada" htmlFor="tr-geo">
+          <Input
+            id="tr-geo"
+            disabled={!inc.can.manageNis2}
+            value={f.geographicScope}
+            onChange={(e) => setF({ ...f, geographicScope: e.target.value })}
+          />
+        </Field>
+        <Field label="Estimativa de recuperação total" htmlFor="tr-rec">
+          <Input
+            id="tr-rec"
+            disabled={!inc.can.manageNis2}
+            value={f.recoveryEstimate}
+            onChange={(e) => setF({ ...f, recoveryEstimate: e.target.value })}
+          />
+        </Field>
+        <Field
+          label="Relatórios semanais pedidos pela autoridade em"
+          htmlFor="tr-weekly"
+          hint="Art. 44.º, n.º 3: só se o incidente continuar após o prazo do relatório final."
+        >
+          <Input
+            id="tr-weekly"
+            type="datetime-local"
+            disabled={!inc.can.manageNis2}
+            value={f.weeklyRequested}
+            onChange={(e) => setF({ ...f, weeklyRequested: e.target.value })}
+          />
+        </Field>
+      </div>
       {inc.doraEntity && (
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-fg-secondary uppercase">
             DORA — incidente de caráter severo relacionado com as TIC (arts. 17.º a 19.º)
           </p>
-          {check('doraMajor', 'Classificar como incidente de caráter severo (substitui as comunicações NIS2)', !inc.can.manageNis2)}
+          {check(
+            'doraMajor',
+            'Classificar como incidente de caráter severo (substitui as comunicações NIS2)',
+            !inc.can.manageNis2,
+          )}
           {f.doraMajor && (
             <Field
               label="Classificado em"

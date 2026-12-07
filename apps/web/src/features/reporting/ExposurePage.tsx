@@ -310,7 +310,7 @@ function RatingTrend({ data }: { data: Summary['ratingTrend'] }) {
         ]),
       ),
     }),
-    [t, data], // eslint-disable-line react-hooks/exhaustive-deps
+    [t, data],
   );
   return (
     <div className="space-y-3">

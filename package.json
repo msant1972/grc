@@ -2,7 +2,9 @@
   "name": "vciso-platform",
   "private": true,
   "packageManager": "pnpm@12.26.0",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev:api": "pnpm --filter @vciso/api dev",
     "dev:web": "pnpm --filter @vciso/web dev",
@@ -12,10 +14,14 @@
     "db:migrate": "pnpm --filter @vciso/api db:migrate",
     "db:seed": "pnpm --filter @vciso/api db:seed",
     "db:catalog": "pnpm --filter @vciso/api db:catalog",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "lint": "eslint ."
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
     "prettier": "^3.6.0",
-    "typescript": "~5.9.0"
+    "typescript": "~5.9.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

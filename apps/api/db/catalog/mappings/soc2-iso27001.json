@@ -223,7 +223,7 @@
    "source": "CC6.7",
    "targets": {
     "A.5.14": "FULL",
-    "A.8.24": "PARTIAL",
+    "A.8.24": "FULL",
     "A.8.12": "PARTIAL",
     "A.7.10": "PARTIAL",
     "A.7.9": "RELATED"

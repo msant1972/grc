@@ -3,7 +3,11 @@ import { eq, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
-import { organizationMeasureChecks, organizationPublicMeasureChecks, organizations } from '../../db/generated/schema';
+import {
+  organizationMeasureChecks,
+  organizationPublicMeasureChecks,
+  organizations,
+} from '../../db/generated/schema';
 import { CatalogService, LEVEL_ORDER, type Level } from '../frameworks/catalog.service';
 import { FrameworksService } from '../frameworks/frameworks.service';
 import { can } from '../rbac/permissions';
@@ -54,11 +58,25 @@ export class QnrcsService {
       .where(eq(organizations.id, orgId));
     if (!org) throw new NotFoundException('Entidade não encontrada');
     const level = (org.level as Level | null) ?? null;
-    const notice = { level, notifiedAt: org.notifiedAt, reference: org.reference, riskScore: org.riskScore, publicGroup: (org.publicGroup as 'A' | 'B' | null) ?? null };
+    const notice = {
+      level,
+      notifiedAt: org.notifiedAt,
+      reference: org.reference,
+      riskScore: org.riskScore,
+      publicGroup: (org.publicGroup as 'A' | 'B' | null) ?? null,
+    };
 
     const scope = await this.frameworks.scopeRow(orgId, 'QNRCS');
     if (!scope)
-      return { active: false, notice, objectives: [], controls: [], summary: null, levels: [], publicEntity: null };
+      return {
+        active: false,
+        notice,
+        objectives: [],
+        controls: [],
+        summary: null,
+        levels: [],
+        publicEntity: null,
+      };
 
     const comp = await this.frameworks.compliance(orgId, 'QNRCS');
     const measures = await this.catalog.allMeasures();
@@ -193,7 +211,12 @@ export class QnrcsService {
       group,
       preview,
       measures,
-      summary: { group, measures: total, ...counts, verifiedPct: total ? round((verified / total) * 100) : null },
+      summary: {
+        group,
+        measures: total,
+        ...counts,
+        verifiedPct: total ? round((verified / total) * 100) : null,
+      },
     };
   }
 
@@ -204,10 +227,12 @@ export class QnrcsService {
       .select({ group: organizations.qnrcsPublicGroup })
       .from(organizations)
       .where(eq(organizations.id, orgId));
-    if (!org?.group) throw new NotFoundException('A entidade não está qualificada como entidade pública relevante');
+    if (!org?.group)
+      throw new NotFoundException('A entidade não está qualificada como entidade pública relevante');
     const measure = (await this.catalog.publicMeasures()).find((m) => m.id === measureId);
     // O Grupo B só avalia as medidas do Grupo B.
-    if (!measure || (org.group === 'B' && measure.group === 'A')) throw new NotFoundException('Medida desconhecida');
+    if (!measure || (org.group === 'B' && measure.group === 'A'))
+      throw new NotFoundException('Medida desconhecida');
     const [before] = await this.ctx.db
       .select()
       .from(organizationPublicMeasureChecks)
@@ -263,7 +288,12 @@ export class QnrcsService {
       .values(values)
       .onConflictDoUpdate({
         target: [organizationMeasureChecks.organizationId, organizationMeasureChecks.measureId],
-        set: { status: values.status, notes: values.notes, assessedBy: values.assessedBy, assessedAt: values.assessedAt },
+        set: {
+          status: values.status,
+          notes: values.notes,
+          assessedBy: values.assessedBy,
+          assessedAt: values.assessedAt,
+        },
       });
     await this.audit.record({
       action: 'QNRCS_MEASURE_CHECKED',

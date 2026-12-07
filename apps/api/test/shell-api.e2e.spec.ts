@@ -52,7 +52,11 @@ describe('APIs do shell (Fase 2)', () => {
 
   it('preferências: tema guardado por utilizador e valores inválidos recusados', async () => {
     const h = { authorization: `Bearer ${await tokenFor(app, 'aOwner')}` };
-    await api().patch('/api/v1/me/preferences').set(h).send({ uiTheme: 'DARK' }).expect(200, { uiTheme: 'DARK' });
+    await api()
+      .patch('/api/v1/me/preferences')
+      .set(h)
+      .send({ uiTheme: 'DARK' })
+      .expect(200, { uiTheme: 'DARK' });
     await api().patch('/api/v1/me/preferences').set(h).send({ uiTheme: 'ROXO' }).expect(400);
     const me = await api().get('/api/v1/me').set(h).expect(200);
     expect(me.body.user.uiTheme).toBe('DARK');

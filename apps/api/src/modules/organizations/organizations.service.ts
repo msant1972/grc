@@ -169,7 +169,8 @@ export class OrganizationsService {
     if (input.qnrcsPublicGroup !== undefined) patch.qnrcsPublicGroup = input.qnrcsPublicGroup;
     if (input.doraEntityType !== undefined) patch.doraEntityType = input.doraEntityType;
     if (input.doraAuthority !== undefined) patch.doraAuthority = input.doraAuthority;
-    if (input.doraSimplifiedFramework !== undefined) patch.doraSimplifiedFramework = input.doraSimplifiedFramework;
+    if (input.doraSimplifiedFramework !== undefined)
+      patch.doraSimplifiedFramework = input.doraSimplifiedFramework;
     await this.ctx.db.update(organizations).set(patch).where(eq(organizations.id, orgId));
     // O nível QNRCS comunicado pelo CNCS e a declaração DORA ativam o referencial correspondente (âmbito manual, sem inferência).
     if (input.qnrcsLevel || input.qnrcsPublicGroup) await this.frameworks.ensureActive(orgId, 'QNRCS');

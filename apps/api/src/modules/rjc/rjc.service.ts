@@ -170,10 +170,13 @@ export class RjcService {
         impactEndedAt: i.impactEndedAt,
         durationHours: hours(i.detectedAt, i.impactEndedAt ?? i.resolvedAt),
         crossBorder: i.crossBorderImpact,
+        affectedUsers: i.affectedUsers,
+        geographicScope: i.geographicScope,
         regime: i.isDoraMajor ? 'DORA' : 'NIS2',
         status: i.status,
       }));
-    return { year, total: rows.length, quarters, significant };
+    const affectedUsers = significant.reduce((n, i) => n + (i.affectedUsers ?? 0), 0);
+    return { year, total: rows.length, quarters, significant, affectedUsers };
   }
 
   async createReport(orgId: string, input: z.infer<typeof CreateReportSchema>) {
@@ -294,10 +297,10 @@ export class RjcService {
       ? (s.significant ?? [])
           .map(
             (i) =>
-              `| ${i.title.replace(/\|/g, '/')} | ${i.regime} | ${i.severity} | ${i.detectedAt.slice(0, 10)} | ${i.durationHours ?? 'em curso'} | ${i.crossBorder ? 'Sim' : i.crossBorder === false ? 'Não' : 'n/d'} |`,
+              `| ${i.title.replace(/\|/g, '/')} | ${i.regime} | ${i.severity} | ${i.detectedAt.slice(0, 10)} | ${i.durationHours ?? 'em curso'} | ${i.crossBorder ? 'Sim' : i.crossBorder === false ? 'Não' : 'n/d'} | ${i.affectedUsers ?? 'n/d'} | ${(i.geographicScope ?? 'n/d').replace(/\|/g, '/')} |`,
           )
           .join('\n')
-      : '| — | | | | | |';
+      : '| — | | | | | | | |';
     const md = `# Relatório anual de cibersegurança — ${r.year}
 
 Regime Jurídico da Cibersegurança (DL n.º 125/2025), art. 30.º. Responsável de cibersegurança: ${o.officerName ?? 'não designado'}. Estado: ${r.status}.
@@ -314,11 +317,13 @@ ${quarters}
 
 ## c) Análise agregada dos incidentes com impacto significativo
 
-| Incidente | Regime | Gravidade | Deteção | Duração (h) | Impacto transfronteiriço |
-|---|---|---|---|---|---|
+| Incidente | Regime | Gravidade | Deteção | Duração (h) | Impacto transfronteiriço | Utilizadores afetados | Zona afetada |
+|---|---|---|---|---|---|---|---|
 ${significant}
 
-O número de utilizadores afetados e a distribuição geográfica não são registados na plataforma: ${t(r.otherInfo)}
+Total de utilizadores afetados pelos incidentes significativos: ${s.affectedUsers ?? 0}.
+
+${r.otherInfo?.trim() ? r.otherInfo.trim() : ''}
 
 ## d) Recomendações de atividades, medidas ou práticas
 

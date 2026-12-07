@@ -82,7 +82,7 @@
     "A.8.13": "PARTIAL",
     "A.5.29": "PARTIAL",
     "A.5.30": "PARTIAL",
-    "A.8.11": "PARTIAL",
+    "A.8.11": "FULL",
     "A.5.15": "PARTIAL",
     "A.8.5": "PARTIAL",
     "9.1": "PARTIAL",
@@ -317,6 +317,16 @@
     "A.5.34": "RELATED"
    },
    "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_rgpd_ue_2016_679.md; a ISO 27001 não cobre direitos dos titulares, licitude nem transferências (exige processos jurídicos próprios)."
+  },
+  {
+   "source": "GDPR.ART29",
+   "targets": {
+    "A.6.1": "PARTIAL",
+    "A.6.2": "PARTIAL",
+    "A.6.3": "PARTIAL",
+    "A.6.6": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_rgpd_ue_2016_679.md."
   }
  ]
 }

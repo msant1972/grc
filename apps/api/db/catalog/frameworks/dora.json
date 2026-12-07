@@ -354,6 +354,22 @@
    "weight": 70
   },
   {
+   "code": "ART18.1",
+   "group": "ART17",
+   "title": "Classificação de incidentes e ciberameaças",
+   "description": "Classificar os incidentes associados às TIC e determinar o seu impacto segundo os critérios do art. 18.º (clientes afetados, duração, dispersão geográfica, perdas de dados, criticidade dos serviços e impacto económico), incluindo o registo de ciberameaças significativas.",
+   "weight": 80,
+   "ownControl": true
+  },
+  {
+   "code": "ART20.1",
+   "group": "ART17",
+   "title": "Harmonização dos conteúdos e modelos de notificação",
+   "description": "Utilizar os formulários e modelos normalizados definidos pelas normas técnicas de regulamentação e de execução para a notificação de incidentes graves (art. 20.º).",
+   "weight": 40,
+   "ownControl": true
+  },
+  {
    "code": "ART19.1",
    "group": "ART17",
    "title": "Notificação de incidentes de caráter severo à autoridade competente",

@@ -28,7 +28,10 @@ beforeAll(async () => {
 afterAll(async () => {
   await asSystem(async (db) => {
     // Outras suites contam os fornecedores visíveis em A.
-    await db.query(`DELETE FROM vendors WHERE organization_id = $1 AND (name LIKE 'DORA %' OR name LIKE '=DORA%')`, [ids.org.A]);
+    await db.query(
+      `DELETE FROM vendors WHERE organization_id = $1 AND (name LIKE 'DORA %' OR name LIKE '=DORA%')`,
+      [ids.org.A],
+    );
     await db.query('UPDATE organizations SET dora_entity_type = $2 WHERE id = $1', [ids.org.A, prevType]);
   });
   await app?.close();

@@ -29,6 +29,11 @@ export const TriageSchema = z
       .optional(),
     maliciousSuspected: z.boolean().nullish(),
     crossBorderImpact: z.boolean().nullish(),
+    /** Art. 44.º do DL 125/2025: utilizadores afetados, zona afetada, estimativa de recuperação, relatórios semanais. */
+    affectedUsers: z.number().int().min(0).nullish(),
+    geographicScope: z.string().trim().max(2000).nullish(),
+    recoveryEstimate: z.string().trim().max(2000).nullish(),
+    weeklyReportsRequestedAt: z.iso.datetime({ offset: true }).nullish(),
     isPersonalDataBreach: z.boolean().optional(),
     gdprRiskLevel: z.enum(['UNLIKELY', 'RISK', 'HIGH_RISK']).nullish(),
     gdprRole: z.enum(['CONTROLLER', 'PROCESSOR']).optional(),

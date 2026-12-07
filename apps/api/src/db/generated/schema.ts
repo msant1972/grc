@@ -2713,83 +2713,6 @@ export const notifications = pgTable(
   ],
 );
 
-export const securityIncidents = pgTable(
-  'security_incidents',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    organizationId: uuid('organization_id').notNull(),
-    title: varchar({ length: 255 }).notNull(),
-    description: text().notNull(),
-    severity: varchar({ length: 20 }).notNull(),
-    significanceCriteria: jsonb('significance_criteria').default({}).notNull(),
-    isNis2Significant: boolean('is_nis2_significant').default(false).notNull(),
-    isPersonalDataBreach: boolean('is_personal_data_breach').default(false).notNull(),
-    gdprRiskLevel: varchar('gdpr_risk_level', { length: 20 }),
-    detectedAt: timestamp('detected_at', { withTimezone: true, mode: 'string' }).notNull(),
-    awareAt: timestamp('aware_at', { withTimezone: true, mode: 'string' }),
-    impactEndedAt: timestamp('impact_ended_at', { withTimezone: true, mode: 'string' }),
-    earlyWarningDueAt: timestamp('early_warning_due_at', { withTimezone: true, mode: 'string' }),
-    earlyWarningSubmittedAt: timestamp('early_warning_submitted_at', { withTimezone: true, mode: 'string' }),
-    notificationDueAt: timestamp('notification_due_at', { withTimezone: true, mode: 'string' }),
-    notificationSubmittedAt: timestamp('notification_submitted_at', { withTimezone: true, mode: 'string' }),
-    finalReportDueAt: timestamp('final_report_due_at', { withTimezone: true, mode: 'string' }),
-    finalReportSubmittedAt: timestamp('final_report_submitted_at', { withTimezone: true, mode: 'string' }),
-    status: varchar({ length: 30 }).default('OPEN').notNull(),
-    createdBy: uuid('created_by'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-    gdprRole: varchar('gdpr_role', { length: 20 }).default('CONTROLLER').notNull(),
-    maliciousSuspected: boolean('malicious_suspected'),
-    crossBorderImpact: boolean('cross_border_impact'),
-    resolvedAt: timestamp('resolved_at', { withTimezone: true, mode: 'string' }),
-    triagedAt: timestamp('triaged_at', { withTimezone: true, mode: 'string' }),
-    isDoraMajor: boolean('is_dora_major').default(false).notNull(),
-    doraClassifiedAt: timestamp('dora_classified_at', { withTimezone: true, mode: 'string' }),
-    doraCriteria: jsonb('dora_criteria').default({}).notNull(),
-  },
-  (table) => [
-    index('idx_security_incidents_org').using(
-      'btree',
-      table.organizationId.asc().nullsLast().op('text_ops'),
-      table.status.asc().nullsLast().op('uuid_ops'),
-    ),
-    foreignKey({
-      columns: [table.createdBy],
-      foreignColumns: [users.id],
-      name: 'security_incidents_created_by_fkey',
-    }),
-    foreignKey({
-      columns: [table.organizationId],
-      foreignColumns: [organizations.id],
-      name: 'security_incidents_organization_id_fkey',
-    }).onDelete('cascade'),
-    unique('security_incidents_id_organization_id_key').on(table.id, table.organizationId),
-    pgPolicy('tenant_isolation', {
-      as: 'permissive',
-      for: 'all',
-      to: ['public'],
-      using: sql`(organization_id = ANY (app_org_ids()))`,
-      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
-    }),
-    check('security_incidents_dora_classified_check', sql`is_dora_major = (dora_classified_at IS NOT NULL)`),
-    check(
-      'security_incidents_gdpr_risk_level_check',
-      sql`(gdpr_risk_level)::text = ANY ((ARRAY['UNLIKELY'::character varying, 'RISK'::character varying, 'HIGH_RISK'::character varying])::text[])`,
-    ),
-    check(
-      'security_incidents_gdpr_role_check',
-      sql`(gdpr_role)::text = ANY ((ARRAY['CONTROLLER'::character varying, 'PROCESSOR'::character varying])::text[])`,
-    ),
-    check(
-      'security_incidents_severity_check',
-      sql`(severity)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying, 'CRITICAL'::character varying])::text[])`,
-    ),
-    check(
-      'security_incidents_status_check',
-      sql`(status)::text = ANY ((ARRAY['OPEN'::character varying, 'CONTAINED'::character varying, 'RESOLVED'::character varying, 'CLOSED'::character varying])::text[])`,
-    ),
-  ],
-);
-
 export const frameworkControlMeasures = pgTable(
   'framework_control_measures',
   {
@@ -2856,6 +2779,91 @@ export const kpiDefinitions = pgTable(
     check(
       'kpi_definitions_kind_check',
       sql`(kind)::text = ANY ((ARRAY['KPI'::character varying, 'KRI'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const securityIncidents = pgTable(
+  'security_incidents',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    title: varchar({ length: 255 }).notNull(),
+    description: text().notNull(),
+    severity: varchar({ length: 20 }).notNull(),
+    significanceCriteria: jsonb('significance_criteria').default({}).notNull(),
+    isNis2Significant: boolean('is_nis2_significant').default(false).notNull(),
+    isPersonalDataBreach: boolean('is_personal_data_breach').default(false).notNull(),
+    gdprRiskLevel: varchar('gdpr_risk_level', { length: 20 }),
+    detectedAt: timestamp('detected_at', { withTimezone: true, mode: 'string' }).notNull(),
+    awareAt: timestamp('aware_at', { withTimezone: true, mode: 'string' }),
+    impactEndedAt: timestamp('impact_ended_at', { withTimezone: true, mode: 'string' }),
+    earlyWarningDueAt: timestamp('early_warning_due_at', { withTimezone: true, mode: 'string' }),
+    earlyWarningSubmittedAt: timestamp('early_warning_submitted_at', { withTimezone: true, mode: 'string' }),
+    notificationDueAt: timestamp('notification_due_at', { withTimezone: true, mode: 'string' }),
+    notificationSubmittedAt: timestamp('notification_submitted_at', { withTimezone: true, mode: 'string' }),
+    finalReportDueAt: timestamp('final_report_due_at', { withTimezone: true, mode: 'string' }),
+    finalReportSubmittedAt: timestamp('final_report_submitted_at', { withTimezone: true, mode: 'string' }),
+    status: varchar({ length: 30 }).default('OPEN').notNull(),
+    createdBy: uuid('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    gdprRole: varchar('gdpr_role', { length: 20 }).default('CONTROLLER').notNull(),
+    maliciousSuspected: boolean('malicious_suspected'),
+    crossBorderImpact: boolean('cross_border_impact'),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true, mode: 'string' }),
+    triagedAt: timestamp('triaged_at', { withTimezone: true, mode: 'string' }),
+    isDoraMajor: boolean('is_dora_major').default(false).notNull(),
+    doraClassifiedAt: timestamp('dora_classified_at', { withTimezone: true, mode: 'string' }),
+    doraCriteria: jsonb('dora_criteria').default({}).notNull(),
+    affectedUsers: integer('affected_users'),
+    geographicScope: text('geographic_scope'),
+    recoveryEstimate: text('recovery_estimate'),
+    weeklyReportsRequestedAt: timestamp('weekly_reports_requested_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
+  },
+  (table) => [
+    index('idx_security_incidents_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('text_ops'),
+      table.status.asc().nullsLast().op('uuid_ops'),
+    ),
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'security_incidents_created_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'security_incidents_organization_id_fkey',
+    }).onDelete('cascade'),
+    unique('security_incidents_id_organization_id_key').on(table.id, table.organizationId),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check('security_incidents_affected_users_check', sql`(affected_users IS NULL) OR (affected_users >= 0)`),
+    check('security_incidents_dora_classified_check', sql`is_dora_major = (dora_classified_at IS NOT NULL)`),
+    check(
+      'security_incidents_gdpr_risk_level_check',
+      sql`(gdpr_risk_level)::text = ANY ((ARRAY['UNLIKELY'::character varying, 'RISK'::character varying, 'HIGH_RISK'::character varying])::text[])`,
+    ),
+    check(
+      'security_incidents_gdpr_role_check',
+      sql`(gdpr_role)::text = ANY ((ARRAY['CONTROLLER'::character varying, 'PROCESSOR'::character varying])::text[])`,
+    ),
+    check(
+      'security_incidents_severity_check',
+      sql`(severity)::text = ANY ((ARRAY['LOW'::character varying, 'MEDIUM'::character varying, 'HIGH'::character varying, 'CRITICAL'::character varying])::text[])`,
+    ),
+    check(
+      'security_incidents_status_check',
+      sql`(status)::text = ANY ((ARRAY['OPEN'::character varying, 'CONTAINED'::character varying, 'RESOLVED'::character varying, 'CLOSED'::character varying])::text[])`,
     ),
   ],
 );

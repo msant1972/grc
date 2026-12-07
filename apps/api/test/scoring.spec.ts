@@ -220,7 +220,17 @@ describe('catálogo normativo (db/catalog)', () => {
   it('DORA cobre governação, incidentes, testes, terceiros e as cláusulas do art. 30.º', () => {
     const codes = fw('DORA').controls.map((c) => c.code);
     expect(codes).toEqual(
-      expect.arrayContaining(['ART5.2', 'ART6.1', 'ART17.1', 'ART19.1', 'ART24.1', 'ART26.1', 'ART28.3', 'ART30.1', 'ART30.2']),
+      expect.arrayContaining([
+        'ART5.2',
+        'ART6.1',
+        'ART17.1',
+        'ART19.1',
+        'ART24.1',
+        'ART26.1',
+        'ART28.3',
+        'ART30.1',
+        'ART30.2',
+      ]),
     );
     expect(fw('DORA').framework.type).toBe('REGULATION');
   });

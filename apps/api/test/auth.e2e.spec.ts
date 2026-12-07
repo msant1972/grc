@@ -22,7 +22,12 @@ let seq = 0;
 async function newUser(): Promise<string> {
   const email = `auth${Date.now()}${seq++}@test.local`;
   const hash = await hashPassword(PW);
-  await asSystem((db) => db.query(`INSERT INTO users (email, password_hash, full_name) VALUES ($1, $2, 'Auth Test')`, [email, hash]));
+  await asSystem((db) =>
+    db.query(`INSERT INTO users (email, password_hash, full_name) VALUES ($1, $2, 'Auth Test')`, [
+      email,
+      hash,
+    ]),
+  );
   return email;
 }
 
@@ -37,10 +42,16 @@ async function fullLogin(email: string) {
   const agent = request.agent(app.getHttpServer());
   const login = await agent.post('/api/v1/auth/login').send({ email, password: PW }).expect(200);
   expect(login.body.status).toBe('MFA_ENROLLMENT_REQUIRED');
-  const enroll = await agent.post('/api/v1/auth/mfa/enroll').send({ mfaToken: login.body.mfaToken }).expect(200);
+  const enroll = await agent
+    .post('/api/v1/auth/mfa/enroll')
+    .send({ mfaToken: login.body.mfaToken })
+    .expect(200);
   expect(enroll.body.otpauthUrl).toMatch(/^otpauth:\/\/totp\//);
   const code = await generate({ secret: enroll.body.secret });
-  const verify = await agent.post('/api/v1/auth/mfa/verify').send({ mfaToken: login.body.mfaToken, code }).expect(200);
+  const verify = await agent
+    .post('/api/v1/auth/mfa/verify')
+    .send({ mfaToken: login.body.mfaToken, code })
+    .expect(200);
   return {
     agent,
     secret: enroll.body.secret as string,
@@ -54,27 +65,45 @@ async function fullLogin(email: string) {
 describe('Autenticação', () => {
   it('rejeita credenciais erradas e utilizadores inexistentes com a mesma mensagem', async () => {
     const email = await newUser();
-    const a = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: 'errada-errada' }).expect(401);
-    const b = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: 'ninguem@test.local', password: 'x' }).expect(401);
+    const a = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email, password: 'errada-errada' })
+      .expect(401);
+    const b = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: 'ninguem@test.local', password: 'x' })
+      .expect(401);
     expect(a.body.message).toBe(b.body.message);
   });
 
   it('bloqueia a conta após 5 falhas consecutivas', async () => {
     const email = await newUser();
     for (let i = 0; i < 5; i++) {
-      await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: 'errada-errada' }).expect(401);
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .send({ email, password: 'errada-errada' })
+        .expect(401);
     }
-    const res = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: PW }).expect(401);
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email, password: PW })
+      .expect(401);
     expect(res.body.message).toMatch(/bloqueada/);
   });
 
   it('não emite sessão sem MFA e exige inscrição no primeiro login', async () => {
     const email = await newUser();
-    const login = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: PW }).expect(200);
+    const login = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email, password: PW })
+      .expect(200);
     expect(login.body).toEqual({ status: 'MFA_ENROLLMENT_REQUIRED', mfaToken: expect.any(String) });
     expect(login.headers['set-cookie']).toBeUndefined();
     // O token MFA não serve como access token
-    await request(app.getHttpServer()).get('/api/v1/me').set('authorization', `Bearer ${login.body.mfaToken}`).expect(401);
+    await request(app.getHttpServer())
+      .get('/api/v1/me')
+      .set('authorization', `Bearer ${login.body.mfaToken}`)
+      .expect(401);
   });
 
   it('fluxo completo: inscrição MFA, cookies seguros, /me e segredo cifrado na base', async () => {
@@ -88,10 +117,16 @@ describe('Autenticação', () => {
     expect(s.res.body.accessToken).toBeTruthy();
     expect(s.res.body).not.toHaveProperty('refreshToken');
 
-    const me = await request(app.getHttpServer()).get('/api/v1/me').set('authorization', `Bearer ${s.accessToken}`).expect(200);
+    const me = await request(app.getHttpServer())
+      .get('/api/v1/me')
+      .set('authorization', `Bearer ${s.accessToken}`)
+      .expect(200);
     expect(me.body.user.email).toBe(email);
 
-    const row = await asSystem(async (db) => (await db.query(`SELECT mfa_enabled, mfa_secret_enc FROM users WHERE email = $1`, [email])).rows[0]);
+    const row = await asSystem(
+      async (db) =>
+        (await db.query(`SELECT mfa_enabled, mfa_secret_enc FROM users WHERE email = $1`, [email])).rows[0],
+    );
     expect(row.mfa_enabled).toBe(true);
     expect(Buffer.from(row.mfa_secret_enc).toString('utf8')).not.toContain(s.secret);
   });
@@ -99,24 +134,39 @@ describe('Autenticação', () => {
   it('um código TOTP já usado é rejeitado (anti-replay)', async () => {
     const email = await newUser();
     const s = await fullLogin(email);
-    const login = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: PW }).expect(200);
+    const login = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email, password: PW })
+      .expect(200);
     expect(login.body.status).toBe('MFA_REQUIRED');
     const sameCode = await generate({ secret: s.secret });
-    await request(app.getHttpServer()).post('/api/v1/auth/mfa/verify').send({ mfaToken: login.body.mfaToken, code: sameCode }).expect(401);
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/mfa/verify')
+      .send({ mfaToken: login.body.mfaToken, code: sameCode })
+      .expect(401);
   });
 
   it('refresh exige CSRF (double-submit) e origem permitida', async () => {
     const s = await fullLogin(await newUser());
     const cookies = `vciso_rt=${s.refresh}; vciso_csrf=${s.csrf}`;
     await request(app.getHttpServer()).post('/api/v1/auth/refresh').set('cookie', cookies).expect(403);
-    await request(app.getHttpServer()).post('/api/v1/auth/refresh').set('cookie', cookies).set('x-csrf-token', 'outro').expect(403);
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('cookie', cookies)
+      .set('x-csrf-token', 'outro')
+      .expect(403);
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .set('cookie', cookies)
       .set('x-csrf-token', s.csrf)
       .set('origin', 'https://atacante.example')
       .expect(403);
-    await request(app.getHttpServer()).post('/api/v1/auth/refresh').set('cookie', cookies).set('x-csrf-token', s.csrf).set('origin', ORIGIN).expect(200);
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('cookie', cookies)
+      .set('x-csrf-token', s.csrf)
+      .set('origin', ORIGIN)
+      .expect(200);
   });
 
   it('rotação do refresh token e revogação total ao detetar reutilização', async () => {
@@ -143,7 +193,10 @@ describe('Autenticação', () => {
       .set('x-csrf-token', csrf2)
       .expect(401);
     const access2 = r1.body.accessToken as string;
-    await request(app.getHttpServer()).get('/api/v1/me').set('authorization', `Bearer ${access2}`).expect(401);
+    await request(app.getHttpServer())
+      .get('/api/v1/me')
+      .set('authorization', `Bearer ${access2}`)
+      .expect(401);
   });
 
   it('logout revoga a sessão e invalida o access token de imediato', async () => {
@@ -153,19 +206,32 @@ describe('Autenticação', () => {
       .set('cookie', `vciso_rt=${s.refresh}; vciso_csrf=${s.csrf}`)
       .set('x-csrf-token', s.csrf)
       .expect(204);
-    await request(app.getHttpServer()).get('/api/v1/me').set('authorization', `Bearer ${s.accessToken}`).expect(401);
+    await request(app.getHttpServer())
+      .get('/api/v1/me')
+      .set('authorization', `Bearer ${s.accessToken}`)
+      .expect(401);
   });
 
   it('rejeita tokens adulterados, expirados ou sem Bearer', async () => {
     const s = await fullLogin(await newUser());
     const [h, p, sig] = s.accessToken.split('.');
-    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(p!, 'base64url').toString()), sa: true })).toString('base64url');
-    await request(app.getHttpServer()).get('/api/v1/me').set('authorization', `Bearer ${h}.${forged}.${sig}`).expect(401);
+    const forged = Buffer.from(
+      JSON.stringify({ ...JSON.parse(Buffer.from(p!, 'base64url').toString()), sa: true }),
+    ).toString('base64url');
+    await request(app.getHttpServer())
+      .get('/api/v1/me')
+      .set('authorization', `Bearer ${h}.${forged}.${sig}`)
+      .expect(401);
     await request(app.getHttpServer()).get('/api/v1/me').expect(401);
 
     const { JwtService } = await import('@nestjs/jwt');
-    const expired = app.get(JwtService).sign({ sub: 'x', typ: 'access', sid: 'x', sa: false, mfa_at: 0, email: 'x' }, { expiresIn: -10 });
-    await request(app.getHttpServer()).get('/api/v1/me').set('authorization', `Bearer ${expired}`).expect(401);
+    const expired = app
+      .get(JwtService)
+      .sign({ sub: 'x', typ: 'access', sid: 'x', sa: false, mfa_at: 0, email: 'x' }, { expiresIn: -10 });
+    await request(app.getHttpServer())
+      .get('/api/v1/me')
+      .set('authorization', `Bearer ${expired}`)
+      .expect(401);
   });
 
   it('step-up MFA emite um novo access token com mfa_at atualizado', async () => {

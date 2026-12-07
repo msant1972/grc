@@ -63,7 +63,14 @@ describe('Catálogo multi-referencial', () => {
       .set(await auth('aOwner'))
       .expect(200);
     const byCode = Object.fromEntries(res.body.map((f: { code: string }) => [f.code, f]));
-    expect(Object.keys(byCode).sort()).toEqual(['DORA', 'GDPR', 'ISO27001_2022', 'NIS2', 'QNRCS', 'SOC2_TSC_2017']);
+    expect(Object.keys(byCode).sort()).toEqual([
+      'DORA',
+      'GDPR',
+      'ISO27001_2022',
+      'NIS2',
+      'QNRCS',
+      'SOC2_TSC_2017',
+    ]);
     expect(byCode.ISO27001_2022).toMatchObject({ isPivot: true, requirements: 118, mappingVersion: null });
     expect(byCode.NIS2).toMatchObject({ isPivot: false, mappingVersion: '1.0' });
   });

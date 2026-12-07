@@ -7,10 +7,11 @@
  *   - notificação: +72 h (+24 h para prestadores de serviços de confiança);
  *   - relatório final: notificação submetida + 1 mês (perfil EU); se o incidente ainda estiver em curso, relatório de
  *     progresso e o final 1 mês após a resolução.
- * Perfil PT (DL n.º 125/2025 — a confirmar contra o texto publicado antes de produção):
+ * Perfil PT (DL n.º 125/2025, arts. 41.º a 44.º — prazos verificados contra o texto publicado):
  *   - comunicação do fim do impacto significativo: fim do impacto + 24 h;
  *   - relatório final: 30 dias úteis após a comunicação do fim do impacto;
- *   - incidente resolvido nas 2 h seguintes à deteção: basta a comunicação do fim do impacto.
+ *   - incidente resolvido nas 2 h seguintes à deteção: basta a comunicação do fim do impacto;
+ *   - a pedido da autoridade, relatório intercalar semanal até ao relatório final (art. 44.º, n.º 3).
  * DORA (Reg. (UE) 2022/2554, arts. 17.º a 20.º), só para entidades financeiras com incidente classificado como severo.
  * Os prazos resultam das normas técnicas do art. 20.º (Reg. Delegado (UE) 2025/301) — A CONFIRMAR antes de produção:
  *   - notificação inicial: 4 h após a classificação como severo e, no máximo, 24 h após a tomada de conhecimento;
@@ -60,7 +61,12 @@ export type DoraAuthority = keyof typeof DORA_AUTHORITIES;
 /** Destinatário das notificações DORA: a autoridade declarada pela entidade ou, sem declaração, a genérica. */
 export const doraRecipient = (a?: DoraAuthority | null) => (a ? DORA_AUTHORITIES[a] : DORA_RECIPIENT);
 /** Etapas que podem ter várias submissões (as restantes são únicas por incidente). */
-export const REPEATABLE: Stage[] = ['INTERMEDIATE_REPORT', 'PROGRESS_REPORT', 'SA_SUPPLEMENT', 'DORA_INTERMEDIATE'];
+export const REPEATABLE: Stage[] = [
+  'INTERMEDIATE_REPORT',
+  'PROGRESS_REPORT',
+  'SA_SUPPLEMENT',
+  'DORA_INTERMEDIATE',
+];
 
 const H = 3_600_000;
 
@@ -86,6 +92,8 @@ export interface IncidentFacts {
   doraApplies?: boolean;
   doraAuthority?: DoraAuthority | null;
   doraClassifiedAt?: Date | null;
+  /** Perfil PT: a autoridade pediu relatórios intercalares semanais (art. 44.º, n.º 3). */
+  weeklyReportsRequestedAt?: Date | null;
 }
 
 export interface PlannedSubmission {
@@ -173,6 +181,16 @@ export function plan(f: IncidentFacts): PlannedSubmission[] {
           dueAt: f.impactEndedAt ? new Date(f.impactEndedAt.getTime() + 24 * H) : null,
           note: 'Comunicação do fim do impacto significativo: 24 h após o fim do impacto (perfil PT).',
         });
+        if (f.weeklyReportsRequestedAt && !f.submitted.FINAL_REPORT) {
+          const last = f.latestSubmitted?.INTERMEDIATE_REPORT ?? f.weeklyReportsRequestedAt;
+          add({
+            regime: 'NIS2',
+            stage: 'INTERMEDIATE_REPORT',
+            recipient: 'CNCS',
+            dueAt: new Date(last.getTime() + 7 * 24 * H),
+            note: 'Relatório intercalar semanal pedido pela autoridade, até à apresentação do relatório final (art. 44.º, n.º 3, perfil PT).',
+          });
+        }
         const eoi = f.submitted.END_OF_IMPACT;
         add({
           regime: 'NIS2',
