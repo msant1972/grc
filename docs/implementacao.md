@@ -643,6 +643,15 @@ Módulo `rjc` (`/organizations/:orgId/rjc`, permissão `incidents.manage`), migr
 
 Também em `docs/`: `iso27001-2022.md` (texto da norma) e os mapeamentos `mapeamento_iso_27001_2022_para_*.md` (RGPD, DORA, SOC 2, QNRCS, NIS2).
 
+### Validação do catálogo contra os mapeamentos ISO 27001
+
+Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso27001-2022.md` e `docs/mapeamento_iso_27001_2022_para_*.md`:
+
+- ISO/IEC 27001:2022: os 93 controlos do Anexo A e as cláusulas 4–10 (incluindo 6.3) coincidem com o texto da norma; não existe cláusula 10.3 (os mapeamentos RGPD/DORA/SOC 2 citam-na por engano).
+- Todos os alvos dos mapeamentos existem no catálogo ISO.
+- Acrescentados 96 alvos em falta (PARTIAL/RELATED) em SOC 2 (29), NIS2 (19), RGPD (45+) e DORA (3+6), e novos requisitos mapeados (DORA 12.4, 19.1–19.3, 26.2, 28.5; RGPD arts. 6–8, 10, 12, 15–22, 45–49).
+- Não alinhável automaticamente: QNRCS (o catálogo usa os códigos oficiais GR/ID/PR/DE/RS/RC; o documento usa capacidades 1.1–5.3). DORA arts. 18, 20, 27, 29 e RGPD art. 29 não existem como requisitos no catálogo.
+
 ## Pontos em aberto desta fase
 - Confirmar os prazos DORA contra o Reg. Delegado (UE) 2025/301 (a regra de fins de semana e feriados para entidades não sistémicas não está modelada). O destinatário é a autoridade declarada pela entidade (`organizations.dora_authority`: BdP, ASF ou CMVM, migração 0017); sem declaração, mantém-se «Autoridade competente (DORA)». O âmbito de cada autoridade não é validado pela plataforma.
 - Obter o texto do Regime Jurídico da Cibersegurança (DL n.º 125/2025) para o relatório anual (art. 30.º), o

@@ -86,7 +86,8 @@
    "targets": {
     "A.8.6": "PARTIAL",
     "A.8.9": "RELATED",
-    "A.8.19": "RELATED"
+    "A.8.19": "RELATED",
+    "A.8.1": "PARTIAL"
    },
    "rationale": "Cobertura indicativa dos controlos ISO/IEC 27001:2022; as obrigações próprias do DORA exigem evidência específica."
   },
@@ -294,7 +295,8 @@
    "source": "ART14.1",
    "targets": {
     "A.5.5": "RELATED",
-    "A.5.26": "RELATED"
+    "A.5.26": "RELATED",
+    "A.5.6": "PARTIAL"
    },
    "rationale": "Cobertura indicativa dos controlos ISO/IEC 27001:2022; as obrigações próprias do DORA exigem evidência específica."
   },
@@ -423,9 +425,55 @@
    "source": "ART45.1",
    "targets": {
     "A.5.6": "PARTIAL",
-    "A.5.7": "PARTIAL"
+    "A.5.7": "PARTIAL",
+    "A.5.5": "PARTIAL"
    },
    "rationale": "Cobertura indicativa dos controlos ISO/IEC 27001:2022; as obrigações próprias do DORA exigem evidência específica."
+  },
+  {
+   "source": "ART19.1",
+   "targets": {
+    "A.5.5": "PARTIAL",
+    "A.5.26": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md; a ISO não define prazos nem modelos regulamentares."
+  },
+  {
+   "source": "ART19.2",
+   "targets": {
+    "A.5.26": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md; a ISO não define prazos nem modelos regulamentares."
+  },
+  {
+   "source": "ART19.3",
+   "targets": {
+    "A.5.5": "RELATED",
+    "A.5.7": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md; a ISO não define prazos nem modelos regulamentares."
+  },
+  {
+   "source": "ART26.2",
+   "targets": {
+    "A.5.35": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md; a ISO não define prazos nem modelos regulamentares."
+  },
+  {
+   "source": "ART28.5",
+   "targets": {
+    "A.5.19": "PARTIAL",
+    "A.5.21": "PARTIAL"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md; a ISO não define prazos nem modelos regulamentares."
+  },
+  {
+   "source": "ART12.4",
+   "targets": {
+    "A.8.13": "RELATED"
+   },
+   "rationale": "Validado contra docs/mapeamento_iso_27001_2022_para_dora_ue_2022_2554.md; a ISO não define prazos nem modelos regulamentares."
   }
  ]
 }

@@ -1,29 +1,218 @@
 {
-  "source": "NIS2",
-  "target": "ISO27001_2022",
-  "version": "1.0",
-  "note": "Mapeamento da plataforma (hub-and-spoke). FULL = o controlo ISO cobre o requisito; PARTIAL = cobre parte; RELATED = contribui indiretamente.",
-  "mappings": [
-    { "source": "ART20.1", "targets": { "5.1": "PARTIAL", "A.5.1": "PARTIAL", "A.5.4": "PARTIAL", "A.5.2": "RELATED" }, "rationale": "A liderança e as políticas ISO suportam a aprovação, mas a responsabilização pessoal dos órgãos de gestão é obrigação própria." },
-    { "source": "ART20.2", "targets": { "A.6.3": "PARTIAL", "7.2": "RELATED" }, "rationale": "Programa de formação ISO; a formação específica dos órgãos de gestão exige registo próprio." },
-    { "source": "ART21.1", "targets": { "6.1.2": "PARTIAL", "6.1.3": "PARTIAL", "8.2": "RELATED", "4.3": "RELATED" }, "rationale": "Abordagem baseada no risco e proporcionalidade." },
-    { "source": "ART21.2.A", "targets": { "A.5.1": "FULL", "6.1.2": "FULL", "8.2": "PARTIAL", "6.1.3": "PARTIAL" } },
-    { "source": "ART21.2.B", "targets": { "A.5.24": "FULL", "A.5.25": "FULL", "A.5.26": "FULL", "A.5.27": "PARTIAL", "A.6.8": "PARTIAL", "A.8.16": "PARTIAL", "A.5.28": "RELATED" } },
-    { "source": "ART21.2.C", "targets": { "A.5.29": "FULL", "A.5.30": "FULL", "A.8.13": "FULL", "A.8.14": "PARTIAL" } },
-    { "source": "ART21.2.D", "targets": { "A.5.19": "FULL", "A.5.20": "FULL", "A.5.21": "FULL", "A.5.22": "PARTIAL", "A.5.23": "PARTIAL" } },
-    { "source": "ART21.2.E", "targets": { "A.8.25": "FULL", "A.8.8": "FULL", "A.8.26": "PARTIAL", "A.8.27": "PARTIAL", "A.8.28": "PARTIAL", "A.8.29": "PARTIAL", "A.8.32": "PARTIAL", "A.8.9": "PARTIAL", "A.5.7": "RELATED" } },
-    { "source": "ART21.2.F", "targets": { "9.1": "FULL", "9.2": "PARTIAL", "9.3": "PARTIAL", "A.5.35": "PARTIAL", "A.5.36": "PARTIAL" } },
-    { "source": "ART21.2.G", "targets": { "A.6.3": "FULL", "7.3": "PARTIAL", "A.8.7": "PARTIAL", "A.8.9": "PARTIAL", "A.8.8": "RELATED", "A.5.10": "RELATED" } },
-    { "source": "ART21.2.H", "targets": { "A.8.24": "FULL" } },
-    { "source": "ART21.2.I", "targets": { "A.5.15": "FULL", "A.5.9": "FULL", "A.6.1": "PARTIAL", "A.6.2": "PARTIAL", "A.6.5": "PARTIAL", "A.5.18": "PARTIAL", "A.8.2": "PARTIAL", "A.6.4": "RELATED", "A.5.11": "RELATED" } },
-    { "source": "ART21.2.J", "targets": { "A.8.5": "FULL", "A.5.17": "PARTIAL", "A.5.14": "PARTIAL", "A.8.20": "RELATED" }, "rationale": "Os sistemas de comunicação de emergência seguros não têm equivalente direto no Anexo A." },
-    { "source": "ART21.3", "targets": { "A.5.19": "PARTIAL", "A.5.21": "PARTIAL", "A.5.22": "PARTIAL" } },
-    { "source": "ART21.4", "targets": { "10.2": "FULL", "10.1": "RELATED" } },
-    { "source": "ART23.1", "targets": { "A.5.24": "PARTIAL", "A.5.26": "PARTIAL", "A.5.5": "PARTIAL" }, "rationale": "A ISO exige preparação e contacto com autoridades, mas não os prazos nem o conteúdo regulatório." },
-    { "source": "ART23.2", "targets": { "A.5.26": "RELATED", "7.4": "RELATED" } },
-    { "source": "ART23.4.A", "targets": { "A.5.5": "RELATED", "A.5.26": "RELATED" } },
-    { "source": "ART23.4.B", "targets": { "A.5.5": "RELATED", "A.5.26": "RELATED" } },
-    { "source": "ART23.4.C", "targets": { "A.5.5": "RELATED" } },
-    { "source": "ART23.4.D", "targets": { "A.5.27": "RELATED", "A.5.5": "RELATED" } }
-  ]
+ "source": "NIS2",
+ "target": "ISO27001_2022",
+ "version": "1.0",
+ "note": "Mapeamento da plataforma (hub-and-spoke). FULL = o controlo ISO cobre o requisito; PARTIAL = cobre parte; RELATED = contribui indiretamente.",
+ "mappings": [
+  {
+   "source": "ART20.1",
+   "targets": {
+    "5.1": "PARTIAL",
+    "A.5.1": "PARTIAL",
+    "A.5.4": "PARTIAL",
+    "A.5.2": "RELATED"
+   },
+   "rationale": "A liderança e as políticas ISO suportam a aprovação, mas a responsabilização pessoal dos órgãos de gestão é obrigação própria."
+  },
+  {
+   "source": "ART20.2",
+   "targets": {
+    "A.6.3": "PARTIAL",
+    "7.2": "RELATED"
+   },
+   "rationale": "Programa de formação ISO; a formação específica dos órgãos de gestão exige registo próprio."
+  },
+  {
+   "source": "ART21.1",
+   "targets": {
+    "6.1.2": "PARTIAL",
+    "6.1.3": "PARTIAL",
+    "8.2": "RELATED",
+    "4.3": "RELATED"
+   },
+   "rationale": "Abordagem baseada no risco e proporcionalidade."
+  },
+  {
+   "source": "ART21.2.A",
+   "targets": {
+    "A.5.1": "FULL",
+    "6.1.2": "FULL",
+    "8.2": "PARTIAL",
+    "6.1.3": "PARTIAL",
+    "A.5.2": "PARTIAL",
+    "A.5.3": "PARTIAL",
+    "A.5.4": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.2.B",
+   "targets": {
+    "A.5.24": "FULL",
+    "A.5.25": "FULL",
+    "A.5.26": "FULL",
+    "A.5.27": "PARTIAL",
+    "A.6.8": "PARTIAL",
+    "A.8.16": "PARTIAL",
+    "A.5.28": "RELATED",
+    "A.8.15": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.2.C",
+   "targets": {
+    "A.5.29": "FULL",
+    "A.5.30": "FULL",
+    "A.8.13": "FULL",
+    "A.8.14": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.2.D",
+   "targets": {
+    "A.5.19": "FULL",
+    "A.5.20": "FULL",
+    "A.5.21": "FULL",
+    "A.5.22": "PARTIAL",
+    "A.5.23": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.2.E",
+   "targets": {
+    "A.8.25": "FULL",
+    "A.8.8": "FULL",
+    "A.8.26": "PARTIAL",
+    "A.8.27": "PARTIAL",
+    "A.8.28": "PARTIAL",
+    "A.8.29": "PARTIAL",
+    "A.8.32": "PARTIAL",
+    "A.8.9": "PARTIAL",
+    "A.5.7": "RELATED",
+    "A.5.8": "PARTIAL",
+    "A.8.19": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.2.F",
+   "targets": {
+    "9.1": "FULL",
+    "9.2": "PARTIAL",
+    "9.3": "PARTIAL",
+    "A.5.35": "PARTIAL",
+    "A.5.36": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.2.G",
+   "targets": {
+    "A.6.3": "FULL",
+    "7.3": "PARTIAL",
+    "A.8.7": "PARTIAL",
+    "A.8.9": "PARTIAL",
+    "A.8.8": "RELATED",
+    "A.5.10": "RELATED",
+    "A.8.1": "PARTIAL",
+    "A.8.10": "PARTIAL",
+    "A.8.11": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.2.H",
+   "targets": {
+    "A.8.24": "FULL"
+   }
+  },
+  {
+   "source": "ART21.2.I",
+   "targets": {
+    "A.5.15": "FULL",
+    "A.5.9": "FULL",
+    "A.6.1": "PARTIAL",
+    "A.6.2": "PARTIAL",
+    "A.6.5": "PARTIAL",
+    "A.5.18": "PARTIAL",
+    "A.8.2": "PARTIAL",
+    "A.6.4": "RELATED",
+    "A.5.11": "RELATED",
+    "A.5.10": "PARTIAL",
+    "A.5.12": "PARTIAL",
+    "A.5.13": "PARTIAL",
+    "A.6.7": "PARTIAL",
+    "A.7.1": "PARTIAL",
+    "A.7.14": "PARTIAL",
+    "A.8.3": "PARTIAL",
+    "A.8.4": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.2.J",
+   "targets": {
+    "A.8.5": "FULL",
+    "A.5.17": "PARTIAL",
+    "A.5.14": "PARTIAL",
+    "A.8.20": "RELATED",
+    "A.8.21": "PARTIAL",
+    "A.8.22": "PARTIAL"
+   },
+   "rationale": "Os sistemas de comunicação de emergência seguros não têm equivalente direto no Anexo A."
+  },
+  {
+   "source": "ART21.3",
+   "targets": {
+    "A.5.19": "PARTIAL",
+    "A.5.21": "PARTIAL",
+    "A.5.22": "PARTIAL"
+   }
+  },
+  {
+   "source": "ART21.4",
+   "targets": {
+    "10.2": "FULL",
+    "10.1": "RELATED"
+   }
+  },
+  {
+   "source": "ART23.1",
+   "targets": {
+    "A.5.24": "PARTIAL",
+    "A.5.26": "PARTIAL",
+    "A.5.5": "PARTIAL"
+   },
+   "rationale": "A ISO exige preparação e contacto com autoridades, mas não os prazos nem o conteúdo regulatório."
+  },
+  {
+   "source": "ART23.2",
+   "targets": {
+    "A.5.26": "RELATED",
+    "7.4": "RELATED"
+   }
+  },
+  {
+   "source": "ART23.4.A",
+   "targets": {
+    "A.5.5": "RELATED",
+    "A.5.26": "RELATED"
+   }
+  },
+  {
+   "source": "ART23.4.B",
+   "targets": {
+    "A.5.5": "RELATED",
+    "A.5.26": "RELATED"
+   }
+  },
+  {
+   "source": "ART23.4.C",
+   "targets": {
+    "A.5.5": "RELATED"
+   }
+  },
+  {
+   "source": "ART23.4.D",
+   "targets": {
+    "A.5.27": "RELATED",
+    "A.5.5": "RELATED"
+   }
+  }
+ ]
 }
