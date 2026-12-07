@@ -27,6 +27,7 @@ interface IncidentRow {
   severity: Severity;
   status: Status;
   isNis2Significant: boolean;
+  isDoraMajor?: boolean;
   isPersonalDataBreach: boolean;
   detectedAt: string;
   pendingSubmissions: number;
@@ -35,7 +36,7 @@ interface IncidentRow {
 
 interface Submission {
   id: string;
-  regime: 'NIS2' | 'GDPR';
+  regime: 'NIS2' | 'GDPR' | 'DORA';
   stage: string;
   recipient: string;
   dueAt: string | null;
@@ -81,6 +82,10 @@ interface IncidentDetail extends Omit<
   regulatoryProfile: 'PT' | 'EU';
   trustServiceProvider: boolean;
   nis2Applies: boolean;
+  doraApplies?: boolean;
+  doraEntity?: boolean;
+  isDoraMajor?: boolean;
+  doraClassifiedAt?: string | null;
   submissions: Submission[];
   timeline: TimelineEntry[];
   can: { manageNis2: boolean; manageGdpr: boolean };
@@ -96,6 +101,9 @@ export const STAGE_LABELS: Record<string, string> = {
   SA_NOTIFICATION: 'Notificação à CNPD',
   SA_SUPPLEMENT: 'Informação complementar à CNPD',
   DATA_SUBJECT_COMMUNICATION: 'Comunicação aos titulares',
+  DORA_INITIAL: 'DORA — Notificação inicial',
+  DORA_INTERMEDIATE: 'DORA — Relatório intercalar',
+  DORA_FINAL: 'DORA — Relatório final',
 };
 const SEVERITY = {
   LOW: ['Baixa', 'neutral'],
@@ -176,7 +184,7 @@ export function IncidentsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Incidentes & Violações"
-        subtitle={`${org?.name ?? ''} · Sala de crise com prazos NIS2 (CNCS) e RGPD (CNPD) calculados automaticamente.`}
+        subtitle={`${org?.name ?? ''} · Sala de crise com prazos NIS2 (CNCS), DORA (autoridade financeira) e RGPD (CNPD) calculados automaticamente.`}
         actions={
           canReport && (
             <Button onClick={() => setCreating(true)}>
@@ -274,6 +282,7 @@ export function IncidentsPage() {
                   </td>
                   <td className="space-x-1 px-3 py-3">
                     {i.isNis2Significant && <Badge tone="critical">NIS2</Badge>}
+                    {i.isDoraMajor && <Badge tone="critical">DORA</Badge>}
                     {i.isPersonalDataBreach && <Badge tone="accent">RGPD</Badge>}
                     {!i.isNis2Significant && !i.isPersonalDataBreach && (
                       <span className="text-xs text-fg-muted">—</span>
@@ -473,6 +482,7 @@ function IncidentDrawer({ orgId, id }: { orgId: string; id: string }) {
             <Badge tone={SEVERITY[inc.severity][1]}>{SEVERITY[inc.severity][0]}</Badge>
             <Badge tone={STATUS[inc.status][1]}>{STATUS[inc.status][0]}</Badge>
             {inc.isNis2Significant && <Badge tone="critical">Significativo NIS2</Badge>}
+            {inc.isDoraMajor && <Badge tone="critical">Severo DORA</Badge>}
             {inc.isPersonalDataBreach && <Badge tone="accent">Violação de dados</Badge>}
             <span className="ml-auto text-xs text-fg-muted">
               Entidade {inc.classification ?? 'sem classificação NIS2'} · perfil {inc.regulatoryProfile}
@@ -567,8 +577,8 @@ function IncidentDrawer({ orgId, id }: { orgId: string; id: string }) {
                           ) : (
                             <span className="text-xs text-fg-muted">sem prazo fixo</span>
                           )}
-                          {(s.regime === 'NIS2' ? inc.can.manageNis2 : inc.can.manageGdpr) &&
-                            !(s.stage === 'FINAL_REPORT' && !s.dueAt) && (
+                          {(s.regime === 'GDPR' ? inc.can.manageGdpr : inc.can.manageNis2) &&
+                            !((s.stage === 'FINAL_REPORT' || s.stage === 'DORA_FINAL') && !s.dueAt) && (
                               <div className="mt-1">
                                 <Button
                                   size="sm"
@@ -587,6 +597,15 @@ function IncidentDrawer({ orgId, id }: { orgId: string; id: string }) {
             )}
             {inc.status !== 'CLOSED' && (
               <div className="mt-2 flex flex-wrap gap-2">
+                {inc.doraApplies && inc.can.manageNis2 && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setSubmitting({ stage: 'DORA_INTERMEDIATE', due: null })}
+                  >
+                    + Relatório intercalar DORA (atualização)
+                  </Button>
+                )}
                 {inc.nis2Applies && inc.can.manageNis2 && (
                   <>
                     <Button
@@ -651,6 +670,8 @@ function TriageForm({ orgId, inc, onDone }: { orgId: string; inc: IncidentDetail
     isPersonalDataBreach: inc.isPersonalDataBreach,
     gdprRiskLevel: inc.gdprRiskLevel ?? 'RISK',
     gdprRole: inc.gdprRole,
+    doraMajor: !!inc.isDoraMajor,
+    doraClassifiedAt: toLocalInput(inc.doraClassifiedAt ?? new Date()),
   });
   const m = useMutation({
     mutationFn: () => {
@@ -664,6 +685,11 @@ function TriageForm({ orgId, inc, onDone }: { orgId: string; inc: IncidentDetail
           },
           maliciousSuspected: f.maliciousSuspected,
           crossBorderImpact: f.crossBorderImpact,
+        });
+      if (inc.can.manageNis2 && inc.doraEntity)
+        Object.assign(body, {
+          doraMajor: f.doraMajor,
+          ...(f.doraMajor ? { doraClassifiedAt: fromLocalInput(f.doraClassifiedAt) } : {}),
         });
       if (inc.can.manageGdpr)
         Object.assign(body, {
@@ -723,6 +749,29 @@ function TriageForm({ orgId, inc, onDone }: { orgId: string; inc: IncidentDetail
         {check('maliciousSuspected', 'Suspeita de ato ilícito ou malicioso', !inc.can.manageNis2)}
         {check('crossBorderImpact', 'Impacto transfronteiriço', !inc.can.manageNis2)}
       </div>
+      {inc.doraEntity && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-fg-secondary uppercase">
+            DORA — incidente de caráter severo relacionado com as TIC (arts. 17.º a 19.º)
+          </p>
+          {check('doraMajor', 'Classificar como incidente de caráter severo (substitui as comunicações NIS2)', !inc.can.manageNis2)}
+          {f.doraMajor && (
+            <Field
+              label="Classificado em"
+              htmlFor="tr-dora-at"
+              hint="A notificação inicial vence 4 h após a classificação e, no máximo, 24 h após a tomada de conhecimento (a confirmar)."
+            >
+              <Input
+                id="tr-dora-at"
+                type="datetime-local"
+                disabled={!inc.can.manageNis2}
+                value={f.doraClassifiedAt}
+                onChange={(e) => setF({ ...f, doraClassifiedAt: e.target.value })}
+              />
+            </Field>
+          )}
+        </div>
+      )}
       <div className="space-y-1.5">
         <p className="text-xs font-medium text-fg-secondary uppercase">RGPD — Art. 33.º e 34.º</p>
         {check('isPersonalDataBreach', 'Violação de dados pessoais', !inc.can.manageGdpr)}

@@ -17,6 +17,9 @@ const STAGE_LABELS: Record<string, string> = {
   SA_NOTIFICATION: 'Notificação à CNPD',
   SA_SUPPLEMENT: 'Informação complementar à CNPD',
   DATA_SUBJECT_COMMUNICATION: 'Comunicação aos titulares',
+  DORA_INITIAL: 'DORA — Notificação inicial',
+  DORA_INTERMEDIATE: 'DORA — Relatório intercalar',
+  DORA_FINAL: 'DORA — Relatório final',
 };
 
 /**

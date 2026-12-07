@@ -185,3 +185,50 @@ describe('Classificação de fornecedores', () => {
     expect(t3.gaps).toEqual([]);
   });
 });
+
+describe('Prazos DORA (arts. 17.º a 20.º; prazos a confirmar nas normas técnicas)', () => {
+  const dora = (over: Partial<IncidentFacts> = {}) =>
+    base({
+      doraEntity: true,
+      doraApplies: true,
+      doraClassifiedAt: new Date('2026-03-02T13:00:00Z'),
+      ...over,
+    });
+
+  it('a notificação inicial vence 4 h após a classificação, no máximo 24 h após o conhecimento', () => {
+    const early = stage(dora(), 'DORA_INITIAL')!;
+    expect(early.regime).toBe('DORA');
+    expect(early.dueAt!.getTime()).toBe(new Date('2026-03-02T17:00:00Z').getTime());
+    // Classificação tardia: o limite de 24 h desde o conhecimento prevalece.
+    const late = stage(dora({ doraClassifiedAt: new Date('2026-03-04T09:00:00Z') }), 'DORA_INITIAL')!;
+    expect(late.dueAt!.getTime()).toBe(new Date('2026-03-03T12:00:00Z').getTime());
+  });
+
+  it('o relatório intercalar segue 72 h a notificação inicial e o final 1 mês o último intercalar', () => {
+    expect(stage(dora(), 'DORA_INTERMEDIATE')!.dueAt).toBeNull();
+    expect(stage(dora(), 'DORA_FINAL')!.dueAt).toBeNull();
+    const initial = new Date('2026-03-02T16:00:00Z');
+    const f = dora({ submitted: { DORA_INITIAL: initial } });
+    expect(stage(f, 'DORA_INTERMEDIATE')!.dueAt!.getTime()).toBe(initial.getTime() + 72 * H);
+    expect(stage(f, 'DORA_FINAL')!.dueAt!.getTime()).toBe(addMonths(initial, 1).getTime());
+    const last = new Date('2026-03-20T10:00:00Z');
+    const g = dora({
+      submitted: { DORA_INITIAL: initial, DORA_INTERMEDIATE: new Date('2026-03-05T10:00:00Z') },
+      latestSubmitted: { DORA_INTERMEDIATE: last },
+    });
+    expect(stage(g, 'DORA_FINAL')!.dueAt!.getTime()).toBe(addMonths(last, 1).getTime());
+  });
+
+  it('o DORA substitui as comunicações NIS2 e convive com o RGPD', () => {
+    const f = dora({ isPersonalDataBreach: true, gdprRiskLevel: 'RISK' });
+    const stages = plan(f).map((p) => p.stage);
+    expect(stages).toEqual(['DORA_INITIAL', 'DORA_INTERMEDIATE', 'DORA_FINAL', 'SA_NOTIFICATION']);
+    expect(stages).not.toContain('EARLY_WARNING');
+  });
+
+  it('sem classificação DORA nada é planeado pelo DORA (e a NIS2 mantém-se)', () => {
+    const stages = plan(base({ doraEntity: true, doraApplies: false })).map((p) => p.stage);
+    expect(stages.some((x) => x.startsWith('DORA'))).toBe(false);
+    expect(stages).toContain('EARLY_WARNING');
+  });
+});

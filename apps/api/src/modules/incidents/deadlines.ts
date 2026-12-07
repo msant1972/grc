@@ -11,12 +11,19 @@
  *   - comunicação do fim do impacto significativo: fim do impacto + 24 h;
  *   - relatório final: 30 dias úteis após a comunicação do fim do impacto;
  *   - incidente resolvido nas 2 h seguintes à deteção: basta a comunicação do fim do impacto.
+ * DORA (Reg. (UE) 2022/2554, arts. 17.º a 20.º), só para entidades financeiras com incidente classificado como severo.
+ * Os prazos resultam das normas técnicas do art. 20.º (Reg. Delegado (UE) 2025/301) — A CONFIRMAR antes de produção:
+ *   - notificação inicial: 4 h após a classificação como severo e, no máximo, 24 h após a tomada de conhecimento;
+ *   - relatório intercalar: 72 h após a notificação inicial (com atualizações quando o estado mudar);
+ *   - relatório final: 1 mês após o último relatório intercalar (ou da notificação inicial, se não houver).
+ * O DORA é ato setorial da União para efeitos da NIS2 (art. 1.º, n.º 2): quando se aplica, as comunicações NIS2
+ * ao CNCS são substituídas pelas do DORA.
  * RGPD (Art. 33.º e 34.º): notificação à CNPD em aware_at + 72 h salvo risco improvável; comunicação aos titulares
  * "sem demora injustificada" (sem prazo fixo) se o risco for elevado. Como subcontratante: avisar o responsável sem
  * demora injustificada (não há notificação à CNPD pela própria entidade).
  */
 
-export type Regime = 'NIS2' | 'GDPR';
+export type Regime = 'NIS2' | 'GDPR' | 'DORA';
 export type Stage =
   | 'EARLY_WARNING'
   | 'NOTIFICATION'
@@ -26,7 +33,10 @@ export type Stage =
   | 'FINAL_REPORT'
   | 'SA_NOTIFICATION'
   | 'SA_SUPPLEMENT'
-  | 'DATA_SUBJECT_COMMUNICATION';
+  | 'DATA_SUBJECT_COMMUNICATION'
+  | 'DORA_INITIAL'
+  | 'DORA_INTERMEDIATE'
+  | 'DORA_FINAL';
 
 export const NIS2_STAGES: Stage[] = [
   'EARLY_WARNING',
@@ -37,9 +47,12 @@ export const NIS2_STAGES: Stage[] = [
   'FINAL_REPORT',
 ];
 export const GDPR_STAGES: Stage[] = ['SA_NOTIFICATION', 'SA_SUPPLEMENT', 'DATA_SUBJECT_COMMUNICATION'];
-export const regimeOf = (s: Stage): Regime => (GDPR_STAGES.includes(s) ? 'GDPR' : 'NIS2');
+export const DORA_STAGES: Stage[] = ['DORA_INITIAL', 'DORA_INTERMEDIATE', 'DORA_FINAL'];
+export const regimeOf = (s: Stage): Regime =>
+  GDPR_STAGES.includes(s) ? 'GDPR' : DORA_STAGES.includes(s) ? 'DORA' : 'NIS2';
+export const DORA_RECIPIENT = 'Autoridade competente (DORA)';
 /** Etapas que podem ter várias submissões (as restantes são únicas por incidente). */
-export const REPEATABLE: Stage[] = ['INTERMEDIATE_REPORT', 'PROGRESS_REPORT', 'SA_SUPPLEMENT'];
+export const REPEATABLE: Stage[] = ['INTERMEDIATE_REPORT', 'PROGRESS_REPORT', 'SA_SUPPLEMENT', 'DORA_INTERMEDIATE'];
 
 const H = 3_600_000;
 
@@ -56,8 +69,14 @@ export interface IncidentFacts {
   awareAt: Date | null;
   impactEndedAt: Date | null;
   resolvedAt: Date | null;
-  /** Submissões já feitas (para os prazos que dependem de outras etapas). */
+  /** Submissões já feitas (para os prazos que dependem de outras etapas): a mais antiga de cada etapa. */
   submitted: Partial<Record<Stage, Date>>;
+  /** A mais recente de cada etapa (o relatório final DORA conta desde o último relatório intercalar). */
+  latestSubmitted?: Partial<Record<Stage, Date>>;
+  /** DORA: entidade financeira com incidente classificado como severo (e quando foi classificado). */
+  doraEntity?: boolean;
+  doraApplies?: boolean;
+  doraClassifiedAt?: Date | null;
 }
 
 export interface PlannedSubmission {
@@ -79,7 +98,34 @@ export function plan(f: IncidentFacts): PlannedSubmission[] {
   const aware = f.awareAt ?? f.detectedAt;
   const add = (o: PlannedSubmission) => out.push(o);
 
-  if (nis2Applies(f)) {
+  if (f.doraApplies) {
+    const byAware = new Date(aware.getTime() + 24 * H);
+    const byClass = f.doraClassifiedAt ? new Date(f.doraClassifiedAt.getTime() + 4 * H) : null;
+    add({
+      regime: 'DORA',
+      stage: 'DORA_INITIAL',
+      recipient: DORA_RECIPIENT,
+      dueAt: byClass && byClass < byAware ? byClass : byAware,
+      note: 'Notificação inicial: 4 h após a classificação como incidente severo e, no máximo, 24 h após a tomada de conhecimento (art. 19.º e normas técnicas do art. 20.º — a confirmar).',
+    });
+    const initial = f.submitted.DORA_INITIAL;
+    add({
+      regime: 'DORA',
+      stage: 'DORA_INTERMEDIATE',
+      recipient: DORA_RECIPIENT,
+      dueAt: initial ? new Date(initial.getTime() + 72 * H) : null,
+      note: 'Relatório intercalar: 72 h após a notificação inicial, atualizado sempre que o estado do incidente mudar (a confirmar).',
+    });
+    const lastInterm = f.latestSubmitted?.DORA_INTERMEDIATE ?? f.submitted.DORA_INTERMEDIATE;
+    const base = lastInterm ?? initial;
+    add({
+      regime: 'DORA',
+      stage: 'DORA_FINAL',
+      recipient: DORA_RECIPIENT,
+      dueAt: base ? addMonths(base, 1) : null,
+      note: 'Relatório final: 1 mês após o último relatório intercalar (a confirmar).',
+    });
+  } else if (nis2Applies(f)) {
     const quickPt =
       f.profile === 'PT' &&
       f.impactEndedAt !== null &&

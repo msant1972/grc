@@ -20,6 +20,7 @@ import {
 } from '../../db/generated/schema';
 import { can, canManage } from '../rbac/permissions';
 import {
+  DORA_RECIPIENT,
   type IncidentFacts,
   REPEATABLE,
   type Stage,
@@ -160,7 +161,9 @@ export class IncidentsService {
       classification: facts.classification,
       regulatoryProfile: facts.profile,
       trustServiceProvider: facts.trustServiceProvider,
-      nis2Applies: nis2Applies(facts),
+      nis2Applies: nis2Applies(facts) && !facts.doraApplies,
+      doraApplies: !!facts.doraApplies,
+      doraEntity: facts.doraEntity,
       submissions: subs.map((s) => ({
         ...s,
         submittedByName: names.find((n) => n.id === s.submittedBy)?.fullName ?? null,
@@ -219,7 +222,15 @@ export class IncidentsService {
 
   async triage(orgId: string, id: string, input: z.infer<typeof TriageSchema>) {
     const before = await this.load(orgId, id);
-    const nis2Fields = ['severity', 'criteria', 'maliciousSuspected', 'crossBorderImpact'] as const;
+    const nis2Fields = [
+      'severity',
+      'criteria',
+      'maliciousSuspected',
+      'crossBorderImpact',
+      'doraMajor',
+      'doraClassifiedAt',
+      'doraCriteria',
+    ] as const;
     const gdprFields = ['isPersonalDataBreach', 'gdprRiskLevel', 'gdprRole'] as const;
     if (nis2Fields.some((k) => input[k] !== undefined) && !this.manageNis2())
       throw new ForbiddenException('A triagem NIS2 exige permissão de gestão de incidentes');
@@ -245,6 +256,37 @@ export class IncidentsService {
       patch.awareAt = input.awareAt ? new Date(input.awareAt).toISOString() : null;
     }
     if (patch.isPersonalDataBreach === false) patch.gdprRiskLevel = null;
+    if (input.doraCriteria) patch.doraCriteria = input.doraCriteria;
+    if (input.doraMajor !== undefined || input.doraClassifiedAt !== undefined) {
+      const [o] = await this.ctx.db
+        .select({ t: organizations.doraEntityType })
+        .from(organizations)
+        .where(eq(organizations.id, orgId));
+      if (input.doraMajor !== false && o?.t !== 'FINANCIAL_ENTITY')
+        throw new BadRequestException(
+          'A classificação DORA só se aplica a entidades declaradas como entidade financeira (DORA)',
+        );
+      if (input.doraMajor === false) {
+        if (before.isDoraMajor && (await this.hasSubmitted(id, ['DORA_INITIAL', 'DORA_INTERMEDIATE', 'DORA_FINAL'])))
+          throw new ConflictException(
+            'Já existem comunicações DORA submetidas: a classificação como incidente severo não pode ser retirada',
+          );
+        patch.isDoraMajor = false;
+        patch.doraClassifiedAt = null;
+      } else {
+        const classified = input.doraClassifiedAt
+          ? new Date(input.doraClassifiedAt)
+          : before.doraClassifiedAt
+            ? new Date(before.doraClassifiedAt)
+            : new Date();
+        if (classified < new Date(before.detectedAt))
+          throw new BadRequestException('A classificação não pode anteceder a deteção');
+        if (classified > new Date(Date.now() + 5 * 60_000))
+          throw new BadRequestException('A data de classificação não pode ser futura');
+        patch.isDoraMajor = true;
+        patch.doraClassifiedAt = classified.toISOString();
+      }
+    }
 
     const [after] = await this.ctx.db
       .update(securityIncidents)
@@ -260,6 +302,12 @@ export class IncidentsService {
       );
     if (patch.gdprRiskLevel !== undefined && patch.gdprRiskLevel !== before.gdprRiskLevel)
       changes.push(`risco RGPD: ${patch.gdprRiskLevel ?? '—'}`);
+    if (patch.isDoraMajor !== undefined && patch.isDoraMajor !== before.isDoraMajor)
+      changes.push(
+        patch.isDoraMajor
+          ? 'classificado como incidente de caráter severo (DORA)'
+          : 'deixou de ser incidente severo (DORA)',
+      );
     if (patch.severity && patch.severity !== before.severity)
       changes.push(`severidade ${before.severity} → ${patch.severity}`);
     await this.timeline(
@@ -360,11 +408,11 @@ export class IncidentsService {
   /** Regista uma comunicação regulatória (imutável depois de submetida — trigger protect_incident_submissions). */
   async submit(orgId: string, id: string, stage: Stage, input: z.infer<typeof SubmissionSchema>) {
     const regime = regimeOf(stage);
-    if (regime === 'NIS2' ? !this.manageNis2() : !this.manageGdpr())
+    if (regime === 'GDPR' ? !this.manageGdpr() : !this.manageNis2())
       throw new ForbiddenException(
-        regime === 'NIS2'
-          ? 'Comunicações NIS2 exigem gestão de incidentes'
-          : 'Comunicações RGPD exigem gestão de violações',
+        regime === 'GDPR'
+          ? 'Comunicações RGPD exigem gestão de violações'
+          : `Comunicações ${regime} exigem gestão de incidentes`,
       );
     const inc = await this.load(orgId, id);
     const facts = await this.facts(orgId, inc);
@@ -375,8 +423,15 @@ export class IncidentsService {
 
     let row: Submission | undefined;
     if (REPEATABLE.includes(stage)) {
-      const applicable = regime === 'NIS2' ? nis2Applies(facts) : facts.isPersonalDataBreach;
+      const applicable =
+        regime === 'DORA'
+          ? !!facts.doraApplies
+          : regime === 'NIS2'
+            ? nis2Applies(facts) && !facts.doraApplies
+            : facts.isPersonalDataBreach;
       if (!applicable) throw new BadRequestException('Esta comunicação não se aplica ao incidente');
+      // Etapa planeada ainda por submeter (ex.: 1.º relatório intercalar DORA): é ela que se preenche.
+      row = subs.find((x) => x.stage === stage && !x.submittedAt);
     } else {
       const existing = subs.filter((s) => s.stage === stage);
       if (existing.some((s) => s.submittedAt))
@@ -386,7 +441,7 @@ export class IncidentsService {
         throw new BadRequestException(
           'Esta comunicação não está prevista para o incidente (rever a triagem)',
         );
-      if (stage === 'FINAL_REPORT' && !row.dueAt)
+      if ((stage === 'FINAL_REPORT' || stage === 'DORA_FINAL') && !row.dueAt)
         throw new ConflictException(
           'O relatório final só pode ser submetido depois da comunicação de que depende (fim do impacto, notificação ou resolução)',
         );
@@ -423,7 +478,7 @@ export class IncidentsService {
             organizationId: orgId,
             regime,
             stage,
-            recipient: regime === 'NIS2' ? 'CNCS' : 'CNPD',
+            recipient: regime === 'DORA' ? DORA_RECIPIENT : regime === 'NIS2' ? 'CNCS' : 'CNPD',
             dueAt: null,
             ...values,
           })
@@ -505,7 +560,11 @@ export class IncidentsService {
 
   private async facts(orgId: string, inc: Incident): Promise<IncidentFacts> {
     const [org] = await this.ctx.db
-      .select({ classification: organizations.nis2Classification, profile: organizations.regulatoryProfile })
+      .select({
+        classification: organizations.nis2Classification,
+        profile: organizations.regulatoryProfile,
+        doraType: organizations.doraEntityType,
+      })
       .from(organizations)
       .where(eq(organizations.id, orgId));
     const [scoping] = await this.ctx.db
@@ -516,11 +575,13 @@ export class IncidentsService {
       .limit(1);
     const subs = await this.submissions(inc.id);
     const submitted: Partial<Record<Stage, Date>> = {};
+    const latestSubmitted: Partial<Record<Stage, Date>> = {};
     for (const s of subs) {
       if (!s.submittedAt) continue;
       const st = s.stage as Stage;
       const at = new Date(s.submittedAt);
       if (!submitted[st] || at < submitted[st]!) submitted[st] = at;
+      if (!latestSubmitted[st] || at > latestSubmitted[st]!) latestSubmitted[st] = at;
     }
     return {
       profile: org?.profile === 'EU' ? 'EU' : 'PT',
@@ -535,6 +596,10 @@ export class IncidentsService {
       impactEndedAt: dt(inc.impactEndedAt),
       resolvedAt: dt(inc.resolvedAt),
       submitted,
+      latestSubmitted,
+      doraEntity: org?.doraType === 'FINANCIAL_ENTITY',
+      doraApplies: org?.doraType === 'FINANCIAL_ENTITY' && inc.isDoraMajor,
+      doraClassifiedAt: dt(inc.doraClassifiedAt),
     };
   }
 
@@ -615,6 +680,21 @@ export class IncidentsService {
     return row!;
   }
 
+  private async hasSubmitted(incidentId: string, stages: string[]) {
+    const [r] = await this.ctx.db
+      .select({ id: incidentSubmissions.id })
+      .from(incidentSubmissions)
+      .where(
+        and(
+          eq(incidentSubmissions.incidentId, incidentId),
+          inArray(incidentSubmissions.stage, stages),
+          sql`${incidentSubmissions.submittedAt} is not null`,
+        ),
+      )
+      .limit(1);
+    return !!r;
+  }
+
   private async hasEvent(incidentId: string, event: string) {
     const [r] = await this.ctx.db
       .select({ id: incidentTimelineEntries.id })
@@ -646,14 +726,14 @@ export class IncidentsService {
   private async escalate(orgId: string, inc: Incident) {
     const link = `/incidents?id=${inc.id}`;
     if (
-      (inc.severity === 'CRITICAL' || inc.isNis2Significant) &&
+      (inc.severity === 'CRITICAL' || inc.isNis2Significant || inc.isDoraMajor) &&
       !(await this.hasEvent(inc.id, 'ESCALATED'))
     ) {
       const n = await this.notify(
         orgId,
         ['HOLDING_CISO', 'HOLDING_ADMIN', 'SUBSIDIARY_CISO', 'INCIDENT_RESPONDER'],
         true,
-        `Incidente ${inc.isNis2Significant ? 'significativo' : 'crítico'}: ${inc.title}`,
+        `Incidente ${inc.isDoraMajor ? 'severo (DORA)' : inc.isNis2Significant ? 'significativo' : 'crítico'}: ${inc.title}`,
         link,
       );
       await this.timeline(

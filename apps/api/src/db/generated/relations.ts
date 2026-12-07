@@ -20,9 +20,9 @@ import {
   evidences,
   managementReviews,
   securityObjectives,
-  evidenceCollectors,
   securityIncidents,
   incidentSubmissions,
+  evidenceCollectors,
   processingActivities,
   dpias,
   dataSubjectRequests,
@@ -112,9 +112,9 @@ export const usersRelations = relations(users, ({ many }) => ({
     relationName: 'managementReviews_createdBy_users_id',
   }),
   securityObjectives: many(securityObjectives),
+  incidentSubmissions: many(incidentSubmissions),
   evidenceCollectors: many(evidenceCollectors),
   evidences: many(evidences),
-  incidentSubmissions: many(incidentSubmissions),
   processingActivities: many(processingActivities),
   dpias_approvedBy: many(dpias, {
     relationName: 'dpias_approvedBy_users_id',
@@ -160,7 +160,6 @@ export const usersRelations = relations(users, ({ many }) => ({
   trainingRecords_userId: many(trainingRecords, {
     relationName: 'trainingRecords_userId_users_id',
   }),
-  securityIncidents: many(securityIncidents),
   vendors: many(vendors),
   auditFindings_createdBy: many(auditFindings, {
     relationName: 'auditFindings_createdBy_users_id',
@@ -179,6 +178,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   externalAssets: many(externalAssets),
   riskQuantifications: many(riskQuantifications),
   notifications: many(notifications),
+  securityIncidents: many(securityIncidents),
   organizationMeasureChecks: many(organizationMeasureChecks),
 }));
 
@@ -207,9 +207,9 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   policyAcknowledgments: many(policyAcknowledgments),
   managementReviews: many(managementReviews),
   securityObjectives: many(securityObjectives),
+  incidentSubmissions: many(incidentSubmissions),
   evidenceCollectors: many(evidenceCollectors),
   evidences: many(evidences),
-  incidentSubmissions: many(incidentSubmissions),
   processingActivities: many(processingActivities),
   dpias: many(dpias),
   audits: many(audits),
@@ -228,7 +228,6 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   kpiMeasurements: many(kpiMeasurements),
   nis2ScopingAssessments: many(nis2ScopingAssessments),
   trainingRecords: many(trainingRecords),
-  securityIncidents: many(securityIncidents),
   vendors: many(vendors),
   auditFindings: many(auditFindings),
   vendorAssuranceReports: many(vendorAssuranceReports),
@@ -239,6 +238,7 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   externalAssets: many(externalAssets),
   riskQuantifications: many(riskQuantifications),
   notifications: many(notifications),
+  securityIncidents: many(securityIncidents),
   kpiDefinitions: many(kpiDefinitions),
   controlEvidences: many(controlEvidences),
   processingActivityControls: many(processingActivityControls),
@@ -579,22 +579,6 @@ export const securityObjectivesRelations = relations(securityObjectives, ({ one 
   }),
 }));
 
-export const evidenceCollectorsRelations = relations(evidenceCollectors, ({ one, many }) => ({
-  user: one(users, {
-    fields: [evidenceCollectors.createdBy],
-    references: [users.id],
-  }),
-  organization: one(organizations, {
-    fields: [evidenceCollectors.organizationId],
-    references: [organizations.id],
-  }),
-  frameworkControl: one(frameworkControls, {
-    fields: [evidenceCollectors.targetControlId],
-    references: [frameworkControls.id],
-  }),
-  evidences: many(evidences),
-}));
-
 export const incidentSubmissionsRelations = relations(incidentSubmissions, ({ one }) => ({
   securityIncident: one(securityIncidents, {
     fields: [incidentSubmissions.incidentId],
@@ -621,6 +605,22 @@ export const securityIncidentsRelations = relations(securityIncidents, ({ one, m
     fields: [securityIncidents.organizationId],
     references: [organizations.id],
   }),
+}));
+
+export const evidenceCollectorsRelations = relations(evidenceCollectors, ({ one, many }) => ({
+  user: one(users, {
+    fields: [evidenceCollectors.createdBy],
+    references: [users.id],
+  }),
+  organization: one(organizations, {
+    fields: [evidenceCollectors.organizationId],
+    references: [organizations.id],
+  }),
+  frameworkControl: one(frameworkControls, {
+    fields: [evidenceCollectors.targetControlId],
+    references: [frameworkControls.id],
+  }),
+  evidences: many(evidences),
 }));
 
 export const processingActivitiesRelations = relations(processingActivities, ({ one, many }) => ({

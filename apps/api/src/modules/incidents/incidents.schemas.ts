@@ -32,6 +32,10 @@ export const TriageSchema = z
     isPersonalDataBreach: z.boolean().optional(),
     gdprRiskLevel: z.enum(['UNLIKELY', 'RISK', 'HIGH_RISK']).nullish(),
     gdprRole: z.enum(['CONTROLLER', 'PROCESSOR']).optional(),
+    /** DORA: classificação como incidente de caráter severo relacionado com as TIC (só entidades financeiras). */
+    doraMajor: z.boolean().optional(),
+    doraClassifiedAt: z.iso.datetime({ offset: true }).optional(),
+    doraCriteria: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 
@@ -78,4 +82,7 @@ export const STAGES = [
   'SA_NOTIFICATION',
   'SA_SUPPLEMENT',
   'DATA_SUBJECT_COMMUNICATION',
+  'DORA_INITIAL',
+  'DORA_INTERMEDIATE',
+  'DORA_FINAL',
 ] as const;

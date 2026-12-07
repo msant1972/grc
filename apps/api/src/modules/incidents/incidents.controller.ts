@@ -27,7 +27,7 @@ export class IncidentsController {
     private readonly incidents: IncidentsService,
   ) {}
 
-  /** Comunicações regulatórias por submeter (NIS2/RGPD) no alcance do utilizador (sub-árvore para papéis de Holding). */
+  /** Comunicações regulatórias por submeter (NIS2/DORA/RGPD) no alcance do utilizador (sub-árvore para papéis de Holding). */
   @RequireTenant()
   @Get('active-deadlines')
   async activeDeadlines(@Param('orgId', UuidPipe) _orgId: string) {
@@ -52,7 +52,11 @@ export class IncidentsController {
           isNull(incidentSubmissions.submittedAt),
           isNotNull(incidentSubmissions.dueAt),
           inArray(securityIncidents.status, ['OPEN', 'CONTAINED']),
-          or(eq(securityIncidents.isNis2Significant, true), eq(securityIncidents.isPersonalDataBreach, true)),
+          or(
+            eq(securityIncidents.isNis2Significant, true),
+            eq(securityIncidents.isDoraMajor, true),
+            eq(securityIncidents.isPersonalDataBreach, true),
+          ),
         ),
       )
       .orderBy(asc(incidentSubmissions.dueAt))

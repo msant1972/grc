@@ -705,3 +705,112 @@ describe('Fornecedores — classificação, contrato, avaliação e relatórios'
     expect(edit.status).toBe(404);
   });
 });
+
+describe('Incidentes DORA — entidade financeira', () => {
+  let incidentId: string;
+  let prev: string | null = null;
+
+  beforeAll(async () => {
+    prev = await asSystem(async (db) => {
+      const r = await db.query<{ t: string | null }>(
+        'SELECT dora_entity_type AS t FROM organizations WHERE id = $1',
+        [ids.org.A],
+      );
+      await db.query(`UPDATE organizations SET dora_entity_type = NULL WHERE id = $1`, [ids.org.A]);
+      return r.rows[0]?.t ?? null;
+    });
+  });
+  afterAll(async () => {
+    await asSystem(async (db) => {
+      await db.query('UPDATE organizations SET dora_entity_type = $2 WHERE id = $1', [ids.org.A, prev]);
+      // O banner de crise de outras suites só vê incidentes abertos.
+      await db.query(`UPDATE security_incidents SET status = 'CLOSED' WHERE id = $1`, [incidentId]);
+    });
+  });
+
+  it('só uma entidade declarada financeira pode classificar um incidente como severo', async () => {
+    const res = await api()
+      .post(org('A', '/incidents'))
+      .set(await auth('aCiso'))
+      .send({
+        title: 'Indisponibilidade de pagamentos',
+        description: 'Falha no processamento',
+        severity: 'CRITICAL',
+        detectedAt: iso(2 * HOUR),
+      });
+    expect(res.status).toBe(201);
+    incidentId = res.body.id;
+    await api()
+      .patch(org('A', `/incidents/${incidentId}/triage`))
+      .set(await auth('aCiso'))
+      .send({ doraMajor: true })
+      .expect(400);
+  });
+
+  it('classificado como severo: planeia notificação inicial, intercalar e final; substitui a NIS2', async () => {
+    await asSystem((db) =>
+      db.query(`UPDATE organizations SET dora_entity_type = 'FINANCIAL_ENTITY' WHERE id = $1`, [ids.org.A]),
+    );
+    const res = await api()
+      .patch(org('A', `/incidents/${incidentId}/triage`))
+      .set(await auth('aCiso'))
+      .send({
+        doraMajor: true,
+        awareAt: iso(HOUR),
+        criteria: { severeDisruption: true, financialLoss: false, considerableDamage: false },
+      })
+      .expect(200);
+    expect(res.body.isDoraMajor).toBe(true);
+    expect(res.body.doraApplies).toBe(true);
+    expect(res.body.nis2Applies).toBe(false);
+    const stages = res.body.submissions.map((s: { stage: string }) => s.stage).sort();
+    expect(stages).toEqual(['DORA_FINAL', 'DORA_INITIAL', 'DORA_INTERMEDIATE']);
+    const initial = res.body.submissions.find((s: { stage: string }) => s.stage === 'DORA_INITIAL');
+    expect(initial.regime).toBe('DORA');
+    expect(initial.dueAt).toBeTruthy();
+  });
+
+  it('a submissão inicial liberta o prazo do intercalar (72 h) e do final; relatórios intercalares repetem-se', async () => {
+    const base = org('A', `/incidents/${incidentId}/submissions`);
+    await api()
+      .post(`${base}/DORA_FINAL`)
+      .set(await auth('aCiso'))
+      .send({ payload: {} })
+      .expect(409);
+    await api()
+      .post(`${base}/DORA_INITIAL`)
+      .set(await auth('aCiso'))
+      .send({ payload: { summary: 'inicial' } })
+      .expect(201);
+    const d1 = await api()
+      .get(org('A', `/incidents/${incidentId}`))
+      .set(await auth('aCiso'))
+      .expect(200);
+    const interm = d1.body.submissions.find((s: { stage: string }) => s.stage === 'DORA_INTERMEDIATE');
+    expect(interm.dueAt).toBeTruthy();
+    expect(d1.body.submissions.find((s: { stage: string }) => s.stage === 'DORA_FINAL').dueAt).toBeTruthy();
+    await api()
+      .post(`${base}/DORA_INTERMEDIATE`)
+      .set(await auth('aCiso'))
+      .send({ payload: { n: 1 } })
+      .expect(201);
+    await api()
+      .post(`${base}/DORA_INTERMEDIATE`)
+      .set(await auth('aCiso'))
+      .send({ payload: { n: 2 } })
+      .expect(201);
+    const d2 = await api()
+      .get(org('A', `/incidents/${incidentId}`))
+      .set(await auth('aCiso'))
+      .expect(200);
+    expect(
+      d2.body.submissions.filter((s: { stage: string }) => s.stage === 'DORA_INTERMEDIATE'),
+    ).toHaveLength(2);
+    // Já há comunicações DORA: a classificação não pode ser retirada.
+    await api()
+      .patch(org('A', `/incidents/${incidentId}/triage`))
+      .set(await auth('aCiso'))
+      .send({ doraMajor: false })
+      .expect(409);
+  });
+});
