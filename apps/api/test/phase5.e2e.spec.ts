@@ -777,6 +777,42 @@ describe('Incidentes DORA — entidade financeira', () => {
     expect(initial.dueAt).toBeTruthy();
   });
 
+  it('aviso de atraso à autoridade (art. 5.º, n.º 4): regista-se, é imutável e aparece na etapa', async () => {
+    const url = org('A', `/incidents/${incidentId}/delay-notices`);
+    await api()
+      .post(url)
+      .set(await auth('aOwner'))
+      .send({ stage: 'DORA_INITIAL', reason: 'Sem acesso aos sistemas afetados' })
+      .expect(403);
+    // O relatório final ainda não tem prazo em curso.
+    await api()
+      .post(url)
+      .set(await auth('aCiso'))
+      .send({ stage: 'DORA_FINAL', reason: 'Sem acesso aos sistemas afetados' })
+      .expect(400);
+    const ok = await api()
+      .post(url)
+      .set(await auth('aCiso'))
+      .send({
+        stage: 'DORA_INITIAL',
+        reason: 'Sem acesso aos sistemas afetados',
+        expectedSubmissionAt: iso(-2 * HOUR),
+      })
+      .expect(201);
+    expect(ok.body.afterDeadline).toBe(false);
+    expect(ok.body.recipient).toContain('CMVM');
+    const d = await api()
+      .get(org('A', `/incidents/${incidentId}`))
+      .set(await auth('aCiso'))
+      .expect(200);
+    const initial = d.body.submissions.find((x: { stage: string }) => x.stage === 'DORA_INITIAL');
+    expect(initial.delayNotices).toHaveLength(1);
+    expect(initial.delayNotices[0].reason).toContain('Sem acesso');
+    await expect(
+      asSystem((db) => db.query('UPDATE incident_delay_notices SET reason = $1', ['x'])),
+    ).rejects.toThrow(/imutáveis/);
+  });
+
   it('a submissão inicial liberta o prazo do intercalar (72 h) e do final; relatórios intercalares repetem-se', async () => {
     const base = org('A', `/incidents/${incidentId}/submissions`);
     await api()

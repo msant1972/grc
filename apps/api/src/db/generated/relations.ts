@@ -56,6 +56,7 @@ import {
   resilienceTests,
   rjcAnnualReports,
   infoSharingAgreements,
+  incidentDelayNotices,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -127,6 +128,7 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   resilienceTests: many(resilienceTests),
   rjcAnnualReports: many(rjcAnnualReports),
   infoSharingAgreements: many(infoSharingAgreements),
+  incidentDelayNotices: many(incidentDelayNotices),
   controlEvidences: many(controlEvidences),
   processingActivityControls: many(processingActivityControls),
   riskControlLinks: many(riskControlLinks),
@@ -248,6 +250,7 @@ export const usersRelations = relations(users, ({ many }) => ({
     relationName: 'rjcAnnualReports_signedBy_users_id',
   }),
   infoSharingAgreements: many(infoSharingAgreements),
+  incidentDelayNotices: many(incidentDelayNotices),
   organizationMeasureChecks: many(organizationMeasureChecks),
   organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
 }));
@@ -627,6 +630,7 @@ export const securityIncidentsRelations = relations(securityIncidents, ({ one, m
     fields: [securityIncidents.organizationId],
     references: [organizations.id],
   }),
+  incidentDelayNotices: many(incidentDelayNotices),
 }));
 
 export const evidenceCollectorsRelations = relations(evidenceCollectors, ({ one, many }) => ({
@@ -1158,6 +1162,21 @@ export const infoSharingAgreementsRelations = relations(infoSharingAgreements, (
   }),
   organization: one(organizations, {
     fields: [infoSharingAgreements.organizationId],
+    references: [organizations.id],
+  }),
+}));
+
+export const incidentDelayNoticesRelations = relations(incidentDelayNotices, ({ one }) => ({
+  user: one(users, {
+    fields: [incidentDelayNotices.createdBy],
+    references: [users.id],
+  }),
+  securityIncident: one(securityIncidents, {
+    fields: [incidentDelayNotices.incidentId],
+    references: [securityIncidents.id],
+  }),
+  organization: one(organizations, {
+    fields: [incidentDelayNotices.organizationId],
     references: [organizations.id],
   }),
 }));

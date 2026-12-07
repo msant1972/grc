@@ -48,6 +48,14 @@ interface Submission {
   note: string | null;
   urgency: Urgency | null;
   late: boolean;
+  delayNotices?: {
+    id: string;
+    informedAt: string;
+    reason: string;
+    externalReference: string | null;
+    expectedSubmissionAt: string | null;
+    afterDeadline: boolean;
+  }[];
 }
 
 interface TimelineEntry {
@@ -461,6 +469,7 @@ function IncidentDrawer({ orgId, id }: { orgId: string; id: string }) {
   const inc = q.data;
   const now = useNow(!!inc?.submissions.some((s) => s.dueAt && !s.submittedAt));
   const [submitting, setSubmitting] = useState<{ stage: string; due: string | null } | null>(null);
+  const [delaying, setDelaying] = useState<{ stage: string } | null>(null);
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['incident', orgId, id] });
     void qc.invalidateQueries({ queryKey: ['incidents'] });
@@ -556,6 +565,14 @@ function IncidentDrawer({ orgId, id }: { orgId: string; id: string }) {
                         {STAGE_LABELS[s.stage]} <span className="text-xs text-fg-muted">→ {s.recipient}</span>
                       </div>
                       {s.note && <div className="text-xs text-fg-secondary">{s.note}</div>}
+                      {s.delayNotices?.map((n) => (
+                        <div key={n.id} className="mt-1 text-xs text-fg-secondary">
+                          <Badge tone="warning">Aviso de atraso</Badge> enviado {fmtDateTime(n.informedAt)}
+                          {n.afterDeadline && ' (após o prazo)'}
+                          {n.expectedSubmissionAt && ` · previsão ${fmtDateTime(n.expectedSubmissionAt)}`}
+                          {n.externalReference && ` · ref. ${n.externalReference}`} — {n.reason}
+                        </div>
+                      ))}
                       {s.submittedAt && (
                         <div className="mt-1 text-xs text-fg-secondary">
                           Submetida {fmtDateTime(s.submittedAt)} por {s.submittedByName ?? '—'}
@@ -590,6 +607,16 @@ function IncidentDrawer({ orgId, id }: { orgId: string; id: string }) {
                                 >
                                   Submeter
                                 </Button>
+                                {s.regime === 'DORA' && s.dueAt && inc.can.manageNis2 && (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="ml-1"
+                                    onClick={() => setDelaying({ stage: s.stage })}
+                                  >
+                                    Avisar atraso
+                                  </Button>
+                                )}
                               </div>
                             )}
                         </>
@@ -647,6 +674,15 @@ function IncidentDrawer({ orgId, id }: { orgId: string; id: string }) {
 
           <Timeline orgId={orgId} inc={inc} onDone={refresh} />
         </div>
+      )}
+      {inc && delaying && (
+        <DelayNoticeDialog
+          orgId={orgId}
+          incidentId={inc.id}
+          stage={delaying.stage}
+          onClose={() => setDelaying(null)}
+          onDone={refresh}
+        />
       )}
       {inc && submitting && (
         <SubmitDialog
@@ -870,6 +906,98 @@ function TriageForm({ orgId, inc, onDone }: { orgId: string; inc: IncidentDetail
   );
 }
 
+function DelayNoticeDialog({
+  orgId,
+  incidentId,
+  stage,
+  onClose,
+  onDone,
+}: {
+  orgId: string;
+  incidentId: string;
+  stage: string;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [f, setF] = useState({ reason: '', externalReference: '', expected: '', informed: '' });
+  const m = useMutation({
+    mutationFn: () =>
+      orgApi(`/organizations/${orgId}/incidents/${incidentId}/delay-notices`, {
+        method: 'POST',
+        body: {
+          stage,
+          reason: f.reason,
+          externalReference: f.externalReference || undefined,
+          informedAt: f.informed ? fromLocalInput(f.informed) : undefined,
+          expectedSubmissionAt: f.expected ? fromLocalInput(f.expected) : undefined,
+        },
+      }),
+    onSuccess: () => {
+      onDone();
+      onClose();
+    },
+  });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        title={`Aviso de atraso: ${STAGE_LABELS[stage]}`}
+        description="Regista que a autoridade competente foi informada do atraso (Reg. Delegado (UE) 2025/301, art. 5.º, n.º 4). O aviso é feito fora da plataforma e este registo é imutável."
+      >
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            m.mutate();
+          }}
+        >
+          <Field label="Motivo do atraso" htmlFor="dn-reason">
+            <Textarea
+              id="dn-reason"
+              rows={3}
+              value={f.reason}
+              onChange={(e) => setF({ ...f, reason: e.target.value })}
+              required
+              minLength={3}
+            />
+          </Field>
+          <Field label="Data/hora do aviso" htmlFor="dn-inf" hint="Por omissão, o momento atual.">
+            <Input
+              id="dn-inf"
+              type="datetime-local"
+              value={f.informed}
+              onChange={(e) => setF({ ...f, informed: e.target.value })}
+            />
+          </Field>
+          <Field label="Submissão prevista" htmlFor="dn-exp">
+            <Input
+              id="dn-exp"
+              type="datetime-local"
+              value={f.expected}
+              onChange={(e) => setF({ ...f, expected: e.target.value })}
+            />
+          </Field>
+          <Field label="Referência externa" htmlFor="dn-ref">
+            <Input
+              id="dn-ref"
+              value={f.externalReference}
+              onChange={(e) => setF({ ...f, externalReference: e.target.value })}
+            />
+          </Field>
+          <ErrorText>{m.error?.message}</ErrorText>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={m.isPending}>
+              Registar aviso
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function SubmitDialog({
   orgId,
   incidentId,
@@ -973,6 +1101,7 @@ const ENTRY_LABELS: Record<string, string> = {
   CONTAINMENT: 'Contenção',
   IOC: 'Indicador de compromisso',
   REGULATORY_SUBMISSION: 'Comunicação',
+  DELAY_NOTICE: 'Aviso de atraso',
   STATUS_CHANGE: 'Estado',
 };
 

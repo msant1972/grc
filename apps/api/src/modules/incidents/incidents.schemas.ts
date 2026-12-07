@@ -63,6 +63,16 @@ export const SubmissionSchema = z
   })
   .strict();
 
+export const DelayNoticeSchema = z
+  .object({
+    stage: z.enum(['DORA_INITIAL', 'DORA_INTERMEDIATE', 'DORA_FINAL']),
+    reason: z.string().trim().min(3).max(5000),
+    informedAt: z.iso.datetime({ offset: true }).optional(),
+    externalReference: z.string().trim().max(100).nullish(),
+    expectedSubmissionAt: z.iso.datetime({ offset: true }).nullish(),
+  })
+  .strict();
+
 export const TimelineSchema = z
   .object({
     entryType: z.enum(['NOTE', 'CONTAINMENT', 'IOC']),

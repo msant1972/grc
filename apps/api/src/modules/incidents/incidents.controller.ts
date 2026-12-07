@@ -12,6 +12,7 @@ import {
   CreateIncidentSchema,
   IncidentQuerySchema,
   STAGES,
+  DelayNoticeSchema,
   SubmissionSchema,
   TimelineSchema,
   TriageSchema,
@@ -129,6 +130,17 @@ export class IncidentsController {
   ) {
     if (!(STAGES as readonly string[]).includes(stage)) throw new BadRequestException('Etapa desconhecida');
     return this.incidents.submit(orgId, id, stage as Stage, body);
+  }
+
+  /** Aviso à autoridade de que um prazo DORA não será cumprido (Reg. Delegado (UE) 2025/301, art. 5.º, n.º 4). */
+  @RequireTenant()
+  @Post(':id/delay-notices')
+  delayNotice(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Param('id', UuidPipe) id: string,
+    @Body(new ZodPipe(DelayNoticeSchema)) body: z.infer<typeof DelayNoticeSchema>,
+  ) {
+    return this.incidents.addDelayNotice(orgId, id, body);
   }
 
   @RequireTenant()

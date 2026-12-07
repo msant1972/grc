@@ -3229,6 +3229,52 @@ export const infoSharingAgreements = pgTable(
   ],
 );
 
+export const incidentDelayNotices = pgTable(
+  'incident_delay_notices',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    incidentId: uuid('incident_id').notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    regime: varchar({ length: 10 }).notNull(),
+    stage: varchar({ length: 30 }).notNull(),
+    recipient: varchar({ length: 255 }).notNull(),
+    dueAt: timestamp('due_at', { withTimezone: true, mode: 'string' }).notNull(),
+    informedAt: timestamp('informed_at', { withTimezone: true, mode: 'string' }).notNull(),
+    reason: text().notNull(),
+    externalReference: varchar('external_reference', { length: 100 }),
+    expectedSubmissionAt: timestamp('expected_submission_at', { withTimezone: true, mode: 'string' }),
+    createdBy: uuid('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_delay_notices_incident').using('btree', table.incidentId.asc().nullsLast().op('uuid_ops')),
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'incident_delay_notices_created_by_fkey',
+    }),
+    foreignKey({
+      columns: [table.incidentId],
+      foreignColumns: [securityIncidents.id],
+      name: 'incident_delay_notices_incident_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'incident_delay_notices_organization_id_fkey',
+    }).onDelete('restrict'),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check('incident_delay_notices_reason_check', sql`length(btrim(reason)) >= 3`),
+    check('incident_delay_notices_regime_check', sql`(regime)::text = 'DORA'::text`),
+  ],
+);
+
 export const controlEvidences = pgTable(
   'control_evidences',
   {

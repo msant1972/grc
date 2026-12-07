@@ -11,6 +11,7 @@ import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
 import { canonicalJson, sha256 } from '../../common/util/hash';
 import {
+  incidentDelayNotices,
   incidentSubmissions,
   incidentTimelineEntries,
   nis2ScopingAssessments,
@@ -34,6 +35,7 @@ import {
 import type {
   CreateIncidentSchema,
   IncidentQuerySchema,
+  DelayNoticeSchema,
   SubmissionSchema,
   TimelineSchema,
   TriageSchema,
@@ -138,8 +140,13 @@ export class IncidentsService {
   async get(orgId: string, id: string) {
     this.assertRead();
     const inc = await this.load(orgId, id);
-    const [subs, timeline, facts] = await Promise.all([
+    const [subs, notices, timeline, facts] = await Promise.all([
       this.submissions(id),
+      this.ctx.db
+        .select()
+        .from(incidentDelayNotices)
+        .where(eq(incidentDelayNotices.incidentId, id))
+        .orderBy(asc(incidentDelayNotices.informedAt)),
       this.ctx.db
         .select({ t: incidentTimelineEntries, createdByName: users.fullName })
         .from(incidentTimelineEntries)
@@ -171,6 +178,9 @@ export class IncidentsService {
         note: planned.find((p) => p.stage === s.stage)?.note ?? null,
         urgency: !s.submittedAt && s.dueAt ? urgency(new Date(s.dueAt), now) : null,
         late: s.dueAt ? new Date(s.submittedAt ?? now) > new Date(s.dueAt) : false,
+        delayNotices: notices
+          .filter((n) => n.stage === s.stage)
+          .map((n) => ({ ...n, afterDeadline: new Date(n.informedAt) > new Date(n.dueAt) })),
       })),
       timeline: timeline.map(({ t, createdByName }) => ({ ...t, createdByName })),
       can: {
@@ -418,6 +428,60 @@ export class IncidentsService {
       after: entry,
     });
     return entry;
+  }
+
+  /**
+   * Aviso de atraso (DORA, Reg. Delegado (UE) 2025/301, art. 5.º, n.º 4): a entidade informa a autoridade, sem demora
+   * injustificada e o mais tardar até ao termo do prazo, de que não conseguirá cumprir uma comunicação. O aviso é
+   * registado (imutável); a comunicação em si continua a ser submetida depois, com a justificação do atraso.
+   */
+  async addDelayNotice(orgId: string, id: string, input: z.infer<typeof DelayNoticeSchema>) {
+    if (!this.manageNis2()) throw new ForbiddenException('Os avisos DORA exigem gestão de incidentes');
+    const inc = await this.load(orgId, id);
+    if (inc.status === 'CLOSED') throw new ConflictException('Incidente encerrado');
+    const facts = await this.facts(orgId, inc);
+    if (!facts.doraApplies)
+      throw new BadRequestException('O aviso de atraso aplica-se a incidentes severos DORA');
+    const sub = (await this.submissions(id)).find((x) => x.stage === input.stage && !x.submittedAt);
+    if (!sub?.dueAt) throw new BadRequestException('Não há prazo em curso para esta comunicação');
+    const informedAt = input.informedAt ? new Date(input.informedAt) : new Date();
+    if (informedAt > new Date(Date.now() + 5 * 60_000))
+      throw new BadRequestException('A data do aviso não pode ser futura');
+    if (input.expectedSubmissionAt && new Date(input.expectedSubmissionAt) < informedAt)
+      throw new BadRequestException('A data prevista de submissão não pode anteceder o aviso');
+    const [row] = await this.ctx.db
+      .insert(incidentDelayNotices)
+      .values({
+        incidentId: id,
+        organizationId: orgId,
+        regime: 'DORA',
+        stage: input.stage,
+        recipient: sub.recipient,
+        dueAt: sub.dueAt,
+        informedAt: informedAt.toISOString(),
+        reason: input.reason,
+        externalReference: input.externalReference ?? null,
+        expectedSubmissionAt: input.expectedSubmissionAt
+          ? new Date(input.expectedSubmissionAt).toISOString()
+          : null,
+        createdBy: this.ctx.user.id,
+      })
+      .returning();
+    const afterDeadline = informedAt > new Date(sub.dueAt);
+    await this.timeline(
+      orgId,
+      id,
+      'REGULATORY_SUBMISSION',
+      `Aviso de atraso (${input.stage}) a ${sub.recipient}${afterDeadline ? ' — depois do termo do prazo' : ''}`,
+      { event: 'DELAY_NOTICE', stage: input.stage, noticeId: row!.id, afterDeadline },
+    );
+    await this.audit.record({
+      action: 'INCIDENT_DELAY_NOTICE',
+      entityType: 'incident_delay_notice',
+      entityId: row!.id,
+      after: row,
+    });
+    return { ...row!, afterDeadline };
   }
 
   /** Regista uma comunicação regulatória (imutável depois de submetida — trigger protect_incident_submissions). */
