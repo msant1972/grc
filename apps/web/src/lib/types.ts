@@ -76,6 +76,7 @@ export interface Organization {
   riskAppetiteThreshold: number;
   regulatoryProfile: 'EU' | 'PT';
   qnrcsLevel?: 'BASICO' | 'SUBSTANCIAL' | 'ELEVADO' | null;
+  qnrcsPublicGroup?: 'A' | 'B' | null;
   doraEntityType?: 'FINANCIAL_ENTITY' | 'ICT_THIRD_PARTY_PROVIDER' | null;
 }
 

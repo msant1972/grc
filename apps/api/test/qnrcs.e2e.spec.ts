@@ -75,3 +75,64 @@ describe('QNRCS: nível comunicado pelo CNCS e medidas mínimas', () => {
     expect(res.body.notice).toMatchObject({ level: null, reference: null, notifiedAt: null });
   });
 });
+
+describe('QNRCS Anexo IV: entidades públicas relevantes (Grupos A e B)', () => {
+  it('sem qualificação: pré-visualização do catálogo (B 18 medidas, A 40) e nada a avaliar', async () => {
+    await api().patch(org('A')).set(await auth('hAdmin')).send({ qnrcsLevel: 'BASICO' }).expect(200);
+    const res = await api().get(org('A', '/qnrcs')).set(await auth('aCiso')).expect(200);
+    expect(res.body.publicEntity.group).toBeNull();
+    expect(res.body.publicEntity.preview).toEqual([
+      { group: 'B', measures: 18 },
+      { group: 'A', measures: 40 },
+    ]);
+    expect(res.body.publicEntity.measures).toEqual([]);
+  });
+
+  it('Grupo B: 18 medidas; avaliar atualiza o resumo', async () => {
+    await api().patch(org('A')).set(await auth('hAdmin')).send({ qnrcsPublicGroup: 'B' }).expect(200);
+    const res = await api().get(org('A', '/qnrcs')).set(await auth('aCiso')).expect(200);
+    expect(res.body.publicEntity.summary).toMatchObject({ group: 'B', measures: 18, NOT_ASSESSED: 18 });
+    const m = res.body.publicEntity.measures[0];
+    await api()
+      .put(org('A', `/qnrcs/public-measures/${m.id}`))
+      .set(await auth('aCiso'))
+      .send({ status: 'MET', notes: 'Ponto de contacto designado' })
+      .expect(200);
+    await api()
+      .put(org('A', `/qnrcs/public-measures/${m.id}`))
+      .set(await auth('aCiso'))
+      .send({ status: 'XX' })
+      .expect(400);
+    const after = await api().get(org('A', '/qnrcs')).set(await auth('aCiso')).expect(200);
+    expect(after.body.publicEntity.summary).toMatchObject({ MET: 1, verifiedPct: 5.56 });
+  });
+
+  it('Grupo B não avalia medidas exclusivas do Grupo A', async () => {
+    const res = await api().get(org('A', '/qnrcs')).set(await auth('aCiso')).expect(200);
+    expect(res.body.publicEntity.measures.every((x: { group: string }) => x.group === 'B')).toBe(true);
+    await api().patch(org('A')).set(await auth('hAdmin')).send({ qnrcsPublicGroup: 'A' }).expect(200);
+    const a = await api().get(org('A', '/qnrcs')).set(await auth('aCiso')).expect(200);
+    expect(a.body.publicEntity.summary).toMatchObject({ group: 'A', measures: 40, MET: 1 });
+    const onlyA = a.body.publicEntity.measures.find((x: { group: string }) => x.group === 'A');
+    await api().patch(org('A')).set(await auth('hAdmin')).send({ qnrcsPublicGroup: 'B' }).expect(200);
+    await api()
+      .put(org('A', `/qnrcs/public-measures/${onlyA.id}`))
+      .set(await auth('aCiso'))
+      .send({ status: 'MET' })
+      .expect(404);
+  });
+
+  it('B não vê nem avalia as medidas de A; retirar o grupo limpa a vista', async () => {
+    const res = await api().get(org('A', '/qnrcs')).set(await auth('aCiso')).expect(200);
+    const id = res.body.publicEntity.measures[0].id;
+    await api().get(org('A', '/qnrcs')).set(await auth('bCiso')).expect(403);
+    await api()
+      .put(org('A', `/qnrcs/public-measures/${id}`))
+      .set(await auth('bCiso'))
+      .send({ status: 'MET' })
+      .expect(403);
+    await api().patch(org('A')).set(await auth('hAdmin')).send({ qnrcsPublicGroup: null, qnrcsLevel: null }).expect(200);
+    const after = await api().get(org('A', '/qnrcs')).set(await auth('aCiso')).expect(200);
+    expect(after.body.publicEntity.group).toBeNull();
+  });
+});

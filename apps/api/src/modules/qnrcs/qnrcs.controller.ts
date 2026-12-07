@@ -25,6 +25,16 @@ export class QnrcsController {
   }
 
   @RequirePermission('risks.edit', 'write')
+  @Put('public-measures/:measureId')
+  checkPublic(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Param('measureId', UuidPipe) measureId: string,
+    @Body(new ZodPipe(MeasureCheckSchema)) body: z.infer<typeof MeasureCheckSchema>,
+  ) {
+    return this.svc.setPublicCheck(orgId, measureId, body);
+  }
+
+  @RequirePermission('risks.edit', 'write')
   @Put('measures/:measureId')
   check(
     @Param('orgId', UuidPipe) orgId: string,

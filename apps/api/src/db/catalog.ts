@@ -79,10 +79,27 @@ export const MeasuresFile = z.strictObject({
 });
 export type MeasuresFile = z.infer<typeof MeasuresFile>;
 
+/** Medidas mínimas das entidades públicas relevantes (Anexo IV do QNRCS), por grupo (A acumula B). */
+export const PublicMeasuresFile = z.strictObject({
+  framework: code,
+  version: z.string().min(1).max(50),
+  measures: z.array(
+    z.strictObject({
+      group: z.enum(['A', 'B']),
+      code: z.string().min(1).max(30),
+      area: z.string().min(1),
+      measure: z.string().min(1),
+      verification: z.string().min(1),
+    }),
+  ),
+});
+export type PublicMeasuresFile = z.infer<typeof PublicMeasuresFile>;
+
 export interface Catalog {
   frameworks: FrameworkFile[];
   mappings: MappingFile[];
   measures: MeasuresFile[];
+  publicMeasures: PublicMeasuresFile[];
 }
 
 function readJsonDir<T>(dir: string, schema: z.ZodType<T>): T[] {
@@ -106,6 +123,7 @@ export function loadCatalog(dir = CATALOG_DIR): Catalog {
     frameworks: readJsonDir(join(dir, 'frameworks'), FrameworkFile),
     mappings: readJsonDir(join(dir, 'mappings'), MappingFile),
     measures: readJsonDir(join(dir, 'measures'), MeasuresFile),
+    publicMeasures: readJsonDir(join(dir, 'public-measures'), PublicMeasuresFile),
   };
   validateCatalog(catalog);
   return catalog;
@@ -169,6 +187,15 @@ export function validateCatalog(c: Catalog): void {
       seen.add(k);
     }
   }
+  for (const m of c.publicMeasures) {
+    if (!byCode.has(m.framework)) errors.push(`Medidas públicas: referencial inexistente ${m.framework}`);
+    const seen = new Set<string>();
+    for (const row of m.measures) {
+      const k = `${row.group}|${row.code}`;
+      if (seen.has(k)) errors.push(`Medidas públicas ${m.framework}: ${row.code} repetido no grupo ${row.group}`);
+      seen.add(k);
+    }
+  }
   if (errors.length) throw new Error(`Catálogo inválido:\n - ${errors.join('\n - ')}`);
 }
 
@@ -177,6 +204,7 @@ export interface ImportSummary {
   controls: number;
   mappings: number;
   measures: number;
+  publicMeasures: number;
 }
 
 /** Importa o catálogo. Deve correr numa transação com privilégios de escrita no catálogo (vciso_system). */
@@ -184,7 +212,7 @@ export async function importCatalog(
   db: ClientBase,
   catalog: Catalog = loadCatalog(),
 ): Promise<ImportSummary> {
-  const summary: ImportSummary = { frameworks: 0, controls: 0, mappings: 0, measures: 0 };
+  const summary: ImportSummary = { frameworks: 0, controls: 0, mappings: 0, measures: 0, publicMeasures: 0 };
   const controlIds = new Map<string, string>(); // "FW|CODE" -> id
 
   // O índice único parcial só admite um pivô: retira-se primeiro a marca a quem a perdeu.
@@ -303,6 +331,28 @@ export async function importCatalog(
        WHERE control_id IN (SELECT fc.id FROM framework_controls fc JOIN frameworks f ON f.id = fc.framework_id WHERE f.code = $1)
          AND NOT ((control_id::text || '|' || level) = ANY($2::text[]))`,
       [m.framework, keep],
+    );
+  }
+
+  for (const m of catalog.publicMeasures) {
+    const fwId = await db.query<{ id: string }>(`SELECT id FROM frameworks WHERE code = $1`, [m.framework]);
+    const frameworkId = fwId.rows[0]!.id;
+    const keep: string[] = [];
+    let sort = 0;
+    for (const row of m.measures) {
+      await db.query(
+        `INSERT INTO public_entity_measures (framework_id, grp, code, area, measure, verification, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (framework_id, grp, code) DO UPDATE SET area = EXCLUDED.area, measure = EXCLUDED.measure,
+           verification = EXCLUDED.verification, sort_order = EXCLUDED.sort_order`,
+        [frameworkId, row.group, row.code, row.area, row.measure, row.verification, sort++],
+      );
+      keep.push(`${row.group}|${row.code}`);
+      summary.publicMeasures++;
+    }
+    await db.query(
+      `DELETE FROM public_entity_measures WHERE framework_id = $1 AND NOT ((grp || '|' || code) = ANY($2::text[]))`,
+      [frameworkId, keep],
     );
   }
 

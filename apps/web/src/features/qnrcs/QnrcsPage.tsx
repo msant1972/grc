@@ -43,6 +43,32 @@ interface MeasureItem {
   status: CheckStatus;
   notes: string | null;
 }
+type PublicGroup = 'A' | 'B';
+interface PublicMeasure {
+  id: string;
+  group: PublicGroup;
+  code: string;
+  area: string;
+  measure: string;
+  verification: string;
+  status: CheckStatus;
+  notes: string | null;
+}
+interface PublicEntity {
+  group: PublicGroup | null;
+  preview: { group: PublicGroup; measures: number }[];
+  measures: PublicMeasure[];
+  summary: {
+    group: PublicGroup;
+    measures: number;
+    MET: number;
+    PARTIAL: number;
+    NOT_MET: number;
+    NOT_ASSESSED: number;
+    verifiedPct: number | null;
+  } | null;
+}
+
 interface QnrcsControl {
   code: string;
   title: string;
@@ -59,7 +85,9 @@ interface Overview {
     notifiedAt: string | null;
     reference: string | null;
     riskScore: number | null;
+    publicGroup: PublicGroup | null;
   };
+  publicEntity: PublicEntity | null;
   score?: number | null;
   objectives: {
     code: string;
@@ -123,6 +151,16 @@ export function QnrcsPage() {
         notice={d.notice}
         levels={d.levels}
         canManage={canManage}
+        onSaved={refresh}
+      />
+
+      <PublicEntityCard
+        key={`pub-${orgId}-${d.notice.publicGroup ?? ''}`}
+        orgId={orgId!}
+        data={d.publicEntity}
+        group={d.notice.publicGroup}
+        canManage={canManage}
+        canCheck={canCheck}
         onSaved={refresh}
       />
 
@@ -302,6 +340,101 @@ function NoticeCard({
   );
 }
 
+const GROUP_LABELS: Record<PublicGroup, string> = {
+  A: 'Grupo A (inclui as medidas do Grupo B)',
+  B: 'Grupo B',
+};
+
+/** Anexo IV: medidas mínimas das entidades públicas relevantes (Grupos A e B; o A acumula o B, art. 30.º, n.º 3). */
+function PublicEntityCard({
+  orgId,
+  data,
+  group,
+  canManage,
+  canCheck,
+  onSaved,
+}: {
+  orgId: string;
+  data: PublicEntity | null;
+  group: PublicGroup | null;
+  canManage: boolean;
+  canCheck: boolean;
+  onSaved: () => void;
+}) {
+  const [value, setValue] = useState<string>(group ?? '');
+  const save = useMutation({
+    mutationFn: () =>
+      orgApi(`/organizations/${orgId}`, { method: 'PATCH', body: { qnrcsPublicGroup: value || null } }),
+    onSuccess: onSaved,
+  });
+  const preview = data?.preview ?? [];
+  const s = data?.summary;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Entidade pública relevante — Anexo IV</CardTitle>
+      </CardHeader>
+      <CardBody className="space-y-4">
+        <p className="text-sm text-fg-secondary">
+          As entidades públicas relevantes aplicam as medidas do Anexo IV em vez das do Anexo III. O Grupo A
+          aplica também as medidas do Grupo B. A qualificação é declarada pela entidade.
+        </p>
+        <div className="flex flex-wrap items-end gap-3">
+          <Field label="Qualificação" htmlFor="qn-group">
+            <Select
+              id="qn-group"
+              disabled={!canManage}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            >
+              <option value="">Não aplicável</option>
+              {preview.map((p) => (
+                <option key={p.group} value={p.group}>
+                  {GROUP_LABELS[p.group]} — {p.measures} medidas
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {canManage && (
+            <Button onClick={() => save.mutate()} disabled={value === (group ?? '')} loading={save.isPending}>
+              Guardar
+            </Button>
+          )}
+          {save.isError && (
+            <ErrorText>{save.error instanceof ApiError ? save.error.message : 'Erro ao guardar'}</ErrorText>
+          )}
+        </div>
+        {s && data && (
+          <>
+            <div className="flex flex-wrap gap-2 text-sm">
+              <Badge tone="neutral">{s.measures} medidas</Badge>
+              <Badge tone="success">{s.MET} cumpridas</Badge>
+              <Badge tone="warning">{s.PARTIAL} parciais</Badge>
+              <Badge tone="critical">{s.NOT_MET} não cumpridas</Badge>
+              <Badge tone="neutral">{s.NOT_ASSESSED} por avaliar</Badge>
+            </div>
+            <ScoreBar score={s.verifiedPct} level={level5(s.verifiedPct)} />
+            <div className="space-y-3">
+              {data.measures.map((m) => (
+                <MeasureRow
+                  key={m.id}
+                  orgId={orgId}
+                  m={m}
+                  canCheck={canCheck}
+                  onSaved={onSaved}
+                  path={`public-measures/${m.id}`}
+                  badge={`${m.group} · ${m.code}`}
+                  title={m.area}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </CardBody>
+    </Card>
+  );
+}
+
 function ControlCard({
   orgId,
   control,
@@ -341,18 +474,24 @@ function MeasureRow({
   m,
   canCheck,
   onSaved,
+  path,
+  badge,
+  title,
 }: {
   orgId: string;
-  m: MeasureItem;
+  m: Pick<MeasureItem, 'id' | 'measure' | 'verification' | 'status' | 'notes'> & { level?: LevelCode };
   canCheck: boolean;
   onSaved: () => void;
+  path?: string;
+  badge?: string;
+  title?: string;
 }) {
   const [status, setStatus] = useState<CheckStatus>(m.status);
   const [notes, setNotes] = useState(m.notes ?? '');
   const dirty = status !== m.status || notes !== (m.notes ?? '');
   const save = useMutation({
     mutationFn: () =>
-      orgApi(`/organizations/${orgId}/qnrcs/measures/${m.id}`, {
+      orgApi(`/organizations/${orgId}/qnrcs/${path ?? `measures/${m.id}`}`, {
         method: 'PUT',
         body: { status, notes: notes.trim() || null },
       }),
@@ -361,7 +500,8 @@ function MeasureRow({
   return (
     <div className="rounded-md border border-border p-3 text-sm">
       <div className="mb-1 flex items-center gap-2">
-        <Badge tone="accent">{LEVEL_LABELS[m.level]}</Badge>
+        <Badge tone="accent">{badge ?? LEVEL_LABELS[m.level!]}</Badge>
+        {title && <span className="font-medium">{title}</span>}
         <Badge tone={CHECK_TONES[m.status]}>{CHECK_LABELS[m.status]}</Badge>
       </div>
       <p>{m.measure}</p>

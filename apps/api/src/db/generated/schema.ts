@@ -1,29 +1,131 @@
 // GERADO por `pnpm db:pull` a partir da base de dados — não editar à mão.
 import {
   pgTable,
-  uniqueIndex,
-  unique,
+  index,
+  foreignKey,
+  pgPolicy,
   check,
   uuid,
   varchar,
-  text,
-  boolean,
   integer,
-  timestamp,
-  bigint,
-  index,
-  foreignKey,
-  char,
-  inet,
-  pgPolicy,
   jsonb,
+  timestamp,
   numeric,
   date,
+  boolean,
+  uniqueIndex,
+  unique,
+  text,
+  bigint,
+  char,
+  inet,
   bigserial,
   primaryKey,
 } from 'drizzle-orm/pg-core';
 import { ltree, bytea } from '../custom-types';
 import { sql } from 'drizzle-orm';
+
+export const organizations = pgTable(
+  'organizations',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    parentId: uuid('parent_id'),
+    path: ltree('path').notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    taxId: varchar('tax_id', { length: 50 }),
+    orgType: varchar('org_type', { length: 30 }).notNull(),
+    nis2Classification: varchar('nis2_classification', { length: 30 }),
+    sector: varchar({ length: 100 }),
+    riskAppetiteThreshold: integer('risk_appetite_threshold').default(9).notNull(),
+    regulatoryProfile: varchar('regulatory_profile', { length: 10 }).default('PT').notNull(),
+    cyberOfficerUserId: uuid('cyber_officer_user_id'),
+    contactPoint: jsonb('contact_point'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    employees: integer(),
+    annualTurnoverEur: numeric('annual_turnover_eur', { precision: 15, scale: 2 }),
+    balanceSheetEur: numeric('balance_sheet_eur', { precision: 15, scale: 2 }),
+    vendorNotificationHours: integer('vendor_notification_hours').default(12).notNull(),
+    lossToleranceEur: numeric('loss_tolerance_eur', { precision: 15, scale: 2 }),
+    complianceTarget: numeric('compliance_target', { precision: 5, scale: 2 }).default('85').notNull(),
+    qnrcsLevel: varchar('qnrcs_level', { length: 20 }),
+    qnrcsLevelNotifiedAt: date('qnrcs_level_notified_at'),
+    qnrcsLevelReference: varchar('qnrcs_level_reference', { length: 255 }),
+    qnrcsRiskScore: integer('qnrcs_risk_score'),
+    doraEntityType: varchar('dora_entity_type', { length: 30 }),
+    doraSimplifiedFramework: boolean('dora_simplified_framework').default(false).notNull(),
+    qnrcsPublicGroup: varchar('qnrcs_public_group', { length: 1 }),
+  },
+  (table) => [
+    index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),
+    foreignKey({
+      columns: [table.cyberOfficerUserId],
+      foreignColumns: [users.id],
+      name: 'fk_org_cyber_officer',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+      name: 'organizations_parent_id_fkey',
+    }).onDelete('restrict'),
+    pgPolicy('org_delete', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['public'],
+      using: sql`(id = ANY (app_org_ids()))`,
+    }),
+    pgPolicy('org_update', { as: 'permissive', for: 'update', to: ['public'] }),
+    pgPolicy('org_insert', { as: 'permissive', for: 'insert', to: ['public'] }),
+    pgPolicy('org_select', { as: 'permissive', for: 'select', to: ['public'] }),
+    check('organizations_annual_turnover_eur_check', sql`annual_turnover_eur >= (0)::numeric`),
+    check('organizations_balance_sheet_eur_check', sql`balance_sheet_eur >= (0)::numeric`),
+    check(
+      'organizations_compliance_target_check',
+      sql`(compliance_target >= (0)::numeric) AND (compliance_target <= (100)::numeric)`,
+    ),
+    check(
+      'organizations_dora_entity_type_check',
+      sql`(dora_entity_type IS NULL) OR ((dora_entity_type)::text = ANY ((ARRAY['FINANCIAL_ENTITY'::character varying, 'ICT_THIRD_PARTY_PROVIDER'::character varying])::text[]))`,
+    ),
+    check('organizations_employees_check', sql`employees >= 0`),
+    check(
+      'organizations_loss_tolerance_eur_check',
+      sql`(loss_tolerance_eur IS NULL) OR (loss_tolerance_eur >= (0)::numeric)`,
+    ),
+    check(
+      'organizations_nis2_classification_check',
+      sql`(nis2_classification)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
+    ),
+    check(
+      'organizations_org_type_check',
+      sql`(org_type)::text = ANY ((ARRAY['HOLDING'::character varying, 'SUB_HOLDING'::character varying, 'SUBSIDIARY'::character varying, 'BUSINESS_UNIT'::character varying])::text[])`,
+    ),
+    check(
+      'organizations_qnrcs_level_check',
+      sql`(qnrcs_level IS NULL) OR ((qnrcs_level)::text = ANY ((ARRAY['BASICO'::character varying, 'SUBSTANCIAL'::character varying, 'ELEVADO'::character varying])::text[]))`,
+    ),
+    check(
+      'organizations_qnrcs_level_notice_check',
+      sql`(qnrcs_level IS NOT NULL) OR ((qnrcs_level_notified_at IS NULL) AND (qnrcs_level_reference IS NULL) AND (qnrcs_risk_score IS NULL))`,
+    ),
+    check(
+      'organizations_qnrcs_public_group_check',
+      sql`(qnrcs_public_group IS NULL) OR ((qnrcs_public_group)::text = ANY ((ARRAY['A'::character varying, 'B'::character varying])::text[]))`,
+    ),
+    check(
+      'organizations_qnrcs_risk_score_check',
+      sql`(qnrcs_risk_score IS NULL) OR ((qnrcs_risk_score >= 0) AND (qnrcs_risk_score <= 1200))`,
+    ),
+    check(
+      'organizations_regulatory_profile_check',
+      sql`(regulatory_profile)::text = ANY ((ARRAY['EU'::character varying, 'PT'::character varying])::text[])`,
+    ),
+    check(
+      'organizations_vendor_notification_hours_check',
+      sql`(vendor_notification_hours >= 1) AND (vendor_notification_hours <= 72)`,
+    ),
+  ],
+);
 
 export const users = pgTable(
   'users',
@@ -84,103 +186,6 @@ export const userSessions = pgTable(
       name: 'user_sessions_user_id_fkey',
     }).onDelete('cascade'),
     unique('user_sessions_refresh_token_hash_key').on(table.refreshTokenHash),
-  ],
-);
-
-export const organizations = pgTable(
-  'organizations',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    parentId: uuid('parent_id'),
-    path: ltree('path').notNull(),
-    name: varchar({ length: 255 }).notNull(),
-    taxId: varchar('tax_id', { length: 50 }),
-    orgType: varchar('org_type', { length: 30 }).notNull(),
-    nis2Classification: varchar('nis2_classification', { length: 30 }),
-    sector: varchar({ length: 100 }),
-    riskAppetiteThreshold: integer('risk_appetite_threshold').default(9).notNull(),
-    regulatoryProfile: varchar('regulatory_profile', { length: 10 }).default('PT').notNull(),
-    cyberOfficerUserId: uuid('cyber_officer_user_id'),
-    contactPoint: jsonb('contact_point'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-    employees: integer(),
-    annualTurnoverEur: numeric('annual_turnover_eur', { precision: 15, scale: 2 }),
-    balanceSheetEur: numeric('balance_sheet_eur', { precision: 15, scale: 2 }),
-    vendorNotificationHours: integer('vendor_notification_hours').default(12).notNull(),
-    lossToleranceEur: numeric('loss_tolerance_eur', { precision: 15, scale: 2 }),
-    complianceTarget: numeric('compliance_target', { precision: 5, scale: 2 }).default('85').notNull(),
-    qnrcsLevel: varchar('qnrcs_level', { length: 20 }),
-    qnrcsLevelNotifiedAt: date('qnrcs_level_notified_at'),
-    qnrcsLevelReference: varchar('qnrcs_level_reference', { length: 255 }),
-    qnrcsRiskScore: integer('qnrcs_risk_score'),
-    doraEntityType: varchar('dora_entity_type', { length: 30 }),
-    doraSimplifiedFramework: boolean('dora_simplified_framework').default(false).notNull(),
-  },
-  (table) => [
-    index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),
-    foreignKey({
-      columns: [table.cyberOfficerUserId],
-      foreignColumns: [users.id],
-      name: 'fk_org_cyber_officer',
-    }).onDelete('set null'),
-    foreignKey({
-      columns: [table.parentId],
-      foreignColumns: [table.id],
-      name: 'organizations_parent_id_fkey',
-    }).onDelete('restrict'),
-    pgPolicy('org_delete', {
-      as: 'permissive',
-      for: 'delete',
-      to: ['public'],
-      using: sql`(id = ANY (app_org_ids()))`,
-    }),
-    pgPolicy('org_update', { as: 'permissive', for: 'update', to: ['public'] }),
-    pgPolicy('org_insert', { as: 'permissive', for: 'insert', to: ['public'] }),
-    pgPolicy('org_select', { as: 'permissive', for: 'select', to: ['public'] }),
-    check('organizations_annual_turnover_eur_check', sql`annual_turnover_eur >= (0)::numeric`),
-    check('organizations_balance_sheet_eur_check', sql`balance_sheet_eur >= (0)::numeric`),
-    check(
-      'organizations_compliance_target_check',
-      sql`(compliance_target >= (0)::numeric) AND (compliance_target <= (100)::numeric)`,
-    ),
-    check(
-      'organizations_dora_entity_type_check',
-      sql`(dora_entity_type IS NULL) OR ((dora_entity_type)::text = ANY ((ARRAY['FINANCIAL_ENTITY'::character varying, 'ICT_THIRD_PARTY_PROVIDER'::character varying])::text[]))`,
-    ),
-    check('organizations_employees_check', sql`employees >= 0`),
-    check(
-      'organizations_loss_tolerance_eur_check',
-      sql`(loss_tolerance_eur IS NULL) OR (loss_tolerance_eur >= (0)::numeric)`,
-    ),
-    check(
-      'organizations_nis2_classification_check',
-      sql`(nis2_classification)::text = ANY ((ARRAY['ESSENTIAL'::character varying, 'IMPORTANT'::character varying, 'OUT_OF_SCOPE'::character varying])::text[])`,
-    ),
-    check(
-      'organizations_org_type_check',
-      sql`(org_type)::text = ANY ((ARRAY['HOLDING'::character varying, 'SUB_HOLDING'::character varying, 'SUBSIDIARY'::character varying, 'BUSINESS_UNIT'::character varying])::text[])`,
-    ),
-    check(
-      'organizations_qnrcs_level_check',
-      sql`(qnrcs_level IS NULL) OR ((qnrcs_level)::text = ANY ((ARRAY['BASICO'::character varying, 'SUBSTANCIAL'::character varying, 'ELEVADO'::character varying])::text[]))`,
-    ),
-    check(
-      'organizations_qnrcs_level_notice_check',
-      sql`(qnrcs_level IS NOT NULL) OR ((qnrcs_level_notified_at IS NULL) AND (qnrcs_level_reference IS NULL) AND (qnrcs_risk_score IS NULL))`,
-    ),
-    check(
-      'organizations_qnrcs_risk_score_check',
-      sql`(qnrcs_risk_score IS NULL) OR ((qnrcs_risk_score >= 0) AND (qnrcs_risk_score <= 1200))`,
-    ),
-    check(
-      'organizations_regulatory_profile_check',
-      sql`(regulatory_profile)::text = ANY ((ARRAY['EU'::character varying, 'PT'::character varying])::text[])`,
-    ),
-    check(
-      'organizations_vendor_notification_hours_check',
-      sql`(vendor_notification_hours >= 1) AND (vendor_notification_hours <= 72)`,
-    ),
   ],
 );
 
@@ -2963,6 +2968,32 @@ export const vendors = pgTable(
   ],
 );
 
+export const publicEntityMeasures = pgTable(
+  'public_entity_measures',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    frameworkId: uuid('framework_id').notNull(),
+    grp: varchar({ length: 1 }).notNull(),
+    code: varchar({ length: 30 }).notNull(),
+    area: text().notNull(),
+    measure: text().notNull(),
+    verification: text().notNull(),
+    sortOrder: integer('sort_order').default(0).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.frameworkId],
+      foreignColumns: [frameworks.id],
+      name: 'public_entity_measures_framework_id_fkey',
+    }).onDelete('cascade'),
+    unique('public_entity_measures_framework_id_grp_code_key').on(table.code, table.frameworkId, table.grp),
+    check(
+      'public_entity_measures_grp_check',
+      sql`(grp)::text = ANY ((ARRAY['A'::character varying, 'B'::character varying])::text[])`,
+    ),
+  ],
+);
+
 export const vendorSubcontractors = pgTable(
   'vendor_subcontractors',
   {
@@ -3298,6 +3329,50 @@ export const organizationMeasureChecks = pgTable(
     }),
     check(
       'organization_measure_checks_status_check',
+      sql`(status)::text = ANY ((ARRAY['NOT_ASSESSED'::character varying, 'MET'::character varying, 'PARTIAL'::character varying, 'NOT_MET'::character varying])::text[])`,
+    ),
+  ],
+);
+
+export const organizationPublicMeasureChecks = pgTable(
+  'organization_public_measure_checks',
+  {
+    organizationId: uuid('organization_id').notNull(),
+    measureId: uuid('measure_id').notNull(),
+    status: varchar({ length: 20 }).default('NOT_ASSESSED').notNull(),
+    notes: text(),
+    assessedBy: uuid('assessed_by'),
+    assessedAt: timestamp('assessed_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.assessedBy],
+      foreignColumns: [users.id],
+      name: 'organization_public_measure_checks_assessed_by_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.measureId],
+      foreignColumns: [publicEntityMeasures.id],
+      name: 'organization_public_measure_checks_measure_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'organization_public_measure_checks_organization_id_fkey',
+    }).onDelete('cascade'),
+    primaryKey({
+      columns: [table.measureId, table.organizationId],
+      name: 'organization_public_measure_checks_pkey',
+    }),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'organization_public_measure_checks_status_check',
       sql`(status)::text = ANY ((ARRAY['NOT_ASSESSED'::character varying, 'MET'::character varying, 'PARTIAL'::character varying, 'NOT_MET'::character varying])::text[])`,
     ),
   ],

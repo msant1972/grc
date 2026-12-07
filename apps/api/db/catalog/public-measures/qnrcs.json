@@ -1,0 +1,286 @@
+{
+ "framework": "QNRCS",
+ "version": "Reg. 756/2026 — Anexo IV",
+ "measures": [
+  {
+   "group": "B",
+   "code": "O.CRI",
+   "area": "Identificação de ponto de contacto para resposta a incidentes",
+   "measure": "A entidade deve identificar um ponto de contacto para a resposta a incidentes. A pessoa identificada deve ser capaz de responder a eventuais solicitações externas, e, caso seja necessário, ter disponibilidade para contactos de emergência fora do horário de expediente.",
+   "verification": "Evidência documental sobre o ponto de contacto."
+  },
+  {
+   "group": "B",
+   "code": "O.IAC",
+   "area": "Inventariação dos ativos críticos",
+   "measure": "A entidade deve inventariar os seus ativos críticos para a execução da sua atividade principal, deve ainda identificar as dependências entre os ativos críticos. A entidade deve atualizar o inventário de ativos críticos regularmente.",
+   "verification": "Inventário atualizado dos ativos críticos."
+  },
+  {
+   "group": "B",
+   "code": "O.GAP",
+   "area": "Gestão de acessos e permissões",
+   "measure": "A entidade deve assegurar que os novos acessos, alteração e revogação dos mesmos são acompanhados por um pedido/aprovação.",
+   "verification": "Evidência da gestão dos pedidos e respetivas aprovações."
+  },
+  {
+   "group": "B",
+   "code": "O.GEC",
+   "area": "Gestão de equipamentos computacionais",
+   "measure": "A entidade deve documentar e atualizar a atribuição e recolha dos equipamentos computacionais.",
+   "verification": "Registo documentado da atribuição e recolha de equipamentos computacionais."
+  },
+  {
+   "group": "B",
+   "code": "O.PSF",
+   "area": "Política de Segurança de fornecedores",
+   "measure": "A entidade deve inventariar os fornecedores com acesso a sistemas de informação e obter contactos para notificação de incidentes de cibersegurança.",
+   "verification": "Evidência documental da lista de fornecedores."
+  },
+  {
+   "group": "B",
+   "code": "T.GPT",
+   "area": "Gestão de Sistemas, Aplicações e Postos de Trabalho",
+   "measure": "A entidade deve garantir que são aplicados controlos de segurança nos sistemas, aplicações e postos de trabalho.",
+   "verification": "Evidência técnica da implementação de controlos de segurança nos sistemas, aplicações e postos de trabalho."
+  },
+  {
+   "group": "B",
+   "code": "T.PPT",
+   "area": "Proteção de postos de trabalho",
+   "measure": "A entidade deve garantir que se encontra instalado um antivírus nos seus postos de trabalho e servidores.",
+   "verification": "Evidência técnica da implementação de antivírus nos postos de trabalho e servidores."
+  },
+  {
+   "group": "B",
+   "code": "T.AR",
+   "area": "Acesso remoto à entidade",
+   "measure": "A entidade deve garantir que o acesso remoto é efetuado via mecanismo de acesso seguro (e.g. VPN, VDI) e autorizado através de um segundo fator de autenticação (MFA).",
+   "verification": "Evidência técnica da implementação de mecanismo de acesso seguro para acessos remotos e que requeira segundo fator de autenticação."
+  },
+  {
+   "group": "B",
+   "code": "T.PAS",
+   "area": "Perfil de Administração Segregado",
+   "measure": "A entidade deve garantir a disponibilização de diferentes utilizadores dependendo da necessidade de acesso aplicacional ou de administração.",
+   "verification": "Evidência documentada da segregação das contas de utilizadores das contas de perfil de administração."
+  },
+  {
+   "group": "B",
+   "code": "T.AS",
+   "area": "Atualizações de segurança",
+   "measure": "A entidade deve garantir atempadamente a aplicação de todas atualizações de segurança de acordo com as recomendações dos fabricantes nos sistemas operativos e componentes de software nos seus postos de trabalho e servidores de suporte.",
+   "verification": "Registo documentado de atualização dos sistemas operativos e componentes de software."
+  },
+  {
+   "group": "B",
+   "code": "T.PEW",
+   "area": "Proteção Correio Eletrónico e Serviços Web",
+   "measure": "A entidade deve garantir que aplica as melhores práticas a nível de segurança de correio eletrónico e páginas de Internet.",
+   "verification": "Evidência técnica da implementação de mecanismos de segurança para autenticação do correio eletrónico e utilização de protocolos seguros e certificados digitais nas páginas de Internet."
+  },
+  {
+   "group": "B",
+   "code": "T.CS",
+   "area": "Cópias de segurança",
+   "measure": "A entidade deve efetuar cópias de segurança e garantir que estas podem ser utilizadas, caso seja necessário.",
+   "verification": "Evidência técnica da execução de cópias de segurança."
+  },
+  {
+   "group": "B",
+   "code": "T.RAR",
+   "area": "Recolha e armazenamento de registos",
+   "measure": "A entidade deve garantir a ativação dos registos definidos por defeito em sistemas operativos, aplicações e outros dispositivos.",
+   "verification": "Evidência técnica da ativação dos registos por defeito em sistemas operativos, aplicações e outros dispositivos."
+  },
+  {
+   "group": "B",
+   "code": "T.PPL",
+   "area": "Proteção perimetral da infraestrutura lógica",
+   "measure": "A entidade deve garantir a proteção perimetral de infraestrutura.",
+   "verification": "Evidência técnica da implementação das medidas de segurança lógica ao nível dos equipamentos."
+  },
+  {
+   "group": "B",
+   "code": "T.PPF",
+   "area": "Proteção perimetral da infraestrutura física",
+   "measure": "A entidade deve garantir a proteção física dos componentes da infraestrutura que alojam infraestrutura crítica (e.g. Centro de Processamento de Dados).",
+   "verification": "Evidência técnica da implementação das medidas de segurança física ao nível dos espaços afetos à infraestrutura crítica."
+  },
+  {
+   "group": "B",
+   "code": "T.MA",
+   "area": "Mecanismos de autenticação",
+   "measure": "A entidade deve implementar uma Política para garantir uma robustez adequada em relação à complexidade das suas palavras passe.",
+   "verification": "Evidência da implementação operacional da Política de complexidade de palavras passe nas plataformas tecnológicas."
+  },
+  {
+   "group": "B",
+   "code": "H.PF",
+   "area": "Sensibilização e Formação",
+   "measure": "A entidade deve estabelecer ações de sensibilização e/ou formação em cibersegurança.",
+   "verification": "Registo documentado das ações de sensibilização e/ou formação."
+  },
+  {
+   "group": "B",
+   "code": "H.FIC",
+   "area": "Fontes de informação e canais de comunicação",
+   "measure": "A entidade deve garantir que existe consulta regular de fontes de informação e o acesso a canais de comunicação fidedignos quanto a ameaças de cibersegurança.",
+   "verification": "Evidências dos canais de pesquisa e disseminação de informação sobre ameaças de cibersegurança."
+  },
+  {
+   "group": "A",
+   "code": "O.PSI",
+   "area": "Política de Cibersegurança",
+   "measure": "A entidade deve definir uma Política de Cibersegurança que determine o compromisso da entidade para com a cibersegurança.",
+   "verification": "Política de Cibersegurança aprovada e implementada."
+  },
+  {
+   "group": "A",
+   "code": "O.IAC",
+   "area": "Inventariação dos ativos",
+   "measure": "A entidade deve inventariar todos os seus ativos e identificar as dependências entre os mesmos. A entidade deve atualizar o inventário regularmente.",
+   "verification": "Inventário completo e atualizado dos ativos."
+  },
+  {
+   "group": "A",
+   "code": "O.PAP",
+   "area": "Política de acessos e permissões",
+   "measure": "A entidade deve definir e implementar uma Política de Gestão de Acessos e Permissões.",
+   "verification": "Política de Gestão de Acessos e Permissões aprovada e implementada."
+  },
+  {
+   "group": "A",
+   "code": "O.GEC",
+   "area": "Gestão de equipamentos computacionais",
+   "measure": "A entidade deve garantir a segregação de dispositivos móveis/eletrónicos pessoais dos dispositivos corporativos.",
+   "verification": "Evidência técnica da segregação de redes."
+  },
+  {
+   "group": "A",
+   "code": "O.PUA",
+   "area": "Política(s) de utilização aceitável",
+   "measure": "A entidade deve definir e disponibilizar junto de todos o pessoal a Política de Utilização Aceitável, que seja abrangente para toda a entidade e que defina as regras para a utilização segura e responsável dos seus ativos. Esta Política deve incluir requisitos de segurança para a proteção da confidencialidade e integridade dos ficheiros em circulação entre entidades.",
+   "verification": "Política de Utilização Aceitável aprovada e implementada."
+  },
+  {
+   "group": "A",
+   "code": "O.PP",
+   "area": "Política de palavra-passe",
+   "measure": "A entidade deve definir uma Política para Gestão das suas palavras-passe.",
+   "verification": "Política de Palavra-passe aprovada e implementada."
+  },
+  {
+   "group": "A",
+   "code": "O.PCF",
+   "area": "Processo de Classificação da Informação",
+   "measure": "A entidade deve definir um processo de classificação da informação, que permita identificar os critérios/ níveis de sensibilidade relativamente aos seus dados.",
+   "verification": "Registo documentado da classificação da informação."
+  },
+  {
+   "group": "A",
+   "code": "O.GMO",
+   "area": "Gestão da mudança organizacional",
+   "measure": "A entidade deve definir e implementar procedimentos de atualização ao nível das TIC, aquando da entrada, alteração e saída de pessoal, e sincronizá-las com a área de recursos humanos.",
+   "verification": "Registo documentado dos procedimentos quanto a ações a executar quando existe a saída ou mudança de funções de pessoal."
+  },
+  {
+   "group": "A",
+   "code": "O.ID",
+   "area": "Identificação de funções ou atividades críticas",
+   "measure": "A entidade deve identificar as funções ou atividades críticas e as dependências existentes das TIC.",
+   "verification": "Registo documentado da identificação de funções ou atividades críticas, dos ativos que as suportam e da relação e/ou dependência que entre eles se estabelece."
+  },
+  {
+   "group": "A",
+   "code": "O.PSF",
+   "area": "Política de Segurança de fornecedores",
+   "measure": "A entidade deve definir e implementar uma Política de Segurança de Fornecedores que determine os mecanismos de avaliação de risco da cadeia de abastecimento e os critérios de aceitação.",
+   "verification": "Política de Segurança de Fornecedores aprovada e implementada."
+  },
+  {
+   "group": "A",
+   "code": "T.PPT",
+   "area": "Proteção de postos de trabalho",
+   "measure": "A entidade deve implementar mecanismos de controlo de acesso dos postos de trabalho, assim como cópias de segurança da respetiva informação.",
+   "verification": "Evidência técnica da implementação de controlo de acesso dos postos de trabalho. Evidência técnica da execução de cópias de segurança."
+  },
+  {
+   "group": "A",
+   "code": "T.PPT-2",
+   "area": "Perfil de trabalho nos dispositivos móveis",
+   "measure": "A entidade deve garantir que a informação corporativa apenas é acedida através de um perfil de trabalho nos dispositivos móveis.",
+   "verification": "Evidência técnica da configuração do perfil de trabalho para acesso a aplicações corporativas."
+  },
+  {
+   "group": "A",
+   "code": "T.GP",
+   "area": "Gestão de palavras-passe",
+   "measure": "A entidade deve garantir que as palavras-passe para acessos privilegiados se encontram armazenadas através de uma solução para a gestão de palavras-passe.",
+   "verification": "Evidência técnica da implementação de uma solução para a gestão das palavras-passe para acessos privilegiados."
+  },
+  {
+   "group": "A",
+   "code": "T.PAD",
+   "area": "Privilégios de acesso diferenciados",
+   "measure": "A entidade deve garantir que os acessos e permissões são concedidos de acordo com o princípio da necessidade de conhecer e com o princípio do menor privilégio, e em conformidade com a Política de Gestão de Acessos e Permissões.",
+   "verification": "Registo documentado da identificação de acessos a sistemas e aplicações por perfil funcional, em conformidade com a Política de Gestão de Acessos e Permissões."
+  },
+  {
+   "group": "A",
+   "code": "T.AS",
+   "area": "Atualizações de segurança",
+   "measure": "A entidade deve garantir a aplicação atempada de todas atualizações de segurança de acordo com as recomendações dos fabricantes nos seus dispositivos de hardware.",
+   "verification": "Registo documentado da atualização dos equipamentos hardware."
+  },
+  {
+   "group": "A",
+   "code": "T.AM",
+   "area": "Autenticação multifator",
+   "measure": "A entidade deve ativar a autenticação multifator nas suas aplicações críticas.",
+   "verification": "Evidência técnica da implementação de autenticação multifator em aplicações críticas."
+  },
+  {
+   "group": "A",
+   "code": "T.PEW",
+   "area": "Proteção Correio Eletrónico e Serviços Web",
+   "measure": "A entidade deve garantir que são aplicadas as melhores práticas a nível de segurança de correio eletrónico e páginas de Internet.",
+   "verification": "Evidência técnica da implementação de mecanismos de segurança para autenticação e validação do correio eletrónico e utilização de protocolos seguros, certificados digitais e configuração dos cabeçalhos de segurança nas páginas de Internet."
+  },
+  {
+   "group": "A",
+   "code": "T.CS",
+   "area": "Cópias de segurança",
+   "measure": "A entidade deve segregar o armazenamento das cópias de segurança do ambiente protegido.",
+   "verification": "Evidência técnica da segregação do armazenamento das cópias de segurança."
+  },
+  {
+   "group": "A",
+   "code": "T.RAR",
+   "area": "Recolha e armazenamento de registos",
+   "measure": "A entidade deve garantir a salvaguarda dos logs dos sistemas operativos, aplicações e outros dispositivos.",
+   "verification": "Evidência técnica da recolha de logs."
+  },
+  {
+   "group": "A",
+   "code": "T.SC",
+   "area": "Securização (hardening) de configurações",
+   "measure": "A entidade deve garantir que são implementadas práticas de segurança ao nível do posto de trabalho, das configurações do sistema operativo e principais aplicações utilizadas.",
+   "verification": "Evidência técnica da implementação das melhores práticas de segurança."
+  },
+  {
+   "group": "A",
+   "code": "H.EC",
+   "area": "Realização de exercícios de phishing",
+   "measure": "A entidade deve garantir a realização periódica de exercícios de phishing, que permitam avaliar o grau de preparação do seu pessoal.",
+   "verification": "Registo documentado dos resultados dos exercícios realizados, assim como as conclusões e iniciativas com base nesses resultados."
+  },
+  {
+   "group": "A",
+   "code": "H.PF",
+   "area": "Plano de formação",
+   "measure": "A entidade deve estabelecer um plano de ações de formação em cibersegurança, bem como definir os processos e procedimentos necessários para garantir a sua correta implementação.",
+   "verification": "Registo documentado da definição dos planos e ações de formação."
+  }
+ ]
+}

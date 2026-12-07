@@ -23,6 +23,8 @@ export const UpdateOrgSchema = z
     qnrcsLevelNotifiedAt: z.iso.date().nullable(),
     qnrcsLevelReference: z.string().trim().max(255).nullable(),
     qnrcsRiskScore: z.number().int().min(0).max(1200).nullable(),
+    // QNRCS Anexo IV: qualificação como entidade pública relevante (Grupo A acumula as medidas do Grupo B).
+    qnrcsPublicGroup: z.enum(['A', 'B']).nullable(),
     // DORA: declaração manual do tipo de entidade.
     doraEntityType: z.enum(['FINANCIAL_ENTITY', 'ICT_THIRD_PARTY_PROVIDER']).nullable(),
     doraSimplifiedFramework: z.boolean(),

@@ -1,7 +1,13 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
 import { ROOT_DB } from '../../db/db.module';
-import { controlMappings, frameworkControlMeasures, frameworkControls, frameworks } from '../../db/generated/schema';
+import {
+  controlMappings,
+  frameworkControlMeasures,
+  publicEntityMeasures,
+  frameworkControls,
+  frameworks,
+} from '../../db/generated/schema';
 import type { Db } from '../../db/types';
 import type { CatalogControl, CatalogFramework, MappingStrength } from './scoring';
 
@@ -12,6 +18,15 @@ export const LEVEL_ORDER: readonly Level[] = ['BASICO', 'SUBSTANCIAL', 'ELEVADO'
 export interface ControlMeasure {
   id: string;
   level: Level;
+  measure: string;
+  verification: string;
+}
+
+export interface PublicMeasure {
+  id: string;
+  group: 'A' | 'B';
+  code: string;
+  area: string;
   measure: string;
   verification: string;
 }
@@ -27,6 +42,7 @@ export class CatalogService {
     byCode: Map<string, CatalogFramework>;
     byId: Map<string, CatalogControl & { frameworkCode: string }>;
     measures: Map<string, ControlMeasure[]>;
+    publicMeasures: PublicMeasure[];
   } | null = null;
   private loading: Promise<NonNullable<CatalogService['cache']>> | null = null;
 
@@ -59,6 +75,11 @@ export class CatalogService {
 
   async allMeasures(): Promise<Map<string, ControlMeasure[]>> {
     return (await this.load()).measures;
+  }
+
+  /** Medidas do Anexo IV (entidades públicas relevantes), por ordem do anexo. */
+  async publicMeasures(): Promise<PublicMeasure[]> {
+    return (await this.load()).publicMeasures;
   }
 
   invalidate() {
@@ -148,6 +169,18 @@ export class CatalogService {
     }
     for (const list of measures.values())
       list.sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level));
-    return { at: Date.now(), byCode, byId, measures };
+    const pub = await this.db
+      .select()
+      .from(publicEntityMeasures)
+      .orderBy(asc(publicEntityMeasures.sortOrder));
+    const publicMeasures: PublicMeasure[] = pub.map((m) => ({
+      id: m.id,
+      group: m.grp as 'A' | 'B',
+      code: m.code,
+      area: m.area,
+      measure: m.measure,
+      verification: m.verification,
+    }));
+    return { at: Date.now(), byCode, byId, measures, publicMeasures };
   }
 }

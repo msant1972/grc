@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
-import { organizationMeasureChecks, organizations } from '../../db/generated/schema';
+import { organizationMeasureChecks, organizationPublicMeasureChecks, organizations } from '../../db/generated/schema';
 import { CatalogService, LEVEL_ORDER, type Level } from '../frameworks/catalog.service';
 import { FrameworksService } from '../frameworks/frameworks.service';
 import { can } from '../rbac/permissions';
@@ -48,15 +48,17 @@ export class QnrcsService {
         notifiedAt: organizations.qnrcsLevelNotifiedAt,
         reference: organizations.qnrcsLevelReference,
         riskScore: organizations.qnrcsRiskScore,
+        publicGroup: organizations.qnrcsPublicGroup,
       })
       .from(organizations)
       .where(eq(organizations.id, orgId));
     if (!org) throw new NotFoundException('Entidade não encontrada');
     const level = (org.level as Level | null) ?? null;
-    const notice = { level, notifiedAt: org.notifiedAt, reference: org.reference, riskScore: org.riskScore };
+    const notice = { level, notifiedAt: org.notifiedAt, reference: org.reference, riskScore: org.riskScore, publicGroup: (org.publicGroup as 'A' | 'B' | null) ?? null };
 
     const scope = await this.frameworks.scopeRow(orgId, 'QNRCS');
-    if (!scope) return { active: false, notice, objectives: [], controls: [], summary: null, levels: [] };
+    if (!scope)
+      return { active: false, notice, objectives: [], controls: [], summary: null, levels: [], publicEntity: null };
 
     const comp = await this.frameworks.compliance(orgId, 'QNRCS');
     const measures = await this.catalog.allMeasures();
@@ -139,6 +141,8 @@ export class QnrcsService {
       return { code: o.code, name: o.name, score: avg(categories.map((c) => c.score)), categories };
     });
 
+    const publicEntity = await this.publicEntity(orgId, notice.publicGroup);
+
     const total = counts.MET + counts.PARTIAL + counts.NOT_MET + counts.NOT_ASSESSED;
     const verified = counts.MET * CHECK_SCORE.MET + counts.PARTIAL * CHECK_SCORE.PARTIAL;
     return {
@@ -148,6 +152,7 @@ export class QnrcsService {
       objectives,
       controls,
       levels,
+      publicEntity,
       summary: level
         ? {
             level,
@@ -158,6 +163,78 @@ export class QnrcsService {
           }
         : null,
     };
+  }
+
+  /** Anexo IV: o Grupo A aplica também as medidas do Grupo B (art. 30.º, n.º 3). */
+  private async publicEntity(orgId: string, group: 'A' | 'B' | null) {
+    const all = await this.catalog.publicMeasures();
+    const preview = (['B', 'A'] as const).map((g) => ({
+      group: g,
+      measures: all.filter((m) => g === 'A' || m.group === 'B').length,
+    }));
+    if (!group) return { group: null, preview, measures: [], summary: null };
+    const rows = await this.ctx.db
+      .select()
+      .from(organizationPublicMeasureChecks)
+      .where(eq(organizationPublicMeasureChecks.organizationId, orgId));
+    const checks = new Map(rows.map((c) => [c.measureId, c]));
+    const counts: Record<CheckStatus, number> = { MET: 0, PARTIAL: 0, NOT_MET: 0, NOT_ASSESSED: 0 };
+    const measures = all
+      .filter((m) => group === 'A' || m.group === 'B')
+      .map((m) => {
+        const c = checks.get(m.id);
+        const status = (c?.status as CheckStatus | undefined) ?? 'NOT_ASSESSED';
+        counts[status]++;
+        return { ...m, status, notes: c?.notes ?? null, assessedAt: c?.assessedAt ?? null };
+      });
+    const total = measures.length;
+    const verified = counts.MET * CHECK_SCORE.MET + counts.PARTIAL * CHECK_SCORE.PARTIAL;
+    return {
+      group,
+      preview,
+      measures,
+      summary: { group, measures: total, ...counts, verifiedPct: total ? round((verified / total) * 100) : null },
+    };
+  }
+
+  async setPublicCheck(orgId: string, measureId: string, input: z.infer<typeof MeasureCheckSchema>) {
+    if (!can(this.ctx.tenant.roles, 'risks.edit', 'write'))
+      throw new ForbiddenException('Sem permissão para esta ação');
+    const [org] = await this.ctx.db
+      .select({ group: organizations.qnrcsPublicGroup })
+      .from(organizations)
+      .where(eq(organizations.id, orgId));
+    if (!org?.group) throw new NotFoundException('A entidade não está qualificada como entidade pública relevante');
+    const measure = (await this.catalog.publicMeasures()).find((m) => m.id === measureId);
+    // O Grupo B só avalia as medidas do Grupo B.
+    if (!measure || (org.group === 'B' && measure.group === 'A')) throw new NotFoundException('Medida desconhecida');
+    const [before] = await this.ctx.db
+      .select()
+      .from(organizationPublicMeasureChecks)
+      .where(
+        sql`${organizationPublicMeasureChecks.organizationId} = ${orgId} and ${organizationPublicMeasureChecks.measureId} = ${measureId}`,
+      );
+    const set = {
+      status: input.status,
+      notes: input.notes ?? null,
+      assessedBy: this.ctx.user.id,
+      assessedAt: sql`now()` as unknown as string,
+    };
+    await this.ctx.db
+      .insert(organizationPublicMeasureChecks)
+      .values({ organizationId: orgId, measureId, ...set })
+      .onConflictDoUpdate({
+        target: [organizationPublicMeasureChecks.organizationId, organizationPublicMeasureChecks.measureId],
+        set,
+      });
+    await this.audit.record({
+      action: 'QNRCS_PUBLIC_MEASURE_CHECKED',
+      entityType: 'organization_public_measure_checks',
+      entityId: measureId,
+      before: before ? { status: before.status, notes: before.notes } : undefined,
+      after: { status: input.status, notes: input.notes ?? null },
+    });
+    return { measureId, status: input.status, notes: input.notes ?? null };
   }
 
   async setCheck(orgId: string, measureId: string, input: z.infer<typeof MeasureCheckSchema>) {

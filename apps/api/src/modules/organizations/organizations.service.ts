@@ -33,6 +33,7 @@ export const ORG_COLUMNS = {
   qnrcsLevelNotifiedAt: organizations.qnrcsLevelNotifiedAt,
   qnrcsLevelReference: organizations.qnrcsLevelReference,
   qnrcsRiskScore: organizations.qnrcsRiskScore,
+  qnrcsPublicGroup: organizations.qnrcsPublicGroup,
   doraEntityType: organizations.doraEntityType,
   doraSimplifiedFramework: organizations.doraSimplifiedFramework,
   createdAt: organizations.createdAt,
@@ -52,6 +53,7 @@ export interface OrgInput {
   qnrcsLevelNotifiedAt?: string | null;
   qnrcsLevelReference?: string | null;
   qnrcsRiskScore?: number | null;
+  qnrcsPublicGroup?: 'A' | 'B' | null;
   doraEntityType?: 'FINANCIAL_ENTITY' | 'ICT_THIRD_PARTY_PROVIDER' | null;
   doraSimplifiedFramework?: boolean;
 }
@@ -162,11 +164,12 @@ export class OrganizationsService {
       if (input.qnrcsLevelReference !== undefined) patch.qnrcsLevelReference = input.qnrcsLevelReference;
       if (input.qnrcsRiskScore !== undefined) patch.qnrcsRiskScore = input.qnrcsRiskScore;
     }
+    if (input.qnrcsPublicGroup !== undefined) patch.qnrcsPublicGroup = input.qnrcsPublicGroup;
     if (input.doraEntityType !== undefined) patch.doraEntityType = input.doraEntityType;
     if (input.doraSimplifiedFramework !== undefined) patch.doraSimplifiedFramework = input.doraSimplifiedFramework;
     await this.ctx.db.update(organizations).set(patch).where(eq(organizations.id, orgId));
     // O nível QNRCS comunicado pelo CNCS e a declaração DORA ativam o referencial correspondente (âmbito manual, sem inferência).
-    if (input.qnrcsLevel) await this.frameworks.ensureActive(orgId, 'QNRCS');
+    if (input.qnrcsLevel || input.qnrcsPublicGroup) await this.frameworks.ensureActive(orgId, 'QNRCS');
     if (input.doraEntityType) await this.frameworks.ensureActive(orgId, 'DORA');
     const after = await this.get(orgId);
     await this.audit.record({

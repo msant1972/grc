@@ -635,7 +635,7 @@ ambos está transcrito em `docs/qnrcs.md` e `docs/dora.md` (transcrições de tr
 - Confirmar os prazos DORA contra o Reg. Delegado (UE) 2025/301 e o destinatário por tipo de entidade (BdP, ASF, CMVM).
 - Obter o texto do Regime Jurídico da Cibersegurança (DL n.º 125/2025) para o relatório anual (art. 30.º), o
   responsável de cibersegurança (art. 31.º) e a análise do risco residual (art. 29.º).
-- Anexo IV do QNRCS (entidades públicas relevantes, Grupos A e B): não implementado.
+- Anexo IV do QNRCS (entidades públicas relevantes, Grupos A e B): implementado (migração 0016). A qualificação A/B é declarada em `organizations.qnrcs_public_group`; o catálogo (`db/catalog/public-measures/qnrcs.json`, 18 medidas B e 40 no A, que acumula o B) fica em `public_entity_measures` e a verificação por entidade em `organization_public_measure_checks` (RLS). As linhas do anexo que juntam duas medidas (T.MA/H-PF no B, H.EC/H-PF no A) foram separadas e a segunda `T.PPT` do Grupo A tem o código `T.PPT-2`. Não há mapeamento destas medidas para a ISO 27001 nem ligação a controlos.
 - Validação dos mapeamentos QNRCS/DORA → ISO 27001 por um especialista.
 
 ## Pontos em aberto

@@ -13,7 +13,7 @@ async function main() {
     const s = await importCatalog(db);
     await db.query('COMMIT');
     console.log(
-      `[catalog] ${s.frameworks} referenciais, ${s.controls} requisitos, ${s.mappings} mapeamentos, ${s.measures} medidas`,
+      `[catalog] ${s.frameworks} referenciais, ${s.controls} requisitos, ${s.mappings} mapeamentos, ${s.measures} medidas, ${s.publicMeasures} medidas públicas`,
     );
   } catch (err) {
     await db.query('ROLLBACK');

@@ -1,8 +1,8 @@
 import { relations } from 'drizzle-orm/relations';
 import {
-  userSessions,
   users,
   organizations,
+  userSessions,
   maturityAssessments,
   frameworks,
   frameworkControls,
@@ -51,6 +51,7 @@ import {
   riskQuantifications,
   notifications,
   frameworkControlMeasures,
+  publicEntityMeasures,
   vendorSubcontractors,
   resilienceTests,
   controlEvidences,
@@ -59,26 +60,80 @@ import {
   processingActivityVendors,
   controlMappings,
   organizationMeasureChecks,
+  organizationPublicMeasureChecks,
 } from './schema';
 
-export const userSessionsRelations = relations(userSessions, ({ one, many }) => ({
-  userSession: one(userSessions, {
-    fields: [userSessions.replacedBy],
-    references: [userSessions.id],
-    relationName: 'userSessions_replacedBy_userSessions_id',
-  }),
-  userSessions: many(userSessions, {
-    relationName: 'userSessions_replacedBy_userSessions_id',
-  }),
+export const organizationsRelations = relations(organizations, ({ one, many }) => ({
   user: one(users, {
-    fields: [userSessions.userId],
+    fields: [organizations.cyberOfficerUserId],
     references: [users.id],
   }),
+  organization: one(organizations, {
+    fields: [organizations.parentId],
+    references: [organizations.id],
+    relationName: 'organizations_parentId_organizations_id',
+  }),
+  organizations: many(organizations, {
+    relationName: 'organizations_parentId_organizations_id',
+  }),
+  maturityAssessments: many(maturityAssessments),
+  organizationControls: many(organizationControls),
+  assessmentResponses: many(assessmentResponses),
+  businessProcesses: many(businessProcesses),
+  controlExceptions: many(controlExceptions),
+  controlTests: many(controlTests),
+  policies: many(policies),
+  policyVersions: many(policyVersions),
+  policyLocalAddenda: many(policyLocalAddenda),
+  policyAcknowledgments: many(policyAcknowledgments),
+  managementReviews: many(managementReviews),
+  securityObjectives: many(securityObjectives),
+  incidentSubmissions: many(incidentSubmissions),
+  evidenceCollectors: many(evidenceCollectors),
+  evidences: many(evidences),
+  processingActivities: many(processingActivities),
+  dpias: many(dpias),
+  audits: many(audits),
+  dataSubjectRequests: many(dataSubjectRequests),
+  auditRequests: many(auditRequests),
+  organizationFrameworks: many(organizationFrameworks),
+  risks: many(risks),
+  userOrganizationRoles: many(userOrganizationRoles),
+  remediationTasks: many(remediationTasks),
+  soaSnapshots: many(soaSnapshots),
+  incidentTimelineEntries: many(incidentTimelineEntries),
+  vendorAssessments: many(vendorAssessments),
+  complianceSnapshots: many(complianceSnapshots),
+  securityRatings: many(securityRatings),
+  assets: many(assets),
+  kpiMeasurements: many(kpiMeasurements),
+  nis2ScopingAssessments: many(nis2ScopingAssessments),
+  trainingRecords: many(trainingRecords),
+  auditFindings: many(auditFindings),
+  vendorAssuranceReports: many(vendorAssuranceReports),
+  reportDefinitions: many(reportDefinitions),
+  reportRuns: many(reportRuns),
+  findingConnectors: many(findingConnectors),
+  securityFindings: many(securityFindings),
+  externalAssets: many(externalAssets),
+  riskQuantifications: many(riskQuantifications),
+  notifications: many(notifications),
+  securityIncidents: many(securityIncidents),
+  kpiDefinitions: many(kpiDefinitions),
+  vendors: many(vendors),
+  vendorSubcontractors: many(vendorSubcontractors),
+  resilienceTests: many(resilienceTests),
+  controlEvidences: many(controlEvidences),
+  processingActivityControls: many(processingActivityControls),
+  riskControlLinks: many(riskControlLinks),
+  processingActivityVendors: many(processingActivityVendors),
+  organizationMeasureChecks: many(organizationMeasureChecks),
+  organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
 }));
 
 export const usersRelations = relations(users, ({ many }) => ({
-  userSessions: many(userSessions),
   organizations: many(organizations),
+  userSessions: many(userSessions),
   maturityAssessments: many(maturityAssessments),
   organizationControls: many(organizationControls),
   businessProcesses: many(businessProcesses),
@@ -183,73 +238,22 @@ export const usersRelations = relations(users, ({ many }) => ({
   vendors: many(vendors),
   resilienceTests: many(resilienceTests),
   organizationMeasureChecks: many(organizationMeasureChecks),
+  organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
 }));
 
-export const organizationsRelations = relations(organizations, ({ one, many }) => ({
+export const userSessionsRelations = relations(userSessions, ({ one, many }) => ({
+  userSession: one(userSessions, {
+    fields: [userSessions.replacedBy],
+    references: [userSessions.id],
+    relationName: 'userSessions_replacedBy_userSessions_id',
+  }),
+  userSessions: many(userSessions, {
+    relationName: 'userSessions_replacedBy_userSessions_id',
+  }),
   user: one(users, {
-    fields: [organizations.cyberOfficerUserId],
+    fields: [userSessions.userId],
     references: [users.id],
   }),
-  organization: one(organizations, {
-    fields: [organizations.parentId],
-    references: [organizations.id],
-    relationName: 'organizations_parentId_organizations_id',
-  }),
-  organizations: many(organizations, {
-    relationName: 'organizations_parentId_organizations_id',
-  }),
-  maturityAssessments: many(maturityAssessments),
-  organizationControls: many(organizationControls),
-  assessmentResponses: many(assessmentResponses),
-  businessProcesses: many(businessProcesses),
-  controlExceptions: many(controlExceptions),
-  controlTests: many(controlTests),
-  policies: many(policies),
-  policyVersions: many(policyVersions),
-  policyLocalAddenda: many(policyLocalAddenda),
-  policyAcknowledgments: many(policyAcknowledgments),
-  managementReviews: many(managementReviews),
-  securityObjectives: many(securityObjectives),
-  incidentSubmissions: many(incidentSubmissions),
-  evidenceCollectors: many(evidenceCollectors),
-  evidences: many(evidences),
-  processingActivities: many(processingActivities),
-  dpias: many(dpias),
-  audits: many(audits),
-  dataSubjectRequests: many(dataSubjectRequests),
-  auditRequests: many(auditRequests),
-  organizationFrameworks: many(organizationFrameworks),
-  risks: many(risks),
-  userOrganizationRoles: many(userOrganizationRoles),
-  remediationTasks: many(remediationTasks),
-  soaSnapshots: many(soaSnapshots),
-  incidentTimelineEntries: many(incidentTimelineEntries),
-  vendorAssessments: many(vendorAssessments),
-  complianceSnapshots: many(complianceSnapshots),
-  securityRatings: many(securityRatings),
-  assets: many(assets),
-  kpiMeasurements: many(kpiMeasurements),
-  nis2ScopingAssessments: many(nis2ScopingAssessments),
-  trainingRecords: many(trainingRecords),
-  auditFindings: many(auditFindings),
-  vendorAssuranceReports: many(vendorAssuranceReports),
-  reportDefinitions: many(reportDefinitions),
-  reportRuns: many(reportRuns),
-  findingConnectors: many(findingConnectors),
-  securityFindings: many(securityFindings),
-  externalAssets: many(externalAssets),
-  riskQuantifications: many(riskQuantifications),
-  notifications: many(notifications),
-  securityIncidents: many(securityIncidents),
-  kpiDefinitions: many(kpiDefinitions),
-  vendors: many(vendors),
-  vendorSubcontractors: many(vendorSubcontractors),
-  resilienceTests: many(resilienceTests),
-  controlEvidences: many(controlEvidences),
-  processingActivityControls: many(processingActivityControls),
-  riskControlLinks: many(riskControlLinks),
-  processingActivityVendors: many(processingActivityVendors),
-  organizationMeasureChecks: many(organizationMeasureChecks),
 }));
 
 export const maturityAssessmentsRelations = relations(maturityAssessments, ({ one, many }) => ({
@@ -275,6 +279,7 @@ export const frameworksRelations = relations(frameworks, ({ many }) => ({
   frameworkControls: many(frameworkControls),
   organizationFrameworks: many(organizationFrameworks),
   complianceSnapshots: many(complianceSnapshots),
+  publicEntityMeasures: many(publicEntityMeasures),
 }));
 
 export const organizationControlsRelations = relations(organizationControls, ({ one, many }) => ({
@@ -1084,6 +1089,14 @@ export const frameworkControlMeasuresRelations = relations(frameworkControlMeasu
   organizationMeasureChecks: many(organizationMeasureChecks),
 }));
 
+export const publicEntityMeasuresRelations = relations(publicEntityMeasures, ({ one, many }) => ({
+  framework: one(frameworks, {
+    fields: [publicEntityMeasures.frameworkId],
+    references: [frameworks.id],
+  }),
+  organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
+}));
+
 export const vendorSubcontractorsRelations = relations(vendorSubcontractors, ({ one }) => ({
   organization: one(organizations, {
     fields: [vendorSubcontractors.organizationId],
@@ -1197,3 +1210,21 @@ export const organizationMeasureChecksRelations = relations(organizationMeasureC
     references: [organizations.id],
   }),
 }));
+
+export const organizationPublicMeasureChecksRelations = relations(
+  organizationPublicMeasureChecks,
+  ({ one }) => ({
+    user: one(users, {
+      fields: [organizationPublicMeasureChecks.assessedBy],
+      references: [users.id],
+    }),
+    publicEntityMeasure: one(publicEntityMeasures, {
+      fields: [organizationPublicMeasureChecks.measureId],
+      references: [publicEntityMeasures.id],
+    }),
+    organization: one(organizations, {
+      fields: [organizationPublicMeasureChecks.organizationId],
+      references: [organizations.id],
+    }),
+  }),
+);
