@@ -164,7 +164,8 @@ describe('RBAC hierárquico', () => {
         ).rows,
     );
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows.find((r) => r.action === 'ORG_UPDATED')?.organization_id).toBe(ids.org.A1);
+    // Outras suites também atualizam entidades (ficheiros em paralelo): basta existir o registo desta.
+    expect(rows.some((r) => r.action === 'ORG_UPDATED' && r.organization_id === ids.org.A1)).toBe(true);
     expect(JSON.stringify(rows)).not.toMatch(/Password-Forte|password_hash|initialPassword"\s*:\s*"[^[]/);
   });
 });
