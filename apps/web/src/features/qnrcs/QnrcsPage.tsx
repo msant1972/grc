@@ -15,7 +15,11 @@ import { PageHeader } from '../placeholder/ComingSoon';
 type LevelCode = 'BASICO' | 'SUBSTANCIAL' | 'ELEVADO';
 type CheckStatus = 'NOT_ASSESSED' | 'MET' | 'PARTIAL' | 'NOT_MET';
 
-const LEVEL_LABELS: Record<LevelCode, string> = { BASICO: 'Básico', SUBSTANCIAL: 'Substancial', ELEVADO: 'Elevado' };
+const LEVEL_LABELS: Record<LevelCode, string> = {
+  BASICO: 'Básico',
+  SUBSTANCIAL: 'Substancial',
+  ELEVADO: 'Elevado',
+};
 const CHECK_LABELS: Record<CheckStatus, string> = {
   NOT_ASSESSED: 'Por avaliar',
   MET: 'Cumprida',
@@ -50,13 +54,24 @@ interface QnrcsControl {
 }
 interface Overview {
   active: boolean;
-  notice: { level: LevelCode | null; notifiedAt: string | null; reference: string | null; riskScore: number | null };
+  notice: {
+    level: LevelCode | null;
+    notifiedAt: string | null;
+    reference: string | null;
+    riskScore: number | null;
+  };
   score?: number | null;
   objectives: {
     code: string;
     name: string;
     score: number | null;
-    categories: { code: string; title: string; score: number | null; requiredControls: number; controlsFullyMet: number }[];
+    categories: {
+      code: string;
+      title: string;
+      score: number | null;
+      requiredControls: number;
+      controlsFullyMet: number;
+    }[];
   }[];
   controls: QnrcsControl[];
   levels: { level: LevelCode; measures: number; controls: number }[];
@@ -91,7 +106,8 @@ export function QnrcsPage() {
   };
 
   if (q.isLoading) return <Spinner className="mx-auto my-24 block" />;
-  if (q.error || !q.data) return <ErrorText>{(q.error as Error | null)?.message ?? 'Erro ao carregar'}</ErrorText>;
+  if (q.error || !q.data)
+    return <ErrorText>{(q.error as Error | null)?.message ?? 'Erro ao carregar'}</ErrorText>;
   const d = q.data;
   const controls = d.controls.filter((c) => objective === 'ALL' || c.objective === objective);
 
@@ -119,7 +135,11 @@ export function QnrcsPage() {
         <>
           <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
             {d.objectives.map((o) => (
-              <Card key={o.code} className="cursor-pointer" onClick={() => setObjective(objective === o.code ? 'ALL' : o.code)}>
+              <Card
+                key={o.code}
+                className="cursor-pointer"
+                onClick={() => setObjective(objective === o.code ? 'ALL' : o.code)}
+              >
                 <CardBody className={objective === o.code ? 'ring-2 ring-primary rounded-lg' : ''}>
                   <div className="text-xs text-fg-muted">{o.code}</div>
                   <div className="font-medium">{o.name}</div>
@@ -137,7 +157,9 @@ export function QnrcsPage() {
               </CardHeader>
               <CardBody className="space-y-3">
                 <div className="flex flex-wrap gap-2 text-sm">
-                  <Badge tone="neutral">{d.summary.measures} medidas em {d.summary.requiredControls} controlos</Badge>
+                  <Badge tone="neutral">
+                    {d.summary.measures} medidas em {d.summary.requiredControls} controlos
+                  </Badge>
                   <Badge tone="success">{d.summary.MET} cumpridas</Badge>
                   <Badge tone="warning">{d.summary.PARTIAL} parciais</Badge>
                   <Badge tone="critical">{d.summary.NOT_MET} não cumpridas</Badge>
@@ -145,16 +167,16 @@ export function QnrcsPage() {
                 </div>
                 <ScoreBar score={d.summary.verifiedPct} level={level5(d.summary.verifiedPct)} />
                 <p className="text-xs text-fg-muted">
-                  Percentagem verificada = cumpridas + metade das parciais. O critério de verificação de cada medida
-                  é satisfeito pelas evidências ligadas ao controlo (menu Evidências).
+                  Percentagem verificada = cumpridas + metade das parciais. O critério de verificação de cada
+                  medida é satisfeito pelas evidências ligadas ao controlo (menu Evidências).
                 </p>
               </CardBody>
             </Card>
           ) : (
             <Card>
               <CardBody className="text-sm text-fg-secondary">
-                Sem nível registado não há medidas mínimas aplicáveis. Registe o nível comunicado pelo CNCS para as
-                ver.
+                Sem nível registado não há medidas mínimas aplicáveis. Registe o nível comunicado pelo CNCS
+                para as ver.
               </CardBody>
             </Card>
           )}
@@ -216,13 +238,18 @@ function NoticeCard({
       </CardHeader>
       <CardBody className="space-y-4">
         <p className="text-sm text-fg-secondary">
-          O nível (Básico 0–99, Substancial 100–199, Elevado 200–1200 pontos) resulta da matriz de risco do Anexo II,
-          cujas matrizes setoriais são publicadas pelo CNCS. A plataforma não o calcula: registe o nível e a
-          notificação recebida (art. 9.º, n.º 5).
+          O nível (Básico 0–99, Substancial 100–199, Elevado 200–1200 pontos) resulta da matriz de risco do
+          Anexo II, cujas matrizes setoriais são publicadas pelo CNCS. A plataforma não o calcula: registe o
+          nível e a notificação recebida (art. 9.º, n.º 5).
         </p>
         <div className="grid gap-3 md:grid-cols-4">
           <Field label="Nível" htmlFor="qn-level">
-            <Select id="qn-level" disabled={!canManage} value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}>
+            <Select
+              id="qn-level"
+              disabled={!canManage}
+              value={form.level}
+              onChange={(e) => setForm({ ...form, level: e.target.value })}
+            >
               <option value="">Não comunicado</option>
               {levels.map((l) => (
                 <option key={l.level} value={l.level}>
@@ -232,13 +259,32 @@ function NoticeCard({
             </Select>
           </Field>
           <Field label="Data da notificação" htmlFor="qn-date">
-            <Input id="qn-date" type="date" disabled={!canManage || !form.level} value={form.notifiedAt} onChange={(e) => setForm({ ...form, notifiedAt: e.target.value })} />
+            <Input
+              id="qn-date"
+              type="date"
+              disabled={!canManage || !form.level}
+              value={form.notifiedAt}
+              onChange={(e) => setForm({ ...form, notifiedAt: e.target.value })}
+            />
           </Field>
           <Field label="Referência da notificação" htmlFor="qn-ref">
-            <Input id="qn-ref" disabled={!canManage || !form.level} value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} />
+            <Input
+              id="qn-ref"
+              disabled={!canManage || !form.level}
+              value={form.reference}
+              onChange={(e) => setForm({ ...form, reference: e.target.value })}
+            />
           </Field>
           <Field label="Pontuação (0–1200)" htmlFor="qn-score">
-            <Input id="qn-score" type="number" min={0} max={1200} disabled={!canManage || !form.level} value={form.riskScore} onChange={(e) => setForm({ ...form, riskScore: e.target.value })} />
+            <Input
+              id="qn-score"
+              type="number"
+              min={0}
+              max={1200}
+              disabled={!canManage || !form.level}
+              value={form.riskScore}
+              onChange={(e) => setForm({ ...form, riskScore: e.target.value })}
+            />
           </Field>
         </div>
         {canManage && (
@@ -246,7 +292,9 @@ function NoticeCard({
             <Button onClick={() => save.mutate()} loading={save.isPending}>
               Guardar
             </Button>
-            {save.isError && <ErrorText>{save.error instanceof ApiError ? save.error.message : 'Erro ao guardar'}</ErrorText>}
+            {save.isError && (
+              <ErrorText>{save.error instanceof ApiError ? save.error.message : 'Erro ao guardar'}</ErrorText>
+            )}
           </div>
         )}
       </CardBody>
@@ -288,12 +336,26 @@ function ControlCard({
   );
 }
 
-function MeasureRow({ orgId, m, canCheck, onSaved }: { orgId: string; m: MeasureItem; canCheck: boolean; onSaved: () => void }) {
+function MeasureRow({
+  orgId,
+  m,
+  canCheck,
+  onSaved,
+}: {
+  orgId: string;
+  m: MeasureItem;
+  canCheck: boolean;
+  onSaved: () => void;
+}) {
   const [status, setStatus] = useState<CheckStatus>(m.status);
   const [notes, setNotes] = useState(m.notes ?? '');
   const dirty = status !== m.status || notes !== (m.notes ?? '');
   const save = useMutation({
-    mutationFn: () => orgApi(`/organizations/${orgId}/qnrcs/measures/${m.id}`, { method: 'PUT', body: { status, notes: notes.trim() || null } }),
+    mutationFn: () =>
+      orgApi(`/organizations/${orgId}/qnrcs/measures/${m.id}`, {
+        method: 'PUT',
+        body: { status, notes: notes.trim() || null },
+      }),
     onSuccess: onSaved,
   });
   return (
@@ -309,14 +371,24 @@ function MeasureRow({ orgId, m, canCheck, onSaved }: { orgId: string; m: Measure
       </p>
       {canCheck && (
         <div className="mt-3 grid gap-2 md:grid-cols-[180px_1fr_auto]">
-          <Select aria-label="Estado da medida" value={status} onChange={(e) => setStatus(e.target.value as CheckStatus)}>
+          <Select
+            aria-label="Estado da medida"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as CheckStatus)}
+          >
             {(Object.keys(CHECK_LABELS) as CheckStatus[]).map((s) => (
               <option key={s} value={s}>
                 {CHECK_LABELS[s]}
               </option>
             ))}
           </Select>
-          <Textarea aria-label="Notas" rows={1} placeholder="Notas / referência da evidência" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <Textarea
+            aria-label="Notas"
+            rows={1}
+            placeholder="Notas / referência da evidência"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
           <Button size="sm" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
             Guardar
           </Button>

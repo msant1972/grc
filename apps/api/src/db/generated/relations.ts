@@ -52,6 +52,7 @@ import {
   notifications,
   frameworkControlMeasures,
   vendorSubcontractors,
+  resilienceTests,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -180,6 +181,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   notifications: many(notifications),
   securityIncidents: many(securityIncidents),
   vendors: many(vendors),
+  resilienceTests: many(resilienceTests),
   organizationMeasureChecks: many(organizationMeasureChecks),
 }));
 
@@ -242,6 +244,7 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   kpiDefinitions: many(kpiDefinitions),
   vendors: many(vendors),
   vendorSubcontractors: many(vendorSubcontractors),
+  resilienceTests: many(resilienceTests),
   controlEvidences: many(controlEvidences),
   processingActivityControls: many(processingActivityControls),
   riskControlLinks: many(riskControlLinks),
@@ -567,6 +570,7 @@ export const evidencesRelations = relations(evidences, ({ one, many }) => ({
   }),
   trainingRecords: many(trainingRecords),
   externalAssets: many(externalAssets),
+  resilienceTests: many(resilienceTests),
   controlEvidences: many(controlEvidences),
 }));
 
@@ -1088,6 +1092,21 @@ export const vendorSubcontractorsRelations = relations(vendorSubcontractors, ({ 
   vendor: one(vendors, {
     fields: [vendorSubcontractors.organizationId],
     references: [vendors.id],
+  }),
+}));
+
+export const resilienceTestsRelations = relations(resilienceTests, ({ one }) => ({
+  user: one(users, {
+    fields: [resilienceTests.createdBy],
+    references: [users.id],
+  }),
+  evidence: one(evidences, {
+    fields: [resilienceTests.organizationId],
+    references: [evidences.id],
+  }),
+  organization: one(organizations, {
+    fields: [resilienceTests.organizationId],
+    references: [organizations.id],
   }),
 }));
 

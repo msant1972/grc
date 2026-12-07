@@ -13,6 +13,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
 import { FrameworksModule } from './modules/frameworks/frameworks.module';
 import { QnrcsModule } from './modules/qnrcs/qnrcs.module';
+import { ResilienceModule } from './modules/resilience/resilience.module';
 import { IncidentsModule } from './modules/incidents/incidents.module';
 import { GovernanceModule } from './modules/governance/governance.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
@@ -36,6 +37,7 @@ import { VcisoModule } from './modules/vciso/vciso.module';
     OrganizationsModule,
     FrameworksModule,
     QnrcsModule,
+    ResilienceModule,
     IncidentsModule,
     GovernanceModule,
     PrivacyModule,

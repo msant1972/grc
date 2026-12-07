@@ -36,6 +36,7 @@ const ROUTES: Record<string, ReactElement> = {
   platform: page(() => import('./features/platform/PlatformPage'), 'PlatformPage'),
   frameworks: page(() => import('./features/frameworks/FrameworksPage'), 'FrameworksPage'),
   qnrcs: page(() => import('./features/qnrcs/QnrcsPage'), 'QnrcsPage'),
+  resilience: page(() => import('./features/resilience/ResiliencePage'), 'ResiliencePage'),
   heatmaps: page(() => import('./features/reporting/HeatmapsPage'), 'HeatmapsPage'),
   vciso: page(() => import('./features/vciso/VcisoPage'), 'VcisoPage'),
   assets: page(() => import('./features/risks/AssetsPage'), 'AssetsPage'),

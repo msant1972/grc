@@ -11,6 +11,7 @@ import {
   Library,
   ListTodo,
   Lock,
+  FlaskConical,
   Radar,
   ScrollText,
   Server,
@@ -146,6 +147,15 @@ export const NAV: NavSection[] = [
         actions: ['exposure.manage'],
         phase: 7,
         description: 'Ativos externos, verificações passivas e rating 0–850.',
+      },
+      {
+        label: 'Testes de resiliência (DORA)',
+        to: '/resilience',
+        icon: FlaskConical,
+        actions: ['risks.edit'],
+        phase: 9,
+        description:
+          'Programa de testes de resiliência operacional digital e TLPT (DORA, arts. 24.º a 27.º).',
       },
       {
         label: 'Tarefas',

@@ -3003,6 +3003,80 @@ export const vendorSubcontractors = pgTable(
   ],
 );
 
+export const resilienceTests = pgTable(
+  'resilience_tests',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    title: varchar({ length: 255 }).notNull(),
+    testType: varchar('test_type', { length: 40 }).notNull(),
+    scope: text(),
+    coversCriticalFunction: boolean('covers_critical_function').default(false).notNull(),
+    status: varchar({ length: 20 }).default('PLANNED').notNull(),
+    scheduledDate: date('scheduled_date').notNull(),
+    executedDate: date('executed_date'),
+    testerKind: varchar('tester_kind', { length: 10 }).notNull(),
+    testerName: varchar('tester_name', { length: 255 }),
+    independent: boolean().default(true).notNull(),
+    findingsTotal: integer('findings_total').default(0).notNull(),
+    findingsOpen: integer('findings_open').default(0).notNull(),
+    summary: text(),
+    remediationPlan: text('remediation_plan'),
+    evidenceId: uuid('evidence_id'),
+    createdBy: uuid('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_resilience_tests_org').using(
+      'btree',
+      table.organizationId.asc().nullsLast().op('date_ops'),
+      table.scheduledDate.asc().nullsLast().op('date_ops'),
+    ),
+    foreignKey({
+      columns: [table.createdBy],
+      foreignColumns: [users.id],
+      name: 'resilience_tests_created_by_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId, table.evidenceId],
+      foreignColumns: [evidences.id, evidences.organizationId],
+      name: 'resilience_tests_evidence_id_organization_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'resilience_tests_organization_id_fkey',
+    }).onDelete('cascade'),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check('resilience_tests_check', sql`findings_open <= findings_total`),
+    check(
+      'resilience_tests_check1',
+      sql`((status)::text <> 'COMPLETED'::text) OR (executed_date IS NOT NULL)`,
+    ),
+    check('resilience_tests_findings_open_check', sql`findings_open >= 0`),
+    check('resilience_tests_findings_total_check', sql`findings_total >= 0`),
+    check(
+      'resilience_tests_status_check',
+      sql`(status)::text = ANY ((ARRAY['PLANNED'::character varying, 'IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying])::text[])`,
+    ),
+    check(
+      'resilience_tests_test_type_check',
+      sql`(test_type)::text = ANY ((ARRAY['VULNERABILITY_ASSESSMENT'::character varying, 'NETWORK_SECURITY'::character varying, 'GAP_ANALYSIS'::character varying, 'SOURCE_CODE_REVIEW'::character varying, 'SCENARIO_BASED'::character varying, 'PERFORMANCE'::character varying, 'PENETRATION'::character varying, 'TLPT'::character varying, 'OTHER'::character varying])::text[])`,
+    ),
+    check(
+      'resilience_tests_tester_kind_check',
+      sql`(tester_kind)::text = ANY ((ARRAY['INTERNAL'::character varying, 'EXTERNAL'::character varying])::text[])`,
+    ),
+  ],
+);
+
 export const controlEvidences = pgTable(
   'control_evidences',
   {

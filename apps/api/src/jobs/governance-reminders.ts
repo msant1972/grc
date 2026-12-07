@@ -1,7 +1,14 @@
 import type { ClientBase } from 'pg';
 
 /** Dias de antecedência de cada aviso. */
-export const REMINDER_DAYS = { training: 30, assurance: 60, dsr: 5, policyReview: 30 } as const;
+export const REMINDER_DAYS = {
+  training: 30,
+  assurance: 60,
+  dsr: 5,
+  policyReview: 30,
+  resilienceTest: 30,
+  tlpt: 180,
+} as const;
 
 /**
  * Lembretes diários da Fase 5, executados pelo worker com o role vciso_system (BYPASSRLS):
@@ -9,7 +16,9 @@ export const REMINDER_DAYS = { training: 30, assurance: 60, dsr: 5, policyReview
  *  - relatórios de garantia de fornecedores a expirar ou expirados e revisões de fornecedores em atraso (responsável
  *    do fornecedor ou, na falta, o CISO da entidade);
  *  - pedidos de titulares a vencer (responsável atribuído ou DPO);
- *  - revisão periódica de políticas (CISO da entidade).
+ *  - revisão periódica de políticas (CISO da entidade);
+ *  - DORA: testes de resiliência por realizar, TLPT a vencer (de três em três anos) e revisão anual das medidas QNRCS
+ *    (um ano depois da última verificação ou da notificação do nível; CISO da entidade).
  * Idempotente: cada aviso é identificado pelo link (que inclui a data relevante) e só é enviado uma vez.
  */
 export async function sendReminders(db: ClientBase): Promise<Record<string, number>> {
@@ -108,6 +117,57 @@ export async function sendReminders(db: ClientBase): Promise<Record<string, numb
           WHERE p.next_review_date <= current_date + $1::int) x
        WHERE ${notExists}`,
       [REMINDER_DAYS.policyReview],
+    );
+
+    await run(
+      'resilienceTest',
+      `INSERT INTO notifications (user_id, organization_id, category, title, link)
+       SELECT x.user_id, x.organization_id, 'DEADLINE', x.title, x.link FROM (
+         SELECT c.user_id, t.organization_id,
+                left(CASE WHEN t.scheduled_date < current_date THEN 'Teste de resiliência em atraso: ' ELSE 'Teste de resiliência agendado: ' END
+                     || t.title || ' (' || to_char(t.scheduled_date, 'DD/MM/YYYY') || ')', 255) AS title,
+                '/resilience?id=' || t.id || '&due=' || t.scheduled_date AS link
+           FROM resilience_tests t
+           CROSS JOIN LATERAL (${ciso('t.organization_id')}) c
+          WHERE t.status IN ('PLANNED', 'IN_PROGRESS') AND t.scheduled_date <= current_date + $1::int) x
+       WHERE ${notExists}`,
+      [REMINDER_DAYS.resilienceTest],
+    );
+
+    await run(
+      'tlpt',
+      `INSERT INTO notifications (user_id, organization_id, category, title, link)
+       SELECT x.user_id, x.organization_id, 'DEADLINE', x.title, x.link FROM (
+         SELECT c.user_id, l.organization_id,
+                left('TLPT a vencer a ' || to_char(l.due, 'DD/MM/YYYY') || ' (art. 26.º do DORA: de três em três anos)', 255) AS title,
+                '/resilience?tlpt=' || l.due AS link
+           FROM (SELECT t.organization_id, (max(t.executed_date) + interval '3 years')::date AS due
+                   FROM resilience_tests t JOIN organizations o ON o.id = t.organization_id AND o.dora_entity_type = 'FINANCIAL_ENTITY'
+                  WHERE t.test_type = 'TLPT' AND t.status = 'COMPLETED'
+                  GROUP BY t.organization_id) l
+           CROSS JOIN LATERAL (${ciso('l.organization_id')}) c
+          WHERE l.due <= current_date + $1::int) x
+       WHERE ${notExists}`,
+      [REMINDER_DAYS.tlpt],
+    );
+
+    await run(
+      'qnrcsReview',
+      `INSERT INTO notifications (user_id, organization_id, category, title, link)
+       SELECT x.user_id, x.organization_id, 'DEADLINE', x.title, x.link FROM (
+         SELECT c.user_id, b.organization_id,
+                left('Revisão anual das medidas QNRCS (' || to_char(b.due, 'DD/MM/YYYY') || ')', 255) AS title,
+                '/qnrcs?review=' || b.due AS link
+           FROM (SELECT o.id AS organization_id,
+                        (greatest(coalesce((SELECT max(m.assessed_at)::date FROM organization_measure_checks m WHERE m.organization_id = o.id), o.qnrcs_level_notified_at),
+                                  coalesce(o.qnrcs_level_notified_at, '1900-01-01'::date)) + interval '1 year')::date AS due
+                   FROM organizations o
+                  WHERE o.qnrcs_level IS NOT NULL
+                    AND (o.qnrcs_level_notified_at IS NOT NULL OR EXISTS (SELECT 1 FROM organization_measure_checks m WHERE m.organization_id = o.id))) b
+           CROSS JOIN LATERAL (${ciso('b.organization_id')}) c
+          WHERE b.due <= current_date) x
+       WHERE ${notExists}`,
+      [],
     );
 
     await db.query('COMMIT');
