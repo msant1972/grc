@@ -51,6 +51,14 @@ export const DORA_STAGES: Stage[] = ['DORA_INITIAL', 'DORA_INTERMEDIATE', 'DORA_
 export const regimeOf = (s: Stage): Regime =>
   GDPR_STAGES.includes(s) ? 'GDPR' : DORA_STAGES.includes(s) ? 'DORA' : 'NIS2';
 export const DORA_RECIPIENT = 'Autoridade competente (DORA)';
+export const DORA_AUTHORITIES = {
+  BDP: 'Banco de Portugal',
+  ASF: 'ASF — Autoridade de Supervisão de Seguros e Fundos de Pensões',
+  CMVM: 'CMVM — Comissão do Mercado de Valores Mobiliários',
+} as const;
+export type DoraAuthority = keyof typeof DORA_AUTHORITIES;
+/** Destinatário das notificações DORA: a autoridade declarada pela entidade ou, sem declaração, a genérica. */
+export const doraRecipient = (a?: DoraAuthority | null) => (a ? DORA_AUTHORITIES[a] : DORA_RECIPIENT);
 /** Etapas que podem ter várias submissões (as restantes são únicas por incidente). */
 export const REPEATABLE: Stage[] = ['INTERMEDIATE_REPORT', 'PROGRESS_REPORT', 'SA_SUPPLEMENT', 'DORA_INTERMEDIATE'];
 
@@ -76,6 +84,7 @@ export interface IncidentFacts {
   /** DORA: entidade financeira com incidente classificado como severo (e quando foi classificado). */
   doraEntity?: boolean;
   doraApplies?: boolean;
+  doraAuthority?: DoraAuthority | null;
   doraClassifiedAt?: Date | null;
 }
 
@@ -99,12 +108,13 @@ export function plan(f: IncidentFacts): PlannedSubmission[] {
   const add = (o: PlannedSubmission) => out.push(o);
 
   if (f.doraApplies) {
+    const recipient = doraRecipient(f.doraAuthority);
     const byAware = new Date(aware.getTime() + 24 * H);
     const byClass = f.doraClassifiedAt ? new Date(f.doraClassifiedAt.getTime() + 4 * H) : null;
     add({
       regime: 'DORA',
       stage: 'DORA_INITIAL',
-      recipient: DORA_RECIPIENT,
+      recipient,
       dueAt: byClass && byClass < byAware ? byClass : byAware,
       note: 'Notificação inicial: 4 h após a classificação como incidente severo e, no máximo, 24 h após a tomada de conhecimento (art. 19.º e normas técnicas do art. 20.º — a confirmar).',
     });
@@ -112,7 +122,7 @@ export function plan(f: IncidentFacts): PlannedSubmission[] {
     add({
       regime: 'DORA',
       stage: 'DORA_INTERMEDIATE',
-      recipient: DORA_RECIPIENT,
+      recipient,
       dueAt: initial ? new Date(initial.getTime() + 72 * H) : null,
       note: 'Relatório intercalar: 72 h após a notificação inicial, atualizado sempre que o estado do incidente mudar (a confirmar).',
     });
@@ -121,7 +131,7 @@ export function plan(f: IncidentFacts): PlannedSubmission[] {
     add({
       regime: 'DORA',
       stage: 'DORA_FINAL',
-      recipient: DORA_RECIPIENT,
+      recipient,
       dueAt: base ? addMonths(base, 1) : null,
       note: 'Relatório final: 1 mês após o último relatório intercalar (a confirmar).',
     });

@@ -8,6 +8,7 @@ import {
   isSignificant,
   plan,
   urgency,
+  doraRecipient,
 } from '../src/modules/incidents/deadlines';
 import { screenDpia } from '../src/modules/privacy/dpia-screening';
 import {
@@ -183,6 +184,14 @@ describe('Classificação de fornecedores', () => {
     expect(r.gaps.find((g) => g.key === 'INCIDENT_NOTIFICATION')!.reason).toMatch(/48 h/);
     const t3 = contractGaps('TIER_3_STANDARD', false, { SECURITY_REQUIREMENTS: { present: true } }, 12);
     expect(t3.gaps).toEqual([]);
+  });
+});
+
+describe('Destinatário DORA', () => {
+  it('usa a autoridade declarada pela entidade ou, sem declaração, a genérica', () => {
+    expect(doraRecipient('CMVM')).toContain('CMVM');
+    expect(doraRecipient('BDP')).toBe('Banco de Portugal');
+    expect(doraRecipient(null)).toBe('Autoridade competente (DORA)');
   });
 });
 

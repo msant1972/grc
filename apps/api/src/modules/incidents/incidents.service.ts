@@ -20,7 +20,8 @@ import {
 } from '../../db/generated/schema';
 import { can, canManage } from '../rbac/permissions';
 import {
-  DORA_RECIPIENT,
+  doraRecipient,
+  type DoraAuthority,
   type IncidentFacts,
   REPEATABLE,
   type Stage,
@@ -267,7 +268,10 @@ export class IncidentsService {
           'A classificação DORA só se aplica a entidades declaradas como entidade financeira (DORA)',
         );
       if (input.doraMajor === false) {
-        if (before.isDoraMajor && (await this.hasSubmitted(id, ['DORA_INITIAL', 'DORA_INTERMEDIATE', 'DORA_FINAL'])))
+        if (
+          before.isDoraMajor &&
+          (await this.hasSubmitted(id, ['DORA_INITIAL', 'DORA_INTERMEDIATE', 'DORA_FINAL']))
+        )
           throw new ConflictException(
             'Já existem comunicações DORA submetidas: a classificação como incidente severo não pode ser retirada',
           );
@@ -478,7 +482,8 @@ export class IncidentsService {
             organizationId: orgId,
             regime,
             stage,
-            recipient: regime === 'DORA' ? DORA_RECIPIENT : regime === 'NIS2' ? 'CNCS' : 'CNPD',
+            recipient:
+              regime === 'DORA' ? doraRecipient(facts.doraAuthority) : regime === 'NIS2' ? 'CNCS' : 'CNPD',
             dueAt: null,
             ...values,
           })
@@ -564,6 +569,7 @@ export class IncidentsService {
         classification: organizations.nis2Classification,
         profile: organizations.regulatoryProfile,
         doraType: organizations.doraEntityType,
+        doraAuthority: organizations.doraAuthority,
       })
       .from(organizations)
       .where(eq(organizations.id, orgId));
@@ -599,6 +605,7 @@ export class IncidentsService {
       latestSubmitted,
       doraEntity: org?.doraType === 'FINANCIAL_ENTITY',
       doraApplies: org?.doraType === 'FINANCIAL_ENTITY' && inc.isDoraMajor,
+      doraAuthority: (org?.doraAuthority as DoraAuthority | null) ?? null,
       doraClassifiedAt: dt(inc.doraClassifiedAt),
     };
   }

@@ -28,6 +28,8 @@ export const UpdateOrgSchema = z
     // DORA: declaração manual do tipo de entidade.
     doraEntityType: z.enum(['FINANCIAL_ENTITY', 'ICT_THIRD_PARTY_PROVIDER']).nullable(),
     doraSimplifiedFramework: z.boolean(),
+    // Autoridade de supervisão (destinatária das notificações de incidentes severos).
+    doraAuthority: z.enum(['BDP', 'ASF', 'CMVM']).nullable(),
   })
   .partial()
   .strict();

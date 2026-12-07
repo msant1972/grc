@@ -1,22 +1,22 @@
 // GERADO por `pnpm db:pull` a partir da base de dados — não editar à mão.
 import {
   pgTable,
-  index,
-  foreignKey,
-  pgPolicy,
+  uniqueIndex,
+  unique,
   check,
   uuid,
   varchar,
+  text,
+  boolean,
   integer,
-  jsonb,
   timestamp,
+  bigint,
+  index,
+  foreignKey,
+  pgPolicy,
+  jsonb,
   numeric,
   date,
-  boolean,
-  uniqueIndex,
-  unique,
-  text,
-  bigint,
   char,
   inet,
   bigserial,
@@ -24,6 +24,37 @@ import {
 } from 'drizzle-orm/pg-core';
 import { ltree, bytea } from '../custom-types';
 import { sql } from 'drizzle-orm';
+
+export const users = pgTable(
+  'users',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    email: varchar({ length: 255 }).notNull(),
+    passwordHash: text('password_hash').notNull(),
+    fullName: varchar('full_name', { length: 255 }).notNull(),
+    mfaSecretEnc: bytea('mfa_secret_enc'),
+    mfaEnabled: boolean('mfa_enabled').default(false).notNull(),
+    uiTheme: varchar('ui_theme', { length: 15 }).default('SYSTEM').notNull(),
+    isSuperAdmin: boolean('is_super_admin').default(false).notNull(),
+    isActive: boolean('is_active').default(true).notNull(),
+    failedLoginCount: integer('failed_login_count').default(0).notNull(),
+    lockedUntil: timestamp('locked_until', { withTimezone: true, mode: 'string' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    mfaLastUsedStep: bigint('mfa_last_used_step', { mode: 'number' }),
+    passwordChangedAt: timestamp('password_changed_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('uq_users_email_lower').using('btree', sql`lower((email)::text)`),
+    unique('users_email_key').on(table.email),
+    check(
+      'users_ui_theme_check',
+      sql`(ui_theme)::text = ANY ((ARRAY['LIGHT'::character varying, 'DARK'::character varying, 'SYSTEM'::character varying])::text[])`,
+    ),
+  ],
+);
 
 export const organizations = pgTable(
   'organizations',
@@ -55,6 +86,7 @@ export const organizations = pgTable(
     doraEntityType: varchar('dora_entity_type', { length: 30 }),
     doraSimplifiedFramework: boolean('dora_simplified_framework').default(false).notNull(),
     qnrcsPublicGroup: varchar('qnrcs_public_group', { length: 1 }),
+    doraAuthority: varchar('dora_authority', { length: 10 }),
   },
   (table) => [
     index('idx_organizations_path').using('gist', table.path.asc().nullsLast().op('gist_ltree_ops')),
@@ -82,6 +114,10 @@ export const organizations = pgTable(
     check(
       'organizations_compliance_target_check',
       sql`(compliance_target >= (0)::numeric) AND (compliance_target <= (100)::numeric)`,
+    ),
+    check(
+      'organizations_dora_authority_check',
+      sql`(dora_authority IS NULL) OR ((dora_authority)::text = ANY ((ARRAY['BDP'::character varying, 'ASF'::character varying, 'CMVM'::character varying])::text[]))`,
     ),
     check(
       'organizations_dora_entity_type_check',
@@ -123,37 +159,6 @@ export const organizations = pgTable(
     check(
       'organizations_vendor_notification_hours_check',
       sql`(vendor_notification_hours >= 1) AND (vendor_notification_hours <= 72)`,
-    ),
-  ],
-);
-
-export const users = pgTable(
-  'users',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    email: varchar({ length: 255 }).notNull(),
-    passwordHash: text('password_hash').notNull(),
-    fullName: varchar('full_name', { length: 255 }).notNull(),
-    mfaSecretEnc: bytea('mfa_secret_enc'),
-    mfaEnabled: boolean('mfa_enabled').default(false).notNull(),
-    uiTheme: varchar('ui_theme', { length: 15 }).default('SYSTEM').notNull(),
-    isSuperAdmin: boolean('is_super_admin').default(false).notNull(),
-    isActive: boolean('is_active').default(true).notNull(),
-    failedLoginCount: integer('failed_login_count').default(0).notNull(),
-    lockedUntil: timestamp('locked_until', { withTimezone: true, mode: 'string' }),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    mfaLastUsedStep: bigint('mfa_last_used_step', { mode: 'number' }),
-    passwordChangedAt: timestamp('password_changed_at', { withTimezone: true, mode: 'string' })
-      .defaultNow()
-      .notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  },
-  (table) => [
-    uniqueIndex('uq_users_email_lower').using('btree', sql`lower((email)::text)`),
-    unique('users_email_key').on(table.email),
-    check(
-      'users_ui_theme_check',
-      sql`(ui_theme)::text = ANY ((ARRAY['LIGHT'::character varying, 'DARK'::character varying, 'SYSTEM'::character varying])::text[])`,
     ),
   ],
 );

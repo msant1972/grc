@@ -230,6 +230,7 @@ function EditOrgDialog({ org }: { org: Organization }) {
     riskAppetiteThreshold: String(org.riskAppetiteThreshold),
     regulatoryProfile: org.regulatoryProfile,
     doraEntityType: org.doraEntityType ?? '',
+    doraAuthority: org.doraAuthority ?? '',
   });
   const [form, setForm] = useState(initial);
   const save = useMutation({
@@ -243,6 +244,7 @@ function EditOrgDialog({ org }: { org: Organization }) {
           riskAppetiteThreshold: Number(form.riskAppetiteThreshold),
           regulatoryProfile: form.regulatoryProfile,
           doraEntityType: form.doraEntityType || null,
+          doraAuthority: form.doraEntityType === 'FINANCIAL_ENTITY' ? form.doraAuthority || null : null,
         },
       }),
     onSuccess: () => {
@@ -339,6 +341,26 @@ function EditOrgDialog({ org }: { org: Organization }) {
                 </option>
               </Select>
             </Field>
+            {form.doraEntityType === 'FINANCIAL_ENTITY' && (
+              <Field
+                label="Autoridade de supervisão (DORA)"
+                htmlFor="edit-dora-auth"
+                hint="Destinatária das notificações de incidentes severos. CMVM: empresas de investimento, sociedades gestoras de fundos, infraestruturas de mercado, prestadores de serviços de criptoativos (CASP) e demais entidades sob a sua supervisão."
+              >
+                <Select
+                  id="edit-dora-auth"
+                  value={form.doraAuthority}
+                  onChange={(e) =>
+                    setForm({ ...form, doraAuthority: e.target.value as typeof form.doraAuthority })
+                  }
+                >
+                  <option value="">Por indicar</option>
+                  <option value="BDP">Banco de Portugal</option>
+                  <option value="ASF">ASF</option>
+                  <option value="CMVM">CMVM</option>
+                </Select>
+              </Field>
+            )}
             <Field label="Apetite ao risco" htmlFor="edit-appetite" hint="Pontuação máxima aceite (1–25).">
               <Input
                 id="edit-appetite"

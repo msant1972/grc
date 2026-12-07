@@ -35,6 +35,7 @@ export const ORG_COLUMNS = {
   qnrcsRiskScore: organizations.qnrcsRiskScore,
   qnrcsPublicGroup: organizations.qnrcsPublicGroup,
   doraEntityType: organizations.doraEntityType,
+  doraAuthority: organizations.doraAuthority,
   doraSimplifiedFramework: organizations.doraSimplifiedFramework,
   createdAt: organizations.createdAt,
   updatedAt: organizations.updatedAt,
@@ -56,6 +57,7 @@ export interface OrgInput {
   qnrcsPublicGroup?: 'A' | 'B' | null;
   doraEntityType?: 'FINANCIAL_ENTITY' | 'ICT_THIRD_PARTY_PROVIDER' | null;
   doraSimplifiedFramework?: boolean;
+  doraAuthority?: 'BDP' | 'ASF' | 'CMVM' | null;
 }
 
 export interface MemberInput {
@@ -166,6 +168,7 @@ export class OrganizationsService {
     }
     if (input.qnrcsPublicGroup !== undefined) patch.qnrcsPublicGroup = input.qnrcsPublicGroup;
     if (input.doraEntityType !== undefined) patch.doraEntityType = input.doraEntityType;
+    if (input.doraAuthority !== undefined) patch.doraAuthority = input.doraAuthority;
     if (input.doraSimplifiedFramework !== undefined) patch.doraSimplifiedFramework = input.doraSimplifiedFramework;
     await this.ctx.db.update(organizations).set(patch).where(eq(organizations.id, orgId));
     // O nível QNRCS comunicado pelo CNCS e a declaração DORA ativam o referencial correspondente (âmbito manual, sem inferência).

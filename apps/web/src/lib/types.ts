@@ -78,6 +78,7 @@ export interface Organization {
   qnrcsLevel?: 'BASICO' | 'SUBSTANCIAL' | 'ELEVADO' | null;
   qnrcsPublicGroup?: 'A' | 'B' | null;
   doraEntityType?: 'FINANCIAL_ENTITY' | 'ICT_THIRD_PARTY_PROVIDER' | null;
+  doraAuthority?: 'BDP' | 'ASF' | 'CMVM' | null;
 }
 
 export interface Member {
