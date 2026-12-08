@@ -697,10 +697,9 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
 - **Web**: Plataforma → AI tem os separadores *Configuração*, *IA Logs* (tabela com filtros e painel de detalhe) e *Resumo Custos* (gráfico circular por empresa, histograma diário e três totais).
 - A tabela está excluída do schema gerado (`scripts/postpull.mjs`), porque o schema completo excedia o limite de instanciação de tipos do TypeScript (TS2589); é acedida por SQL.
 
-### Referenciais obrigatórios e cartão «Referenciais de cumprimento»
+### Cartão «Referenciais de cumprimento»
 
-- **ISO/IEC 27001 obrigatória** em todas as entidades (`MANDATORY_FRAMEWORKS` em `frameworks.service.ts`): `ensureDefaults()` liga-a (com o RGPD, e o NIS2 quando aplicável) na criação da entidade e `deactivate()` recusa-a a todos os papéis (409). O seed corrido no deploy (`ensureMandatoryFrameworks`, em `src/db/catalog.ts`) acrescenta-a, com os controlos, às entidades existentes que ainda não a tenham; é idempotente.
-- **Estrutura Societária**: ao selecionar uma entidade há um cartão com um interruptor por referencial (`PUT /organizations/:orgId/frameworks/:code/active`, `{ active }`, idempotente). A ISO 27001 aparece ligada e bloqueada («Obrigatório»). Só quem tem o escopo `GROUP` de `frameworks.scope` (administrador e CISO do Grupo) liga e desliga; os restantes veem o estado em leitura. Um referencial ligado por quem tem escopo de grupo fica `MANDATORY_GROUP` (a entidade não o retira sozinha). Desligar mantém controlos e histórico.
+- **Estrutura Societária**: ao selecionar uma entidade há um cartão com um interruptor por referencial (`PUT /organizations/:orgId/frameworks/:code/active`, `{ active }`, idempotente). Todos os referenciais são opcionais (incluindo a ISO 27001); `MANDATORY_FRAMEWORKS` (`frameworks.service.ts`) está vazio e é o ponto onde se declararia um referencial obrigatório, que a API recusaria retirar e a interface mostraria bloqueado. Só quem tem o escopo `GROUP` de `frameworks.scope` (administrador e CISO do Grupo) liga e desliga; os restantes veem o estado em leitura. Um referencial ligado por quem tem escopo de grupo fica `MANDATORY_GROUP` (a entidade não o retira sozinha). Desligar mantém controlos e histórico.
 - O interceptor de auditoria trunca `action` a 50 caracteres (`audit_logs.action` é VARCHAR(50)), para rotas com nomes longos.
 
 ## Pontos em aberto desta fase

@@ -43,8 +43,8 @@ type CascadeInput = z.infer<typeof CascadeSchema>;
 type ControlInput = z.infer<typeof UpdateControlSchema>;
 type Origin = 'LOCAL' | 'RECOMMENDED_GROUP' | 'MANDATORY_GROUP';
 
-/** Referenciais obrigatórios em todas as entidades: ligam-se na criação e ninguém os retira. */
-export const MANDATORY_FRAMEWORKS: readonly string[] = ['ISO27001_2022'];
+/** Referenciais obrigatórios em todas as entidades (ligam-se na criação e ninguém os retira). Hoje nenhum: todos são opcionais. */
+export const MANDATORY_FRAMEWORKS: readonly string[] = [];
 
 const ORIGIN_RANK: Record<Origin, number> = { LOCAL: 0, RECOMMENDED_GROUP: 1, MANDATORY_GROUP: 2 };
 

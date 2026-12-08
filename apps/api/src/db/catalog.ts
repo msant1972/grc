@@ -477,38 +477,3 @@ async function upsertControl(
   );
   return r.rows[0]!.id;
 }
-
-/**
- * Garante os referenciais obrigatórios (ISO/IEC 27001) em todas as entidades que ainda não os tenham, com os
- * respetivos controlos (como o FrameworksService.activate). Idempotente. Devolve o número de entidades corrigidas.
- */
-export async function ensureMandatoryFrameworks(
-  db: ClientBase,
-  codes = ['ISO27001_2022'],
-  onlyOrgId: string | null = null,
-): Promise<number> {
-  let fixed = 0;
-  for (const code of codes) {
-    const added = await db.query(
-      `INSERT INTO organization_frameworks (organization_id, framework_id, certification_status, target_score)
-       SELECT o.id, f.id, 'READINESS', 85
-         FROM organizations o CROSS JOIN frameworks f
-        WHERE f.code = $1 AND ($2::uuid IS NULL OR o.id = $2)
-          AND NOT EXISTS (SELECT 1 FROM organization_frameworks x WHERE x.organization_id = o.id AND x.framework_id = f.id)`,
-      [code, onlyOrgId],
-    );
-    fixed += added.rowCount ?? 0;
-    // Pivô: todos os requisitos folha são controlos da entidade.
-    await db.query(
-      `INSERT INTO organization_controls (organization_id, control_id)
-       SELECT ofw.organization_id, fc.id
-         FROM organization_frameworks ofw
-         JOIN frameworks f ON f.id = ofw.framework_id
-         JOIN framework_controls fc ON fc.framework_id = f.id
-        WHERE f.code = $1 AND f.is_pivot AND fc.parent_control_id IS NOT NULL AND ($2::uuid IS NULL OR ofw.organization_id = $2)
-       ON CONFLICT DO NOTHING`,
-      [code, onlyOrgId],
-    );
-  }
-  return fixed;
-}

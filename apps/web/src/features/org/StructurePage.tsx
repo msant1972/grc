@@ -169,7 +169,7 @@ function FrameworksCard({ org }: { org: Organization }) {
       </CardHeader>
       <CardBody className="space-y-3">
         <p className="text-sm text-fg-secondary">
-          A ISO/IEC 27001 é obrigatória em todas as entidades; os restantes referenciais são opcionais.
+          Todos os referenciais são opcionais.
           {canToggle
             ? ' Ao desligar um referencial, os controlos e o histórico mantêm-se.'
             : ' Só o administrador do Grupo liga e desliga referenciais.'}
