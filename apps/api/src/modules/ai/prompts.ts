@@ -21,6 +21,10 @@ export interface PolicyPromptContext {
   ficha?: string;
   /** Descrição livre da entidade (cartão «Perfil da entidade»). */
   profile?: string | null;
+  /** Número de colaboradores (ficha), para a regra de proporcionalidade. */
+  employees?: number | null;
+  /** Referenciais em âmbito na entidade (nomes), para não citar os restantes. */
+  frameworksInScope?: string[];
 }
 
 export interface OrgFacts {
@@ -66,6 +70,45 @@ export function renderTemplatePrompt(template: string, v: Record<string, string>
 }
 
 const MAX_CONTENT = 60_000;
+
+/**
+ * Regras de proporcionalidade e de âmbito para a redação: evitam políticas desenhadas para grandes organizações em
+ * micro e pequenas entidades, e menções a referenciais que a entidade não adotou.
+ */
+export function draftRules(c: Pick<PolicyPromptContext, 'employees' | 'frameworksInScope'>): string {
+  const n = c.employees ?? null;
+  const size =
+    n === null
+      ? null
+      : n < 10
+        ? 'micro (menos de 10 colaboradores)'
+        : n < 50
+          ? 'pequena (menos de 50 colaboradores)'
+          : n < 250
+            ? 'média (menos de 250 colaboradores)'
+            : 'grande (250 ou mais colaboradores)';
+  const lines = ['REGRAS DE REDAÇÃO (obrigatórias):'];
+  if (c.frameworksInScope?.length)
+    lines.push(
+      `- Referenciais em âmbito na entidade: ${c.frameworksInScope.join(', ')}. Cita e menciona apenas estes; não refiras outros referenciais nem regimes (por exemplo NIS2, DORA ou SOC 2) se não constarem desta lista.`,
+    );
+  else
+    lines.push(
+      '- A entidade ainda não adotou referenciais: segue a ISO/IEC 27001:2022 como boa prática e não refiras outros regimes.',
+    );
+  if (size)
+    lines.push(
+      `- Dimensão: entidade ${size}. A política tem de ser proporcional e exequível por esta equipa: agrega atividades e controlos, evita comités, funções e processos que a entidade não tem, prefere poucas metas mensuráveis (no máximo 5 a 6 indicadores) e periodicidades realistas; quando a independência exigir recursos externos, di-lo explicitamente.`,
+    );
+  else
+    lines.push(
+      '- Dimensão desconhecida: escreve regras proporcionais e assinala com [A COMPLETAR: …] o que depender da dimensão da equipa.',
+    );
+  lines.push(
+    '- Se os dados da ficha e do perfil divergirem (por exemplo número de colaboradores ou volume de negócios), não escolhas um valor: assinala a divergência com [A COMPLETAR: …].',
+  );
+  return lines.join('\n');
+}
 
 export const AnalysisSchema = z.object({
   summary: z.string(),
@@ -143,9 +186,11 @@ export function buildDraftMessages(c: PolicyPromptContext): ChatMessage[] {
       requisitos: requirementsBlock(c.requirements),
       texto_existente: content || '(vazio)',
     });
-    const extra = c.instructions?.trim()
-      ? `\n\n<instrucoes_do_utilizador>\n${c.instructions.trim()}\n</instrucoes_do_utilizador>`
-      : '';
+    const extra =
+      `\n\n${draftRules(c)}` +
+      (c.instructions?.trim()
+        ? `\n\n<instrucoes_do_utilizador>\n${c.instructions.trim()}\n</instrucoes_do_utilizador>`
+        : '');
     return [
       {
         role: 'system',
@@ -166,7 +211,7 @@ Escreve regras concretas e verificáveis. Quando faltar informação da organiza
     },
     {
       role: 'user',
-      content: `${contextBlock(c)}\n\n<politica_existente>\n${content || '(não existe texto: criar de raiz)'}\n</politica_existente>`,
+      content: `${contextBlock(c)}\n\n${draftRules(c)}\n\n<politica_existente>\n${content || '(não existe texto: criar de raiz)'}\n</politica_existente>`,
     },
   ];
 }

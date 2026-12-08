@@ -67,14 +67,24 @@ async function buildContext(db: ClientBase, r: Req): Promise<PolicyPromptContext
     [r.policy_version_id ?? r.policy_id],
   );
   const codes = r.input.frameworkCodes?.length ? r.input.frameworkCodes : null;
+  // Referenciais em âmbito: os pedidos com template só usam os controlos do template desses referenciais (sem
+  // referenciais adotados, só os da ISO 27001, como boa prática).
+  const inScope = await db.query<{ code: string; name: string }>(
+    `SELECT f.code, f.name FROM organization_frameworks ofw JOIN frameworks f ON f.id = ofw.framework_id
+      WHERE ofw.organization_id = $1 ORDER BY f.code`,
+    [r.organization_id],
+  );
+  const scopeCodes = inScope.rows.length ? inScope.rows.map((x) => x.code) : ['ISO27001_2022'];
   const reqs = await db.query<RequirementRef>(
     `SELECT f.code AS framework, fc.control_code AS code, fc.title, left(fc.description, 280) AS description
        FROM framework_controls fc JOIN frameworks f ON f.id = fc.framework_id
-      WHERE (CASE WHEN $3::uuid IS NOT NULL THEN fc.id IN (SELECT control_id FROM policy_template_controls WHERE template_id = $3)
+      WHERE (CASE WHEN $3::uuid IS NOT NULL
+                  THEN fc.id IN (SELECT control_id FROM policy_template_controls WHERE template_id = $3)
+                       AND f.code = ANY ($4::text[])
               WHEN $2::text[] IS NOT NULL THEN f.code = ANY ($2::text[])
               ELSE f.id IN (SELECT framework_id FROM organization_frameworks WHERE organization_id = $1) END)
       ORDER BY f.code, fc.sort_order LIMIT ${MAX_REQUIREMENTS}`,
-    [r.organization_id, codes, r.template_id],
+    [r.organization_id, codes, r.template_id, scopeCodes],
   );
   return {
     organizationName: org.rows[0]?.name ?? '',
@@ -86,6 +96,8 @@ async function buildContext(db: ClientBase, r: Req): Promise<PolicyPromptContext
     templatePrompt: tpl?.generation_prompt ?? null,
     ficha: org.rows[0] ? fichaText(org.rows[0]) : '',
     profile: org.rows[0]?.profile_description ?? null,
+    employees: org.rows[0]?.employees ?? null,
+    frameworksInScope: inScope.rows.map((x) => x.name),
   };
 }
 

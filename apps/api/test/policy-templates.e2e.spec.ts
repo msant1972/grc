@@ -247,6 +247,19 @@ describe('Templates de políticas: instanciação e geração', () => {
     expect(sent).toContain('RTO de 4 horas');
     expect(sent).toContain('[ISO27001_2022] A.8.13');
     expect(sent).not.toContain('{{');
+    // Só os requisitos dos referenciais em âmbito da entidade e as regras de proporcionalidade/âmbito.
+    const inScope = (
+      await asSystem((db) =>
+        db.query<{ code: string }>(
+          `SELECT f.code FROM organization_frameworks o JOIN frameworks f ON f.id = o.framework_id WHERE o.organization_id = $1`,
+          [ids.org.A],
+        ),
+      )
+    ).rows.map((x) => x.code);
+    for (const fw of ['NIS2', 'DORA', 'QNRCS', 'SOC2_TSC_2017', 'GDPR', 'ISO27001_2022'])
+      if (!inScope.includes(fw) && !(fw === 'ISO27001_2022' && inScope.length === 0))
+        expect(sent).not.toContain(`[${fw}] `);
+    expect(sent).toContain('REGRAS DE REDAÇÃO');
     const pol = await api()
       .get(org('A', `/policies/${res.body.policyId}`))
       .set(await auth('aCiso'))
@@ -402,20 +415,45 @@ describe('Eliminar políticas', () => {
         await api()
           .post(org('A', '/policies'))
           .set(await auth('aCiso'))
-          .send({ code, title: `Política ${code}`, scope: 'LOCAL', contentMarkdown: '# Política\n\nTexto de teste.' })
+          .send({
+            code,
+            title: `Política ${code}`,
+            scope: 'LOCAL',
+            contentMarkdown: '# Política\n\nTexto de teste.',
+          })
           .expect(201)
       ).body.id as string;
     const draft = await mk('DEL-1');
-    await api().delete(org('A', `/policies/${draft}`)).set(await auth('aOwner')).expect(403);
-    await api().delete(org('A', `/policies/${draft}`)).set(await auth('aCiso')).expect(200);
-    await api().get(org('A', `/policies/${draft}`)).set(await auth('aCiso')).expect(404);
+    await api()
+      .delete(org('A', `/policies/${draft}`))
+      .set(await auth('aOwner'))
+      .expect(403);
+    await api()
+      .delete(org('A', `/policies/${draft}`))
+      .set(await auth('aCiso'))
+      .expect(200);
+    await api()
+      .get(org('A', `/policies/${draft}`))
+      .set(await auth('aCiso'))
+      .expect(404);
 
     const locked = await mk('DEL-2');
-    const detail = await api().get(org('A', `/policies/${locked}`)).set(await auth('aCiso'));
+    const detail = await api()
+      .get(org('A', `/policies/${locked}`))
+      .set(await auth('aCiso'));
     const vid = detail.body.versions[0].id;
-    await api().post(org('A', `/policy-versions/${vid}/submit`)).set(await auth('aCiso')).expect(201);
-    await api().post(org('A', `/policy-versions/${vid}/approve`)).set(await auth('aCiso')).expect(201);
-    const res = await api().delete(org('A', `/policies/${locked}`)).set(await auth('aCiso')).expect(409);
+    await api()
+      .post(org('A', `/policy-versions/${vid}/submit`))
+      .set(await auth('aCiso'))
+      .expect(201);
+    await api()
+      .post(org('A', `/policy-versions/${vid}/approve`))
+      .set(await auth('aCiso'))
+      .expect(201);
+    const res = await api()
+      .delete(org('A', `/policies/${locked}`))
+      .set(await auth('aCiso'))
+      .expect(409);
     expect(res.body.message).toMatch(/aprovad/);
   });
 });
