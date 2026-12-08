@@ -659,6 +659,27 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
 - Acrescentados 96 alvos em falta (PARTIAL/RELATED) em SOC 2 (29), NIS2 (19), RGPD (45+) e DORA (3+6), e novos requisitos mapeados (DORA 12.4, 19.1–19.3, 26.2, 28.5; RGPD arts. 6–8, 10, 12, 15–22, 45–49).
 - QNRCS: validado contra `docs/mapeamento_iso_iec_27001_2022_qnrcs.md`. O documento usa categorias simplificadas (GR.1–RC.3, capacidades 1.1–5.3) que não coincidem com os códigos oficiais do catálogo (GR.CO, GR.GR, …, RC.CO); a comparação fez-se por correspondência de função (por exemplo GR.1 Contexto ↔ GR.CO, RS.2 Comunicações ↔ RS.NC) e acrescentaram-se 51 alvos em falta (PARTIAL/RELATED), incluindo requisitos que estavam sem mapeamento (GR.SP, RC.PR-2 a 6, ID.GA-9, RS.GI-2, RS.MI-1, RS.AI-2/3). Divergências do documento mantidas fora da matriz: agrupa DE/RS/RC por categorias que o QNRCS oficial não tem (RC.2 «Melhorias» ≈ ID.MC) e associa A.5.5/A.5.6 a «Ambiente de Negócio». Os arts. 18 e 20 do DORA e o art. 29 do RGPD passaram a existir no catálogo; o art. 27 do DORA e o art. 29 do DORA estão cobertos pelos requisitos 26.2 e 28.5.
 
+### Módulo AI (OpenRouter) — análise e geração de políticas (migração 0023)
+- **Configuração global** (Plataforma → AI, só `PLATFORM_SUPER_ADMIN`; `GET/PUT /platform/ai`, `GET /platform/ai/models`,
+  `POST /platform/ai/test`): ativo, API Key, modelo (lista pública do OpenRouter, com preço e indicação de suporte de
+  raciocínio), thinking ligado/desligado, nível de esforço (`minimal`/`low`/`medium`/`high`), máximo de tokens de saída e
+  temperatura. A chave é cifrada com AES-256-GCM (a mesma chave de `MFA_KEY_FILE`, `aad = platform-ai`), nunca é devolvida
+  (só `hasKey` e os últimos 4 caracteres) e não entra na auditoria. Thinking desligado envia `reasoning.enabled=false`;
+  ligado envia `reasoning.effort`.
+- **Global para todas as entidades**: depois de configurada e ativa, qualquer entidade pode usar a IA (sem ativação por
+  Holding). Os pedidos e a aplicação dos rascunhos ficam na auditoria (`AI_POLICY_ANALYSIS`, `AI_POLICY_DRAFT`,
+  `AI_DRAFT_APPLIED`).
+- **Assíncrono**: `POST /organizations/:orgId/policies/:id/ai/analyze|draft` cria um `ai_requests` (RLS) em fila e faz
+  `pg_notify('ai_requests')`; o **worker** (cadeia própria, para não bloquear os relatórios) chama o OpenRouter, guarda o
+  resultado, os tokens e o custo e repõe em fila os pedidos presos há mais de 10 minutos. O frontend faz polling.
+  Só quem pode redigir a política usa a IA; um pedido igual em curso devolve 409.
+- **Análise**: JSON validado (pontuação de cobertura, lacunas por requisito e gravidade, incoerências, texto sugerido).
+  **Geração**: Markdown em pt-PT; `POST …/ai/requests/:rid/apply` cria a versão DRAFT (ou atualiza o rascunho existente)
+  com «Gerado com IA»: continua a exigir revisão e aprovação humanas.
+- **Dados enviados a terceiros**: texto da política, nome/setor da organização, requisitos dos referenciais escolhidos
+  (por omissão, os adotados pela entidade; máx. 400) e instruções do utilizador. O texto da política é delimitado e tratado
+  como dados (mitigação de injeção de instruções).
+
 ## Pontos em aberto desta fase
 - Prazos DORA verificados contra o art. 5.º do Reg. Delegado (UE) 2025/301, incluindo a regra de fins de semana e feriados. O destinatário é a autoridade declarada pela entidade (`organizations.dora_authority`: BdP, ASF ou CMVM, migração 0017); sem declaração, mantém-se «Autoridade competente (DORA)». O âmbito de cada autoridade não é validado pela plataforma.
 - Análise do risco residual (art. 29.º do DL n.º 125/2025): a periodicidade depende de regulamentação do CNCS e não está modelada.

@@ -1,4 +1,4 @@
-import { Building2, Eye, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
+import { Building2, Eye, Sparkles, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { Tooltip } from '../components/ui/misc';
 import { useMe, usePermissions } from '../hooks/useMe';
@@ -31,6 +31,8 @@ export function Sidebar() {
     description: 'Administração da plataforma.',
   };
 
+  const aiItem: NavItem = { label: 'AI', to: '/platform/ai', icon: Sparkles, phase: 2, description: 'Integração com LLM (OpenRouter).' };
+
   return (
     <aside
       className={cn(
@@ -58,6 +60,7 @@ export function Sidebar() {
               <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted uppercase">Plataforma</div>
             )}
             <SidebarLink item={platformItem} readOnly={false} collapsed={collapsed} />
+            <SidebarLink item={aiItem} readOnly={false} collapsed={collapsed} />
           </div>
         )}
         {hasOrg && NAV.map((section) => {
@@ -101,7 +104,7 @@ function SidebarLink({ item, readOnly, collapsed }: { item: NavItem; readOnly: b
   const link = (
     <NavLink
       to={item.to}
-      end={item.to === '/'}
+      end={item.to === '/' || item.to === '/platform'}
       className={({ isActive }) =>
         cn(
           'relative flex h-9 items-center gap-3 rounded-md text-sm transition-colors',

@@ -104,6 +104,10 @@ beforeAll(async () => {
       `INSERT INTO policy_versions (organization_id, policy_id, version_number, content_markdown) VALUES ($1, $2, '1.0', 'IDOR rascunho') RETURNING id`,
       [B, policyId],
     );
+    const aiRequestId = await one(
+      `INSERT INTO ai_requests (organization_id, kind, policy_id, status, result_markdown) VALUES ($1, 'POLICY_DRAFT', $2, 'DONE', 'Rascunho IDOR com texto suficiente') RETURNING id`,
+      [B, policyId],
+    );
     const trainingId = await one(
       `INSERT INTO training_records (organization_id, user_id, course_name, audience) VALUES ($1, $2, 'IDOR curso', 'STAFF') RETURNING id`,
       [B, bUser],
@@ -222,6 +226,7 @@ beforeAll(async () => {
       stage: 'EARLY_WARNING',
       'policies:id': policyId,
       vid: versionId,
+      rid: aiRequestId,
       'training:id': trainingId,
       'management-reviews:id': reviewId,
       'objectives:id': objectiveId,
@@ -265,6 +270,7 @@ afterAll(async () => {
       await db.query('DELETE FROM evidence_collectors WHERE id = $1', [bResources.collectorId]);
       await db.query('DELETE FROM evidences WHERE id = $1', [bResources['evidences:id']]);
       await db.query('DELETE FROM security_incidents WHERE id = $1', [bResources['incidents:id']]);
+      await db.query('DELETE FROM ai_requests WHERE id = $1', [bResources.rid]);
       await db.query('DELETE FROM policy_versions WHERE id = $1', [bResources.vid]);
       await db.query('DELETE FROM policies WHERE id = $1', [bResources['policies:id']]);
       await db.query('DELETE FROM training_records WHERE id = $1', [bResources['training:id']]);

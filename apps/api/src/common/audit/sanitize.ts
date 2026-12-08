@@ -17,6 +17,9 @@ const SENSITIVE = new Set([
   'code',
   'requesterdetailsenc',
   'requester_details_enc',
+  'apikey',
+  'apikeyenc',
+  'api_key_enc',
 ]);
 
 /** Remove campos sensíveis (recursivamente) antes de gravar no trilho de auditoria (secção 4.8). */

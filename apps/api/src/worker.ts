@@ -7,6 +7,7 @@ import { processQueuedReports, requeueStale } from './jobs/audit-pack';
 import { maintainEvidence } from './jobs/evidence-expiry';
 import { sendReminders } from './jobs/governance-reminders';
 import { dailySnapshots } from './jobs/daily-snapshots';
+import { processAiRequests } from './jobs/ai-requests';
 import { scanExposure } from './jobs/exposure-scan';
 import { enqueueScheduledReports, processQueuedGenericReports } from './jobs/report-runs';
 
@@ -78,6 +79,17 @@ async function main() {
       .catch((err) => console.error('[worker] fila de relatórios', err));
     return draining;
   };
+  // Pedidos de IA (análise/geração de políticas): cadeia própria, porque uma chamada ao LLM pode demorar minutos.
+  let aiDraining: Promise<void> = Promise.resolve();
+  const drainAi = () => {
+    aiDraining = aiDraining
+      .then(async () => {
+        const a = await asSystem((db) => processAiRequests(db));
+        if (a.completed || a.failed) console.log(`[worker] pedidos de IA: ${JSON.stringify(a)}`);
+      })
+      .catch((err) => console.error('[worker] fila de IA', err));
+    return aiDraining;
+  };
   await asSystem((db) => requeueStale(db));
   const REPORTS = 'report-runs-sweep';
   await boss.createQueue(REPORTS);
@@ -85,6 +97,7 @@ async function main() {
   await boss.work(REPORTS, async () => {
     await asSystem((db) => requeueStale(db));
     await drain();
+    void drainAi();
   });
   // Superfície de ataque: verificações passivas diárias (02:00) e pedidos manuais via NOTIFY exposure_scan.
   let scanning: Promise<void> = Promise.resolve();
@@ -139,12 +152,15 @@ async function main() {
   await listener.connect();
   listener.on('notification', (msg) => {
     if (msg.channel === 'exposure_scan') void scan(msg.payload || undefined);
+    else if (msg.channel === 'ai_requests') void drainAi();
     else void drain();
   });
   listener.on('error', (err) => console.error('[worker] LISTEN', err));
   await listener.query('LISTEN report_runs');
   await listener.query('LISTEN exposure_scan');
+  await listener.query('LISTEN ai_requests');
   void drain();
+  void drainAi();
 
   const stop = async () => {
     await listener.end().catch(() => {});

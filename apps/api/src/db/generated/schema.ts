@@ -20,6 +20,7 @@ import {
   char,
   inet,
   bigserial,
+  smallint,
   primaryKey,
 } from 'drizzle-orm/pg-core';
 import { ltree, bytea } from '../custom-types';
@@ -3298,6 +3299,119 @@ export const trustedDevices = pgTable(
       name: 'trusted_devices_user_id_fkey',
     }).onDelete('cascade'),
     unique('trusted_devices_token_hash_key').on(table.tokenHash),
+  ],
+);
+
+export const platformAiSettings = pgTable(
+  'platform_ai_settings',
+  {
+    id: smallint().primaryKey().notNull(),
+    enabled: boolean().default(false).notNull(),
+    apiKeyEnc: bytea('api_key_enc'),
+    apiKeyLast4: varchar('api_key_last4', { length: 4 }),
+    model: varchar({ length: 200 }),
+    reasoningEnabled: boolean('reasoning_enabled').default(false).notNull(),
+    reasoningEffort: varchar('reasoning_effort', { length: 10 }).default('medium').notNull(),
+    maxOutputTokens: integer('max_output_tokens').default(8000).notNull(),
+    temperature: numeric({ precision: 3, scale: 2 }),
+    updatedBy: uuid('updated_by'),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.updatedBy],
+      foreignColumns: [users.id],
+      name: 'platform_ai_settings_updated_by_fkey',
+    }),
+    check('platform_ai_settings_id_check', sql`id = 1`),
+    check(
+      'platform_ai_settings_max_output_tokens_check',
+      sql`(max_output_tokens >= 256) AND (max_output_tokens <= 128000)`,
+    ),
+    check(
+      'platform_ai_settings_reasoning_effort_check',
+      sql`(reasoning_effort)::text = ANY ((ARRAY['minimal'::character varying, 'low'::character varying, 'medium'::character varying, 'high'::character varying])::text[])`,
+    ),
+    check(
+      'platform_ai_settings_temperature_check',
+      sql`(temperature >= (0)::numeric) AND (temperature <= (2)::numeric)`,
+    ),
+  ],
+);
+
+export const aiRequests = pgTable(
+  'ai_requests',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    kind: varchar({ length: 20 }).notNull(),
+    policyId: uuid('policy_id').notNull(),
+    policyVersionId: uuid('policy_version_id'),
+    input: jsonb().default({}).notNull(),
+    status: varchar({ length: 10 }).default('QUEUED').notNull(),
+    resultMarkdown: text('result_markdown'),
+    resultJson: jsonb('result_json'),
+    model: varchar({ length: 200 }),
+    reasoningEffort: varchar('reasoning_effort', { length: 10 }),
+    promptTokens: integer('prompt_tokens'),
+    completionTokens: integer('completion_tokens'),
+    costUsd: numeric('cost_usd', { precision: 12, scale: 6 }),
+    error: text(),
+    appliedVersionId: uuid('applied_version_id'),
+    requestedBy: uuid('requested_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true, mode: 'string' }),
+    finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'string' }),
+  },
+  (table) => [
+    index('idx_ai_requests_policy').using(
+      'btree',
+      table.policyId.asc().nullsLast().op('timestamptz_ops'),
+      table.createdAt.desc().nullsFirst().op('timestamptz_ops'),
+    ),
+    index('idx_ai_requests_queue')
+      .using('btree', table.createdAt.asc().nullsLast().op('timestamptz_ops'))
+      .where(sql`((status)::text = 'QUEUED'::text)`),
+    foreignKey({
+      columns: [table.appliedVersionId],
+      foreignColumns: [policyVersions.id],
+      name: 'ai_requests_applied_version_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organizations.id],
+      name: 'ai_requests_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId, table.policyId],
+      foreignColumns: [policies.id, policies.organizationId],
+      name: 'ai_requests_policy_id_organization_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.policyVersionId],
+      foreignColumns: [policyVersions.id],
+      name: 'ai_requests_policy_version_id_fkey',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.requestedBy],
+      foreignColumns: [users.id],
+      name: 'ai_requests_requested_by_fkey',
+    }),
+    pgPolicy('tenant_isolation', {
+      as: 'permissive',
+      for: 'all',
+      to: ['public'],
+      using: sql`(organization_id = ANY (app_org_ids()))`,
+      withCheck: sql`(organization_id = ANY (app_org_ids()))`,
+    }),
+    check(
+      'ai_requests_kind_check',
+      sql`(kind)::text = ANY ((ARRAY['POLICY_ANALYSIS'::character varying, 'POLICY_DRAFT'::character varying])::text[])`,
+    ),
+    check(
+      'ai_requests_status_check',
+      sql`(status)::text = ANY ((ARRAY['QUEUED'::character varying, 'RUNNING'::character varying, 'DONE'::character varying, 'FAILED'::character varying])::text[])`,
+    ),
   ],
 );
 

@@ -58,6 +58,8 @@ import {
   infoSharingAgreements,
   incidentDelayNotices,
   trustedDevices,
+  platformAiSettings,
+  aiRequests,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
@@ -130,6 +132,7 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   rjcAnnualReports: many(rjcAnnualReports),
   infoSharingAgreements: many(infoSharingAgreements),
   incidentDelayNotices: many(incidentDelayNotices),
+  aiRequests: many(aiRequests),
   controlEvidences: many(controlEvidences),
   processingActivityControls: many(processingActivityControls),
   riskControlLinks: many(riskControlLinks),
@@ -253,6 +256,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   infoSharingAgreements: many(infoSharingAgreements),
   incidentDelayNotices: many(incidentDelayNotices),
   trustedDevices: many(trustedDevices),
+  platformAiSettings: many(platformAiSettings),
+  aiRequests: many(aiRequests),
   organizationMeasureChecks: many(organizationMeasureChecks),
   organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
 }));
@@ -444,6 +449,7 @@ export const policiesRelations = relations(policies, ({ one, many }) => ({
     references: [organizations.id],
   }),
   policyVersions: many(policyVersions),
+  aiRequests: many(aiRequests),
 }));
 
 export const controlTestsRelations = relations(controlTests, ({ one }) => ({
@@ -516,6 +522,12 @@ export const policyVersionsRelations = relations(policyVersions, ({ one, many })
   }),
   policyLocalAddenda: many(policyLocalAddenda),
   policyAcknowledgments: many(policyAcknowledgments),
+  aiRequests_appliedVersionId: many(aiRequests, {
+    relationName: 'aiRequests_appliedVersionId_policyVersions_id',
+  }),
+  aiRequests_policyVersionId: many(aiRequests, {
+    relationName: 'aiRequests_policyVersionId_policyVersions_id',
+  }),
 }));
 
 export const policyLocalAddendaRelations = relations(policyLocalAddenda, ({ one }) => ({
@@ -1186,6 +1198,38 @@ export const incidentDelayNoticesRelations = relations(incidentDelayNotices, ({ 
 export const trustedDevicesRelations = relations(trustedDevices, ({ one }) => ({
   user: one(users, {
     fields: [trustedDevices.userId],
+    references: [users.id],
+  }),
+}));
+
+export const platformAiSettingsRelations = relations(platformAiSettings, ({ one }) => ({
+  user: one(users, {
+    fields: [platformAiSettings.updatedBy],
+    references: [users.id],
+  }),
+}));
+
+export const aiRequestsRelations = relations(aiRequests, ({ one }) => ({
+  policyVersion_appliedVersionId: one(policyVersions, {
+    fields: [aiRequests.appliedVersionId],
+    references: [policyVersions.id],
+    relationName: 'aiRequests_appliedVersionId_policyVersions_id',
+  }),
+  organization: one(organizations, {
+    fields: [aiRequests.organizationId],
+    references: [organizations.id],
+  }),
+  policy: one(policies, {
+    fields: [aiRequests.organizationId],
+    references: [policies.id],
+  }),
+  policyVersion_policyVersionId: one(policyVersions, {
+    fields: [aiRequests.policyVersionId],
+    references: [policyVersions.id],
+    relationName: 'aiRequests_policyVersionId_policyVersions_id',
+  }),
+  user: one(users, {
+    fields: [aiRequests.requestedBy],
     references: [users.id],
   }),
 }));

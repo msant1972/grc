@@ -9,7 +9,7 @@ let src = readFileSync(file, 'utf8');
 const replacements = [
   [/\/\/ TODO: failed to parse database type '(ltree|bytea)'\n\s*/g, ''],
   [/unknown\("path"\)/g, 'ltree("path")'],
-  [/unknown\("(mfa_secret_enc|requester_details_enc)"\)/g, 'bytea("$1")'],
+  [/unknown\("(mfa_secret_enc|requester_details_enc|api_key_enc)"\)/g, 'bytea("$1")'],
   // O introspector escreve DEFAULT '' como .default(') — string por terminar.
   [/\.default\('\)/g, ".default('')"],
 ];

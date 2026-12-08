@@ -83,6 +83,13 @@ export class GovernanceService {
       : canManage(this.roles, 'policies.local.approve') || canManage(this.roles, 'risks.edit');
   }
 
+  /** Política própria da entidade em que o utilizador pode redigir (usado pelo módulo AI). */
+  async assertCanAuthor(orgId: string, policyId: string): Promise<Policy> {
+    const p = await this.loadPolicy(orgId, policyId, true);
+    if (!this.canAuthor(p)) throw new ForbiddenException('Sem permissão para editar esta política');
+    return p;
+  }
+
   private canApprove(p: Pick<Policy, 'scope'>) {
     return this.isGroup(p)
       ? canManage(this.roles, 'policies.group.approve')

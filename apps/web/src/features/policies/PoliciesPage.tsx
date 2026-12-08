@@ -14,6 +14,7 @@ import { cn } from '../../lib/utils';
 import { useTenant } from '../../stores/session';
 import { PageHeader } from '../placeholder/ComingSoon';
 import { fmtDate } from '../vciso/types';
+import { PolicyAiPanel } from './PolicyAi';
 
 type Scope = 'MANDATORY_GROUP' | 'RECOMMENDED_GROUP' | 'LOCAL';
 type VStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'PUBLISHED' | 'ARCHIVED';
@@ -451,6 +452,8 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
               </>
             )}
           </div>
+
+          {p.can.author && <PolicyAiPanel orgId={orgId} policyId={p.id} onApplied={refresh} />}
 
           {p.versions.map((v) => (
             <section

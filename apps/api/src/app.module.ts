@@ -17,6 +17,7 @@ import { ResilienceModule } from './modules/resilience/resilience.module';
 import { RjcModule } from './modules/rjc/rjc.module';
 import { IncidentsModule } from './modules/incidents/incidents.module';
 import { GovernanceModule } from './modules/governance/governance.module';
+import { AiModule } from './modules/ai/ai.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { VendorsModule } from './modules/vendors/vendors.module';
 import { EvidenceModule } from './modules/evidence/evidence.module';
@@ -42,6 +43,7 @@ import { VcisoModule } from './modules/vciso/vciso.module';
     RjcModule,
     IncidentsModule,
     GovernanceModule,
+    AiModule,
     PrivacyModule,
     VendorsModule,
     EvidenceModule,
