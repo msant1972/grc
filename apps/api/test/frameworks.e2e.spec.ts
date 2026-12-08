@@ -2,6 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, tokenFor } from './support/app';
+import { ensureMandatoryFrameworks } from '../src/db/catalog';
 import { asSystem, fixtureIds, type FixtureIds } from './support/db';
 import type { UserKey } from './support/fixtures';
 
@@ -168,7 +169,76 @@ describe('Âmbito de referenciais por entidade', () => {
       .get(`/api/v1/organizations/${child.body.id}/frameworks`)
       .set(await auth('hCiso'))
       .expect(200);
-    expect(list.body.map((f: { framework: { code: string } }) => f.framework.code)).toEqual(['GDPR']);
+    expect(list.body.map((f: { framework: { code: string } }) => f.framework.code).sort()).toEqual([
+      'GDPR',
+      'ISO27001_2022',
+    ]);
+    expect(
+      list.body.find((f: { framework: { code: string } }) => f.framework.code === 'ISO27001_2022'),
+    ).toMatchObject({
+      framework: { mandatory: true },
+      scopeOrigin: 'LOCAL',
+    });
+    // A ISO 27001 é obrigatória: ninguém a retira (nem o administrador do Grupo).
+    await api()
+      .delete(`/api/v1/organizations/${child.body.id}/frameworks/ISO27001_2022`)
+      .set(await auth('hAdmin'))
+      .expect(409);
+    await api()
+      .put(`/api/v1/organizations/${child.body.id}/frameworks/ISO27001_2022/active`)
+      .set(await auth('hAdmin'))
+      .send({ active: false })
+      .expect(409);
+    // O administrador do Grupo liga e desliga um referencial opcional; a ligação fica imposta pelo grupo.
+    const on = await api()
+      .put(`/api/v1/organizations/${child.body.id}/frameworks/DORA/active`)
+      .set(await auth('hAdmin'))
+      .send({ active: true })
+      .expect(200);
+    expect(on.body).toMatchObject({ scopeOrigin: 'MANDATORY_GROUP' });
+    await api()
+      .put(`/api/v1/organizations/${child.body.id}/frameworks/DORA/active`)
+      .set(await auth('hAdmin'))
+      .send({ active: true })
+      .expect(200); // idempotente
+    await api()
+      .put(`/api/v1/organizations/${child.body.id}/frameworks/DORA/active`)
+      .set(await auth('hAdmin'))
+      .send({ active: false })
+      .expect(200);
+    const after = await api()
+      .get(`/api/v1/organizations/${child.body.id}/frameworks`)
+      .set(await auth('hCiso'))
+      .expect(200);
+    expect(after.body.some((f: { framework: { code: string } }) => f.framework.code === 'DORA')).toBe(false);
+    // Sem escopo de grupo (ou fora da árvore) não se altera o âmbito.
+    await api()
+      .put(`/api/v1/organizations/${child.body.id}/frameworks/DORA/active`)
+      .set(await auth('bAdmin'))
+      .send({ active: true })
+      .expect(403);
+    await api()
+      .put(`/api/v1/organizations/${child.body.id}/frameworks/DORA/active`)
+      .set(await auth('aAuditor'))
+      .send({ active: true })
+      .expect(403);
+    // Backfill: uma entidade sem a ISO 27001 fica com ela e com os controlos, sem duplicar.
+    await asSystem((db) =>
+      db.query(
+        `DELETE FROM organization_frameworks WHERE organization_id = $1 AND framework_id = (SELECT id FROM frameworks WHERE code = 'ISO27001_2022')`,
+        [child.body.id],
+      ),
+    );
+    const fixed = await asSystem((db) => ensureMandatoryFrameworks(db, ['ISO27001_2022'], child.body.id));
+    expect(fixed).toBe(1);
+    expect(await asSystem((db) => ensureMandatoryFrameworks(db, ['ISO27001_2022'], child.body.id))).toBe(0);
+    const healed = await api()
+      .get(`/api/v1/organizations/${child.body.id}/frameworks`)
+      .set(await auth('hCiso'))
+      .expect(200);
+    expect(
+      healed.body.some((f: { framework: { code: string } }) => f.framework.code === 'ISO27001_2022'),
+    ).toBe(true);
     // Não deixar a entidade nova afetar as outras suites (contagens da árvore).
     await asSystem((db) => db.query('DELETE FROM organizations WHERE id = $1', [child.body.id]));
   });

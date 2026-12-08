@@ -43,6 +43,9 @@ type CascadeInput = z.infer<typeof CascadeSchema>;
 type ControlInput = z.infer<typeof UpdateControlSchema>;
 type Origin = 'LOCAL' | 'RECOMMENDED_GROUP' | 'MANDATORY_GROUP';
 
+/** Referenciais obrigatórios em todas as entidades: ligam-se na criação e ninguém os retira. */
+export const MANDATORY_FRAMEWORKS: readonly string[] = ['ISO27001_2022'];
+
 const ORIGIN_RANK: Record<Origin, number> = { LOCAL: 0, RECOMMENDED_GROUP: 1, MANDATORY_GROUP: 2 };
 
 /** Âmbito de referenciais por entidade, instanciação de controlos, cumprimento cruzado e roll-up (secção 4.1). */
@@ -137,11 +140,30 @@ export class FrameworksService {
     return this.scopeDtoFor(orgId, fw.code);
   }
 
+  /**
+   * Interruptor do cartão «Referenciais»: idempotente. Quem tem o âmbito de grupo liga-o como imposto pelo grupo
+   * (a entidade deixa de o poder retirar sozinha); caso contrário fica local.
+   */
+  async setActive(orgId: string, code: string, active: boolean) {
+    const fw = await this.catalog.framework(code);
+    const existing = await this.scopeRow(orgId, fw.code);
+    if (active) {
+      if (existing) return this.scopeDtoFor(orgId, fw.code);
+      return this.activate(orgId, { framework: fw.code }, this.hasGroupScope() ? 'MANDATORY_GROUP' : 'LOCAL');
+    }
+    if (existing) await this.deactivate(orgId, fw.code);
+    return { framework: fw.code, active: false };
+  }
+
   /** Retira o referencial do âmbito. Os controlos e o seu histórico mantêm-se (podem servir outros referenciais). */
   async deactivate(orgId: string, code: string) {
     const fw = await this.catalog.framework(code);
     const row = await this.scopeRow(orgId, fw.code);
     if (!row) throw new NotFoundException(`${fw.shortName} não está no âmbito desta entidade`);
+    if (MANDATORY_FRAMEWORKS.includes(fw.code))
+      throw new ConflictException(
+        `${fw.shortName} é obrigatória em todas as entidades e não pode ser retirada`,
+      );
     if (row.scopeOrigin === 'MANDATORY_GROUP' && !this.hasGroupScope()) {
       throw new ForbiddenException('Referencial imposto pela Holding: só o grupo o pode retirar');
     }
@@ -234,7 +256,7 @@ export class FrameworksService {
 
   /** Ativação automática (secção 4.1): RGPD em todas as entidades; NIS2 quando o enquadramento é ESSENTIAL/IMPORTANT. */
   async ensureDefaults(orgId: string, nis2Classification: string | null) {
-    const wanted = ['GDPR'];
+    const wanted = [...MANDATORY_FRAMEWORKS, 'GDPR'];
     if (nis2Classification === 'ESSENTIAL' || nis2Classification === 'IMPORTANT') wanted.push('NIS2');
     for (const code of wanted) {
       const fw = (await this.catalog.frameworks()).find((f) => f.code === code);
@@ -610,6 +632,7 @@ export class FrameworksService {
       version: fw.version,
       type: fw.type,
       isPivot: fw.isPivot,
+      mandatory: MANDATORY_FRAMEWORKS.includes(fw.code),
     };
   }
 

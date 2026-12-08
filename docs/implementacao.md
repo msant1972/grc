@@ -697,6 +697,12 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
 - **Web**: Plataforma → AI tem os separadores *Configuração*, *IA Logs* (tabela com filtros e painel de detalhe) e *Resumo Custos* (gráfico circular por empresa, histograma diário e três totais).
 - A tabela está excluída do schema gerado (`scripts/postpull.mjs`), porque o schema completo excedia o limite de instanciação de tipos do TypeScript (TS2589); é acedida por SQL.
 
+### Referenciais obrigatórios e cartão «Referenciais de cumprimento»
+
+- **ISO/IEC 27001 obrigatória** em todas as entidades (`MANDATORY_FRAMEWORKS` em `frameworks.service.ts`): `ensureDefaults()` liga-a (com o RGPD, e o NIS2 quando aplicável) na criação da entidade e `deactivate()` recusa-a a todos os papéis (409). O seed corrido no deploy (`ensureMandatoryFrameworks`, em `src/db/catalog.ts`) acrescenta-a, com os controlos, às entidades existentes que ainda não a tenham; é idempotente.
+- **Estrutura Societária**: ao selecionar uma entidade há um cartão com um interruptor por referencial (`PUT /organizations/:orgId/frameworks/:code/active`, `{ active }`, idempotente). A ISO 27001 aparece ligada e bloqueada («Obrigatório»). Só quem tem o escopo `GROUP` de `frameworks.scope` (administrador e CISO do Grupo) liga e desliga; os restantes veem o estado em leitura. Um referencial ligado por quem tem escopo de grupo fica `MANDATORY_GROUP` (a entidade não o retira sozinha). Desligar mantém controlos e histórico.
+- O interceptor de auditoria trunca `action` a 50 caracteres (`audit_logs.action` é VARCHAR(50)), para rotas com nomes longos.
+
 ## Pontos em aberto desta fase
 - Prazos DORA verificados contra o art. 5.º do Reg. Delegado (UE) 2025/301, incluindo a regra de fins de semana e feriados. O destinatário é a autoridade declarada pela entidade (`organizations.dora_authority`: BdP, ASF ou CMVM, migração 0017); sem declaração, mantém-se «Autoridade competente (DORA)». O âmbito de cada autoridade não é validado pela plataforma.
 - Análise do risco residual (art. 29.º do DL n.º 125/2025): a periodicidade depende de regulamentação do CNCS e não está modelada.

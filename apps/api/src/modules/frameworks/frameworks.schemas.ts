@@ -37,6 +37,8 @@ const ScopeFields = {
 export const ActivateFrameworkSchema = z.object({ framework: frameworkCode, ...ScopeFields }).strict();
 export const UpdateFrameworkScopeSchema = z.object(ScopeFields).partial().strict();
 
+export const SetActiveSchema = z.object({ active: z.boolean() }).strict();
+
 export const CascadeSchema = z
   .object({
     framework: frameworkCode,

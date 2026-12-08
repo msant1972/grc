@@ -14,7 +14,7 @@ import {
   tierOf,
 } from '../modules/vendors/vendor-tiering';
 import { canonicalJson, sha256 } from '../common/util/hash';
-import { importCatalog } from './catalog';
+import { ensureMandatoryFrameworks, importCatalog } from './catalog';
 import { seedPhase6Demo } from './seed-phase6';
 import { seedPhase7Demo } from './seed-phase7';
 
@@ -39,6 +39,9 @@ async function main() {
     console.log(
       `[seed] catálogo: ${cat.frameworks} referenciais, ${cat.controls} requisitos, ${cat.mappings} mapeamentos`,
     );
+
+    const fixed = await ensureMandatoryFrameworks(db);
+    if (fixed) console.log(`[seed] ISO 27001 acrescentada a ${fixed} entidades`);
 
     await upsertUser(db, email, 'Administrador da Plataforma', password, true);
     console.log(`[seed] super-admin: ${email}`);

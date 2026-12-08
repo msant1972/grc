@@ -12,6 +12,8 @@ export interface FrameworkRef {
   version: string;
   type: string;
   isPivot: boolean;
+  /** Obrigatório em todas as entidades (ISO 27001): não se retira. */
+  mandatory?: boolean;
 }
 
 export interface CatalogFramework extends FrameworkRef {

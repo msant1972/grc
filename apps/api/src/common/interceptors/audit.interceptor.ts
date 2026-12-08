@@ -27,11 +27,15 @@ export class AuditInterceptor implements NestInterceptor {
         if (!this.ctx.raw.get('auditRecorded')) {
           const routePath = (req.route as { path?: string } | undefined)?.path ?? req.path;
           const id =
-            (result && typeof result === 'object' && 'id' in result && typeof result.id === 'string' && result.id) ||
+            (result &&
+              typeof result === 'object' &&
+              'id' in result &&
+              typeof result.id === 'string' &&
+              result.id) ||
             Object.values(req.params ?? {}).at(-1) ||
             '-';
           await this.audit.record({
-            action: `${req.method} ${routePath}`,
+            action: `${req.method} ${routePath}`.slice(0, 50), // audit_logs.action é VARCHAR(50)
             entityType: context.getClass().name.replace(/Controller$/, ''),
             entityId: String(id),
             after: req.body && Object.keys(req.body as object).length ? req.body : undefined,

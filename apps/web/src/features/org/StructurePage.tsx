@@ -8,7 +8,7 @@ import { Card, CardBody, CardHeader, CardTitle } from '../../components/ui/card'
 import { Dialog, DialogContent } from '../../components/ui/dialog';
 import { Field, Input, Select } from '../../components/ui/input';
 import { EmptyState, ErrorText, Spinner, Tooltip } from '../../components/ui/misc';
-import { usePermission } from '../../hooks/useMe';
+import { usePermission, usePermissions } from '../../hooks/useMe';
 import { api, ApiError } from '../../lib/api';
 import {
   NIS2_LABELS,
@@ -101,6 +101,7 @@ export function StructurePage() {
               hasChildren={!!tree.data?.some((o) => o.parentId === selected.id)}
               onRemoved={() => setSelectedId(selected.parentId)}
             />
+            <FrameworksCard org={selected} />
             <ProfileCard org={selected} canEdit={riskEdit.write} />
             {usersManage.write ? (
               <MembersCard org={selected} />
@@ -123,6 +124,99 @@ export function StructurePage() {
         )}
       </div>
     </div>
+  );
+}
+
+interface CatalogFw {
+  code: string;
+  name: string;
+  shortName: string;
+  mandatory?: boolean;
+}
+interface ScopeFw {
+  framework: { code: string };
+  scopeOrigin: 'LOCAL' | 'RECOMMENDED_GROUP' | 'MANDATORY_GROUP';
+}
+
+/** Referenciais de cumprimento da entidade: interruptores (a ISO 27001 é obrigatória; só o grupo liga e desliga). */
+function FrameworksCard({ org }: { org: Organization }) {
+  const qc = useQueryClient();
+  const { data: perms } = usePermissions();
+  const canToggle = !!perms?.permissions['frameworks.scope'].scopes.includes('GROUP');
+  const catalog = useQuery({
+    queryKey: ['fw-catalog'],
+    queryFn: () => api<CatalogFw[]>('/frameworks', { tenant: false }),
+    staleTime: 10 * 60_000,
+  });
+  const scope = useQuery({
+    queryKey: ['org-frameworks', org.id],
+    queryFn: () => orgApi<ScopeFw[]>(`/organizations/${org.id}/frameworks`),
+  });
+  const toggle = useMutation({
+    mutationFn: ({ code, active }: { code: string; active: boolean }) =>
+      orgApi(`/organizations/${org.id}/frameworks/${code}/active`, { method: 'PUT', body: { active } }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['org-frameworks', org.id] });
+      void qc.invalidateQueries({ queryKey: ['fw-scope', org.id] });
+      void qc.invalidateQueries({ queryKey: ['compliance', org.id] });
+    },
+  });
+  const active = new Map(scope.data?.map((s) => [s.framework.code, s]) ?? []);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Referenciais de cumprimento</CardTitle>
+      </CardHeader>
+      <CardBody className="space-y-3">
+        <p className="text-sm text-fg-secondary">
+          A ISO/IEC 27001 é obrigatória em todas as entidades; os restantes referenciais são opcionais.
+          {canToggle
+            ? ' Ao desligar um referencial, os controlos e o histórico mantêm-se.'
+            : ' Só o administrador do Grupo liga e desliga referenciais.'}
+        </p>
+        {(catalog.isLoading || scope.isLoading) && <Spinner />}
+        <ErrorText>{toggle.error?.message ?? scope.error?.message}</ErrorText>
+        <ul className="divide-y divide-border">
+          {catalog.data?.map((f) => {
+            const entry = active.get(f.code);
+            const on = !!entry;
+            const locked = !!f.mandatory || !canToggle;
+            return (
+              <li key={f.code} className="flex items-center gap-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-fg">{f.name}</div>
+                  <div className="flex gap-1.5 pt-0.5">
+                    {f.mandatory && <Badge tone="primary">Obrigatório</Badge>}
+                    {entry?.scopeOrigin === 'MANDATORY_GROUP' && !f.mandatory && (
+                      <Badge tone="accent">Imposto pelo grupo</Badge>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={`${f.shortName}${f.mandatory ? ' (obrigatório)' : ''}`}
+                  disabled={locked || toggle.isPending}
+                  onClick={() => toggle.mutate({ code: f.code, active: !on })}
+                  className={cn(
+                    'relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+                    on ? 'bg-primary' : 'bg-border',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform',
+                      on && 'translate-x-5',
+                    )}
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </CardBody>
+    </Card>
   );
 }
 

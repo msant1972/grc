@@ -215,7 +215,8 @@ export function validateCatalog(c: Catalog): void {
     const seen = new Set<string>();
     for (const row of m.measures) {
       const k = `${row.group}|${row.code}`;
-      if (seen.has(k)) errors.push(`Medidas públicas ${m.framework}: ${row.code} repetido no grupo ${row.group}`);
+      if (seen.has(k))
+        errors.push(`Medidas públicas ${m.framework}: ${row.code} repetido no grupo ${row.group}`);
       seen.add(k);
     }
   }
@@ -231,7 +232,8 @@ export function validateCatalog(c: Catalog): void {
           continue;
         }
         const known = new Set([...fw.controls.map((x) => x.code), ...fw.groups.map((g) => g.code)]);
-        for (const ctl of list) if (!known.has(ctl)) errors.push(`Template ${t.code}: ${fwCode}/${ctl} inexistente`);
+        for (const ctl of list)
+          if (!known.has(ctl)) errors.push(`Template ${t.code}: ${fwCode}/${ctl} inexistente`);
       }
     }
   }
@@ -252,7 +254,14 @@ export async function importCatalog(
   db: ClientBase,
   catalog: Catalog = loadCatalog(),
 ): Promise<ImportSummary> {
-  const summary: ImportSummary = { frameworks: 0, controls: 0, mappings: 0, measures: 0, publicMeasures: 0, policyTemplates: 0 };
+  const summary: ImportSummary = {
+    frameworks: 0,
+    controls: 0,
+    mappings: 0,
+    measures: 0,
+    publicMeasures: 0,
+    policyTemplates: 0,
+  };
   const controlIds = new Map<string, string>(); // "FW|CODE" -> id
 
   // O índice único parcial só admite um pivô: retira-se primeiro a marca a quem a perdeu.
@@ -404,8 +413,18 @@ export async function importCatalog(
                                        generation_prompt, review_cycle_months, suggested_scope)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          ON CONFLICT (code) DO NOTHING RETURNING id`,
-        [t.code, t.domain, t.domainOrder, t.sortOrder, t.name, t.scopeDescription, t.coveredControls, t.prompt,
-          t.reviewCycleMonths, t.suggestedScope],
+        [
+          t.code,
+          t.domain,
+          t.domainOrder,
+          t.sortOrder,
+          t.name,
+          t.scopeDescription,
+          t.coveredControls,
+          t.prompt,
+          t.reviewCycleMonths,
+          t.suggestedScope,
+        ],
       );
       const id = ins.rows[0]?.id;
       if (!id) continue;
@@ -457,4 +476,39 @@ async function upsertControl(
     [frameworkId, c.parentId, c.code, c.domain, c.title, c.description, c.tsc, c.weight, c.sortOrder, c.own],
   );
   return r.rows[0]!.id;
+}
+
+/**
+ * Garante os referenciais obrigatórios (ISO/IEC 27001) em todas as entidades que ainda não os tenham, com os
+ * respetivos controlos (como o FrameworksService.activate). Idempotente. Devolve o número de entidades corrigidas.
+ */
+export async function ensureMandatoryFrameworks(
+  db: ClientBase,
+  codes = ['ISO27001_2022'],
+  onlyOrgId: string | null = null,
+): Promise<number> {
+  let fixed = 0;
+  for (const code of codes) {
+    const added = await db.query(
+      `INSERT INTO organization_frameworks (organization_id, framework_id, certification_status, target_score)
+       SELECT o.id, f.id, 'READINESS', 85
+         FROM organizations o CROSS JOIN frameworks f
+        WHERE f.code = $1 AND ($2::uuid IS NULL OR o.id = $2)
+          AND NOT EXISTS (SELECT 1 FROM organization_frameworks x WHERE x.organization_id = o.id AND x.framework_id = f.id)`,
+      [code, onlyOrgId],
+    );
+    fixed += added.rowCount ?? 0;
+    // Pivô: todos os requisitos folha são controlos da entidade.
+    await db.query(
+      `INSERT INTO organization_controls (organization_id, control_id)
+       SELECT ofw.organization_id, fc.id
+         FROM organization_frameworks ofw
+         JOIN frameworks f ON f.id = ofw.framework_id
+         JOIN framework_controls fc ON fc.framework_id = f.id
+        WHERE f.code = $1 AND f.is_pivot AND fc.parent_control_id IS NOT NULL AND ($2::uuid IS NULL OR ofw.organization_id = $2)
+       ON CONFLICT DO NOTHING`,
+      [code, onlyOrgId],
+    );
+  }
+  return fixed;
 }

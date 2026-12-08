@@ -9,6 +9,7 @@ import {
   Inject,
   Param,
   Patch,
+  Put,
   Post,
   Query,
 } from '@nestjs/common';
@@ -28,10 +29,11 @@ import {
   CascadeSchema,
   FrameworkQuerySchema,
   MappingsQuerySchema,
+  SetActiveSchema,
   UpdateControlSchema,
   UpdateFrameworkScopeSchema,
 } from './frameworks.schemas';
-import { FrameworksService } from './frameworks.service';
+import { FrameworksService, MANDATORY_FRAMEWORKS } from './frameworks.service';
 
 const CODE = /^[A-Za-z0-9_.-]{1,50}$/;
 
@@ -52,6 +54,7 @@ export class FrameworksCatalogController {
       version: f.version,
       type: f.type,
       isPivot: f.isPivot,
+      mandatory: MANDATORY_FRAMEWORKS.includes(f.code),
       description: f.description,
       requirements: f.requirements.length,
       ownControls: f.requirements.filter((r) => r.own).length,
@@ -155,6 +158,16 @@ export class OrganizationFrameworksController {
     @Body(new ZodPipe(UpdateFrameworkScopeSchema)) body: z.infer<typeof UpdateFrameworkScopeSchema>,
   ) {
     return this.svc.updateScope(orgId, code, body);
+  }
+
+  @RequirePermission('frameworks.scope', 'write')
+  @Put('frameworks/:code/active')
+  setActive(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Param('code') code: string,
+    @Body(new ZodPipe(SetActiveSchema)) body: z.infer<typeof SetActiveSchema>,
+  ) {
+    return this.svc.setActive(orgId, code, body.active);
   }
 
   @RequirePermission('frameworks.scope', 'write')

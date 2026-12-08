@@ -168,7 +168,7 @@ function ScopeCard({
           {canWrite && (
             <div className="flex gap-1">
               <EditScopeDialog orgId={orgId} entry={entry} />
-              {!locked && (
+              {!locked && !entry.framework.mandatory && (
                 <Button
                   variant="ghost"
                   size="sm"
