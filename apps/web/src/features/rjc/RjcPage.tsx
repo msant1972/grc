@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardBody, CardHeader, CardTitle } from '../../components/ui/card';
@@ -97,6 +98,9 @@ export function RjcPage() {
             </Badge>
             <p>Comunicado à autoridade: {fmt(s.officer.notifiedAt)}</p>
             <p className="text-fg-secondary">{s.officer.note}</p>
+            <Button asChild size="sm" variant={s.officer.designated ? 'secondary' : 'primary'}>
+              <Link to="/governance?tab=contacts">{s.officer.designated ? 'Alterar' : 'Designar'}</Link>
+            </Button>
           </CardBody>
         </Card>
         <Card>
@@ -109,6 +113,9 @@ export function RjcPage() {
             </Badge>
             <p>Comunicado à autoridade: {fmt(s.contactPoint.notifiedAt)}</p>
             <p className="text-fg-secondary">{s.contactPoint.note}</p>
+            <Button asChild size="sm" variant={s.contactPoint.designated ? 'secondary' : 'primary'}>
+              <Link to="/governance?tab=contacts">{s.contactPoint.designated ? 'Alterar' : 'Designar'}</Link>
+            </Button>
           </CardBody>
         </Card>
         <Card>
