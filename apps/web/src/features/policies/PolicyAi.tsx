@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Markdown } from '../../components/Markdown';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Dialog, DialogContent } from '../../components/ui/dialog';
@@ -312,24 +313,24 @@ function ResultDialog({
                 {a.suggestedText && (
                   <div>
                     <h4 className="text-sm font-semibold">Texto sugerido</h4>
-                    <pre className="max-h-64 overflow-auto rounded-md bg-surface-muted p-3 text-xs whitespace-pre-wrap">
-                      {a.suggestedText}
-                    </pre>
+                    <div className="max-h-80 overflow-auto rounded-md border border-border p-4">
+                      <Markdown>{a.suggestedText}</Markdown>
+                    </div>
                   </div>
                 )}
               </>
             ) : (
-              <pre className="max-h-96 overflow-auto rounded-md bg-surface-muted p-3 text-xs whitespace-pre-wrap">
-                {r.resultMarkdown}
-              </pre>
+              <div className="max-h-96 overflow-auto rounded-md border border-border p-4">
+                <Markdown>{r.resultMarkdown ?? ''}</Markdown>
+              </div>
             )}
           </div>
         )}
         {r?.status === 'DONE' && r.kind === 'POLICY_DRAFT' && (
           <div className="space-y-3">
-            <pre className="max-h-[28rem] overflow-auto rounded-md bg-surface-muted p-3 text-xs whitespace-pre-wrap">
-              {r.resultMarkdown}
-            </pre>
+            <div className="max-h-[28rem] overflow-auto rounded-md border border-border p-4">
+              <Markdown>{r.resultMarkdown ?? ''}</Markdown>
+            </div>
             {blockedBy && <p className="text-xs text-warning">{blockedBy}</p>}
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={onClose}>

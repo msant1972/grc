@@ -680,6 +680,11 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
   (por omissão, os adotados pela entidade; máx. 400) e instruções do utilizador. O texto da política é delimitado e tratado
   como dados (mitigação de injeção de instruções).
 
+### Políticas: leitura em Markdown e aprovação pelo administrador do Grupo
+
+- As versões das políticas, as adendas e os resultados da IA são apresentados com o Markdown renderizado (`components/Markdown.tsx`, `react-markdown` + GFM, sem HTML em bruto), com leitura em ecrã completo; o editor de versões tem um separador «Pré-visualizar».
+- `policies.local.approve` passou a `FULL` para o `HOLDING_ADMIN` (aprova, devolve e, com `risks.edit`, publica políticas locais e a SoA), tal como já aprovava e publicava as de grupo.
+
 ### Templates de políticas (migração 0024)
 
 - **Catálogo global** `policy_templates` (43 políticas, 9 domínios; seed em `apps/api/db/catalog/policy-templates/templates.json`, importado por `pnpm db:catalog` só quando o código ainda não existe, para nunca apagar edições). Cada template tem nome, domínio, âmbito, pontos a cobrir, controlos por referencial (`policy_template_controls`), prompt de geração, ciclo de revisão e âmbito sugerido. Só o super-admin edita (Plataforma → *Templates de Políticas*, `/platform/policy-templates`).

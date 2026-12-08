@@ -15,6 +15,7 @@ import { useTenant } from '../../stores/session';
 import { PageHeader } from '../placeholder/ComingSoon';
 import { fmtDate } from '../vciso/types';
 import { NewPolicyChooser, TemplateDialog, UploadDialog, type NewMode } from './NewPolicy';
+import { Markdown } from '../../components/Markdown';
 import { PolicyAiPanel, VersionAiAssist } from './PolicyAi';
 import { PolicyControlsCard } from './PolicyControlsCard';
 
@@ -566,6 +567,11 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
                       </Button>
                     </>
                   )}
+                  {!p.can.approve && v.status === 'IN_REVIEW' && (
+                    <span className="text-xs text-fg-muted">
+                      Aguarda aprovação de quem tem essa permissão
+                    </span>
+                  )}
                   {p.can.publish && v.status === 'APPROVED' && (
                     <Button
                       size="sm"
@@ -587,9 +593,7 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
                 {v.changeSummary && (
                   <p className="text-xs text-fg-secondary">Alterações: {v.changeSummary}</p>
                 )}
-                <pre className="max-h-64 overflow-auto font-sans text-sm whitespace-pre-wrap text-fg">
-                  {v.contentMarkdown}
-                </pre>
+                <PolicyText title={`${p.code} — v${v.versionNumber}`} text={v.contentMarkdown} />
                 {v.sha256Hash && (
                   <p className="text-[11px] text-fg-muted">
                     Aprovada por {v.approvedByName ?? '—'} em {fmtDateTime(v.approvedAt)}{' '}
@@ -630,9 +634,7 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
                         )}
                       </span>
                     </div>
-                    <pre className="font-sans text-sm whitespace-pre-wrap text-fg">
-                      {v.addendum.contentMarkdown}
-                    </pre>
+                    <Markdown>{v.addendum.contentMarkdown}</Markdown>
                   </div>
                 )}
               </div>
@@ -663,6 +665,30 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
   );
 }
 
+/** Texto da política renderizado (Markdown), com leitura em ecrã completo. */
+function PolicyText({ title, text }: { title: string; text: string }) {
+  const [full, setFull] = useState(false);
+  return (
+    <div className="space-y-1">
+      <div className="max-h-96 overflow-auto rounded-md border border-border bg-surface p-4">
+        <Markdown>{text}</Markdown>
+      </div>
+      <div className="flex justify-end">
+        <Button size="sm" variant="ghost" onClick={() => setFull(true)}>
+          Ler em ecrã completo
+        </Button>
+      </div>
+      {full && (
+        <Dialog open onOpenChange={(o) => !o && setFull(false)}>
+          <DialogContent title={title} className="w-[min(96vw,60rem)]">
+            <Markdown className="text-base">{text}</Markdown>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
 function VersionDialog({
   orgId,
   policy,
@@ -678,6 +704,7 @@ function VersionDialog({
 }) {
   const base = version ?? policy.versions.find((v) => v.status === 'PUBLISHED');
   const [content, setContent] = useState(base?.contentMarkdown ?? '');
+  const [preview, setPreview] = useState(false);
   const [summary, setSummary] = useState(version?.changeSummary ?? '');
   const m = useMutation({
     mutationFn: () =>
@@ -715,7 +742,34 @@ function VersionDialog({
           <Field label="Resumo das alterações" htmlFor="ver-sum">
             <Input id="ver-sum" value={summary} onChange={(e) => setSummary(e.target.value)} />
           </Field>
-          <Field label="Conteúdo (Markdown)" htmlFor="ver-content">
+          <div className="flex items-center justify-between">
+            <label htmlFor="ver-content" className="text-sm font-medium text-fg">
+              Conteúdo (Markdown)
+            </label>
+            <div className="flex gap-1" role="tablist" aria-label="Modo do editor">
+              {(['edit', 'preview'] as const).map((m) => (
+                <Button
+                  key={m}
+                  size="sm"
+                  variant={preview === (m === 'preview') ? 'secondary' : 'ghost'}
+                  role="tab"
+                  aria-selected={preview === (m === 'preview')}
+                  onClick={() => setPreview(m === 'preview')}
+                >
+                  {m === 'edit' ? 'Editar' : 'Pré-visualizar'}
+                </Button>
+              ))}
+            </div>
+          </div>
+          {preview ? (
+            <div className="max-h-[28rem] min-h-40 overflow-auto rounded-md border border-border p-4">
+              {content.trim() ? (
+                <Markdown>{content}</Markdown>
+              ) : (
+                <p className="text-sm text-fg-muted">Sem conteúdo.</p>
+              )}
+            </div>
+          ) : (
             <Textarea
               id="ver-content"
               rows={16}
@@ -723,7 +777,7 @@ function VersionDialog({
               value={content}
               onChange={(e) => setContent(e.target.value)}
             />
-          </Field>
+          )}
           <ErrorText>{m.error?.message}</ErrorText>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={onClose}>

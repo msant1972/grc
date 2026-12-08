@@ -96,7 +96,7 @@ const MATRIX = {
   ],
   /** Aprovar Políticas / SoA Locais */
   'policies.local.approve': [
-    'NONE',
+    'FULL',
     'FULL',
     'READ',
     'READ',

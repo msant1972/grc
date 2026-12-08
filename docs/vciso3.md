@@ -114,7 +114,7 @@ O `PLATFORM_SUPER_ADMIN` não consta da matriz por não atuar dentro dos tenants
 | Gerir Âmbito de Referenciais | Grupo | Grupo | Leitura | Leitura | Leitura | Local | Leitura | Não | Não | Leitura | Leitura |
 | Aprovar Políticas de Grupo | Sim | Sim | Sim | Leitura | Não | Não | Não | Não | Não | Não | Não |
 | Publicar Políticas de Grupo (já aprovadas) | Sim | Sim | Não | Leitura | Não | Não | Não | Não | Não | Não | Não |
-| Aprovar Políticas / SoA Locais | Não | Sim | Leitura | Leitura | Não | Sim | Sim | Não | Não | Não | Leitura |
+| Aprovar Políticas / SoA Locais | Sim | Sim | Leitura | Leitura | Não | Sim | Sim | Não | Não | Não | Leitura |
 | Editar Riscos e Ativos Locais | Sim | Sim | Leitura | Leitura | Sim | Sim | Leitura | Atribuídos | Leitura | Leitura | Leitura |
 | Aprovar Exceções | Não | Grupo | Leitura | Leitura | Não | Local | Leitura | Pedir | Não | Não | Leitura |
 | Submeter Evidências | Sim | Sim | Não | Leitura | Sim | Sim | Não | Sim | Não | Sim | Leitura |
