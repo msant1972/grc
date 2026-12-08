@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Network, Pencil, Plus, Server, Trash2 } from 'lucide-react';
+import { Download, Network, Pencil, Plus, Server, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Badge } from '../../components/ui/badge';
@@ -9,7 +9,7 @@ import { Dialog, DialogContent } from '../../components/ui/dialog';
 import { Field, Input, Select } from '../../components/ui/input';
 import { EmptyState, ErrorText, Spinner } from '../../components/ui/misc';
 import { useActiveOrg, usePermissions } from '../../hooks/useMe';
-import { api } from '../../lib/api';
+import { api, ApiError, download, uploadForm } from '../../lib/api';
 import { cn } from '../../lib/utils';
 import { useTenant } from '../../stores/session';
 import { PageHeader } from '../placeholder/ComingSoon';
@@ -413,10 +413,18 @@ function AssetsTab({ orgId, manage }: { orgId: string; manage: boolean }) {
     queryFn: () => orgApi<Asset[]>(`/organizations/${orgId}/assets`),
   });
   const [editing, setEditing] = useState<Asset | 'new' | null>(null);
+  const [importing, setImporting] = useState(false);
   const qc = useQueryClient();
   const del = useMutation({
     mutationFn: (id: string) => orgApi(`/organizations/${orgId}/assets/${id}`, { method: 'DELETE' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['assets', orgId] }),
+  });
+  const exp = useMutation({
+    mutationFn: () =>
+      download(
+        `/organizations/${orgId}/assets/export`,
+        `ativos-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      ),
   });
   if (q.isLoading) return <Spinner className="mx-auto my-16 block" />;
   if (q.error) return <ErrorText>{q.error.message}</ErrorText>;
@@ -424,13 +432,29 @@ function AssetsTab({ orgId, manage }: { orgId: string; manage: boolean }) {
     <Card>
       <CardHeader>
         <CardTitle>Inventário de ativos</CardTitle>
-        {manage && (
-          <Button size="sm" onClick={() => setEditing('new')}>
-            <Plus /> Novo ativo
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={exp.isPending}
+            onClick={() => exp.mutate()}
+            title="Descarrega o inventário em Excel (serve também de modelo para importar)"
+          >
+            <Download /> Exportar Excel
           </Button>
-        )}
+          {manage && (
+            <Button size="sm" variant="secondary" onClick={() => setImporting(true)}>
+              <Upload /> Importar Excel
+            </Button>
+          )}
+          {manage && (
+            <Button size="sm" onClick={() => setEditing('new')}>
+              <Plus /> Novo ativo
+            </Button>
+          )}
+        </div>
       </CardHeader>
-      <ErrorText>{del.error?.message}</ErrorText>
+      <ErrorText>{del.error?.message ?? exp.error?.message}</ErrorText>
       {q.data!.length === 0 ? (
         <EmptyState icon={Server} title="Sem ativos inventariados">
           Registe os ativos que suportam os processos críticos e classifique a confidencialidade, integridade
@@ -509,7 +533,135 @@ function AssetsTab({ orgId, manage }: { orgId: string; manage: boolean }) {
           onClose={() => setEditing(null)}
         />
       )}
+      {importing && (
+        <AssetImportDialog
+          orgId={orgId}
+          onTemplate={() => exp.mutate()}
+          onClose={() => setImporting(false)}
+        />
+      )}
     </Card>
+  );
+}
+
+interface ImportResult {
+  applied: boolean;
+  created: number;
+  updated: number;
+  unchanged: number;
+  errors: { row: number; message: string }[];
+}
+
+/** Importação do inventário a partir de Excel: tudo ou nada, com os erros indicados por linha. */
+function AssetImportDialog({
+  orgId,
+  onTemplate,
+  onClose,
+}: {
+  orgId: string;
+  onTemplate: () => void;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const [file, setFile] = useState<File | null>(null);
+  const m = useMutation({
+    mutationFn: async () => {
+      const form = new FormData();
+      form.append('file', file!);
+      try {
+        return await uploadForm<ImportResult>(`/organizations/${orgId}/assets/import`, form);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 413)
+          throw new ApiError(413, 'O ficheiro excede o tamanho máximo (5 MB)');
+        throw e;
+      }
+    },
+    onSuccess: (r) => {
+      if (r.applied) void qc.invalidateQueries({ queryKey: ['assets', orgId] });
+    },
+  });
+  const r = m.data;
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        title="Importar ativos de Excel"
+        description="Os ativos com o mesmo nome são atualizados; os restantes são criados. Nenhum ativo é removido."
+        className="w-[min(94vw,40rem)]"
+      >
+        <div className="space-y-4 text-sm">
+          <ul className="list-disc space-y-1 pl-5 text-fg-secondary">
+            <li>
+              Use como modelo o ficheiro{' '}
+              <button type="button" className="text-primary underline" onClick={onTemplate}>
+                exportado
+              </button>{' '}
+              (colunas Nome, Tipo, Processo de negócio, C, I, D, Responsável). As colunas Criticidade e Riscos
+              são calculadas e ignoradas.
+            </li>
+            <li>O processo tem de existir no BIA da entidade e o responsável é indicado pelo email.</li>
+            <li>Se alguma linha tiver erros, nada é importado: corrija o ficheiro e volte a enviar.</li>
+          </ul>
+          <Field label="Ficheiro (.xlsx, até 5 MB)" htmlFor="asset-import-file">
+            <Input
+              id="asset-import-file"
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              onChange={(e) => {
+                setFile(e.target.files?.[0] ?? null);
+                m.reset();
+              }}
+            />
+          </Field>
+          <ErrorText>{m.error?.message}</ErrorText>
+          {r?.applied && (
+            <div className="rounded-md border border-border bg-muted/40 p-3">
+              Importação concluída: <strong>{r.created}</strong> criados, <strong>{r.updated}</strong> atualizados
+              {r.unchanged ? (
+                <>
+                  , <strong>{r.unchanged}</strong> sem alterações
+                </>
+              ) : null}
+              .
+            </div>
+          )}
+          {r && !r.applied && (
+            <div className="space-y-2">
+              <p className="font-medium text-critical">
+                Nada foi importado: {r.errors.length} {r.errors.length === 1 ? 'erro' : 'erros'} no ficheiro.
+              </p>
+              <div className="max-h-64 overflow-y-auto rounded-md border border-border">
+                <table className="w-full text-xs">
+                  <thead className="sticky top-0 bg-surface text-left text-fg-secondary">
+                    <tr>
+                      <th className="w-16 px-3 py-1.5 font-medium">Linha</th>
+                      <th className="px-3 py-1.5 font-medium">Erro</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {r.errors.map((e, i) => (
+                      <tr key={i}>
+                        <td className="px-3 py-1.5 tabular-nums">{e.row}</td>
+                        <td className="px-3 py-1.5">{e.message}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={onClose}>
+              {r?.applied ? 'Fechar' : 'Cancelar'}
+            </Button>
+            {!r?.applied && (
+              <Button disabled={!file} loading={m.isPending} onClick={() => m.mutate()}>
+                <Upload /> Importar
+              </Button>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

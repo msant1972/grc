@@ -249,6 +249,17 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - RTO sugerido = 75 % do MTPD, nunca acima dele; RPO por omissão = RTO.
 - Criticidade do processo: MTPD ≤ 4 h crítica, ≤ 24 h alta, ≤ 72 h média.
 - Ativos: criticidade = máx(C, I, D). O processo e o responsável são validados dentro da entidade.
+- Inventário em Excel (`assets-excel.service.ts`, biblioteca `exceljs`):
+  - `GET /organizations/:orgId/assets/export` (`risks.edit` leitura): folha «Ativos» (Nome, Tipo, Processo de negócio,
+    C, I, D, Responsável por email, Criticidade e Riscos calculados) e folha «Listas» com os tipos, processos e
+    responsáveis válidos, usados como listas de validação nas células; auditado como `ASSET_EXPORT`;
+  - `POST /organizations/:orgId/assets/import` (multipart `file`, .xlsx até 5 MB e 2000 linhas; só quem gere ativos):
+    o ficheiro exportado serve de modelo; o tipo aceita o código ou a etiqueta em português; o processo é procurado
+    pelo nome e o responsável pelo email (tem de ter papel ativo na entidade);
+  - os ativos com o mesmo nome (sem distinguir maiúsculas nem acentos) são atualizados e os restantes criados; nada é
+    removido; tudo ou nada: se alguma linha tiver erros, nada é aplicado e a resposta lista os erros por linha;
+  - cada criação e alteração fica auditada (`ASSET_CREATED` / `ASSET_UPDATED`, com `source: 'excel'`);
+  - na página Ativos & BIA → Inventário de ativos, botões «Exportar Excel» e «Importar Excel».
 - Riscos:
   - níveis P×I: 1–4 baixo, 5–9 médio, 10–16 alto, 17–25 crítico;
   - heatmap 5×5 inerente/residual;

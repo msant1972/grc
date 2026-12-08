@@ -23,6 +23,7 @@
     "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
     "drizzle-orm": "^0.45.4",
+    "exceljs": "^4.4.0",
     "mammoth": "^1.13.1",
     "nestjs-cls": "^7.1.0",
     "otplib": "^13.6.0",

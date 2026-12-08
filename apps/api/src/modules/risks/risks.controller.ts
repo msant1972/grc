@@ -11,7 +11,11 @@ import {
   Put,
   Query,
   Res,
+  StreamableFile,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import type { z } from 'zod';
 import { RequestContext } from '../../common/context/request-context';
@@ -23,6 +27,7 @@ import {
 import { UuidPipe } from '../../common/pipes/uuid-param.pipe';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { can } from '../rbac/permissions';
+import { AssetsExcelService } from './assets-excel.service';
 import { ExceptionsService } from './exceptions.service';
 import {
   AcceptRiskSchema,
@@ -50,6 +55,7 @@ export class RisksController {
     private readonly risks: RisksService,
     private readonly exceptions: ExceptionsService,
     private readonly soa: SoaService,
+    private readonly excel: AssetsExcelService,
     private readonly ctx: RequestContext,
   ) {}
 
@@ -93,6 +99,27 @@ export class RisksController {
   @Get('assets')
   assets(@Param('orgId', UuidPipe) orgId: string) {
     return this.risks.assets(orgId);
+  }
+
+  @RequirePermission('risks.edit', 'read')
+  @Get('assets/export')
+  async exportAssets(@Param('orgId', UuidPipe) orgId: string) {
+    const { filename, body } = await this.excel.export(orgId);
+    return new StreamableFile(body, {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      disposition: `attachment; filename="${filename}"`,
+    });
+  }
+
+  @RequirePermission('risks.edit', 'write')
+  @Post('assets/import')
+  @HttpCode(200)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5 } }))
+  importAssets(
+    @Param('orgId', UuidPipe) orgId: string,
+    @UploadedFile() file: { buffer: Buffer; originalname: string } | undefined,
+  ) {
+    return this.excel.import(orgId, file);
   }
 
   @RequirePermission('risks.edit', 'write')

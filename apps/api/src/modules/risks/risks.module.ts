@@ -1,3 +1,4 @@
+import { AssetsExcelService } from './assets-excel.service';
 import { Module } from '@nestjs/common';
 import { FrameworksModule } from '../frameworks/frameworks.module';
 import { ExceptionsService } from './exceptions.service';
@@ -10,6 +11,6 @@ import { QuantService } from './quant.service';
 @Module({
   imports: [FrameworksModule],
   controllers: [RisksController, QuantController],
-  providers: [RisksService, ExceptionsService, SoaService, QuantService],
+  providers: [RisksService, AssetsExcelService, ExceptionsService, SoaService, QuantService],
 })
 export class RisksModule {}
