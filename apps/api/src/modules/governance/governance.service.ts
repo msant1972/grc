@@ -274,6 +274,24 @@ export class GovernanceService {
     return this.getPolicy(orgId, p!.id);
   }
 
+  /** Elimina uma política que nunca foi aprovada (só rascunhos / em revisão); as aprovadas são imutáveis. */
+  async deletePolicy(orgId: string, id: string) {
+    const before = await this.assertCanAuthor(orgId, id);
+    if (before.organizationId !== orgId) throw new ForbiddenException('Sem permissão para eliminar esta política');
+    const vs = await this.ctx.db
+      .select({ n: policyVersions.versionNumber, status: policyVersions.status })
+      .from(policyVersions)
+      .where(eq(policyVersions.policyId, id));
+    const locked = vs.find((v) => ['APPROVED', 'PUBLISHED', 'ARCHIVED'].includes(v.status));
+    if (locked)
+      throw new ConflictException(
+        `A versão ${locked.n} já foi aprovada: as versões aprovadas são imutáveis e a política não pode ser eliminada.`,
+      );
+    await this.ctx.db.delete(policies).where(eq(policies.id, id));
+    await this.audit.record({ action: 'POLICY_DELETE', entityType: 'policy', entityId: id, before });
+    return { deleted: true };
+  }
+
   async updatePolicy(orgId: string, id: string, input: z.infer<typeof UpdatePolicySchema>) {
     const before = await this.loadPolicy(orgId, id, true);
     if (!this.canAuthor(before)) throw new ForbiddenException('Sem permissão para editar esta política');

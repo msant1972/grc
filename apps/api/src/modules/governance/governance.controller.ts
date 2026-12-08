@@ -49,6 +49,11 @@ export class GovernanceController {
     return this.gov.getPolicy(orgId, id);
   }
 
+  @Delete('policies/:id')
+  deletePolicy(@Param('orgId', UuidPipe) orgId: string, @Param('id', UuidPipe) id: string) {
+    return this.gov.deletePolicy(orgId, id);
+  }
+
   @Patch('policies/:id')
   updatePolicy(
     @Param('orgId', UuidPipe) orgId: string,

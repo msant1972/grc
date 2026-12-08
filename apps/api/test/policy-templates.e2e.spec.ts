@@ -394,3 +394,28 @@ describe('Políticas ↔ controlos ↔ evidências', () => {
       .expect(403);
   });
 });
+
+describe('Eliminar políticas', () => {
+  it('elimina rascunhos; recusa políticas com versões aprovadas e utilizadores sem permissão', async () => {
+    const mk = async (code: string) =>
+      (
+        await api()
+          .post(org('A', '/policies'))
+          .set(await auth('aCiso'))
+          .send({ code, title: `Política ${code}`, scope: 'LOCAL', contentMarkdown: '# Política\n\nTexto de teste.' })
+          .expect(201)
+      ).body.id as string;
+    const draft = await mk('DEL-1');
+    await api().delete(org('A', `/policies/${draft}`)).set(await auth('aOwner')).expect(403);
+    await api().delete(org('A', `/policies/${draft}`)).set(await auth('aCiso')).expect(200);
+    await api().get(org('A', `/policies/${draft}`)).set(await auth('aCiso')).expect(404);
+
+    const locked = await mk('DEL-2');
+    const detail = await api().get(org('A', `/policies/${locked}`)).set(await auth('aCiso'));
+    const vid = detail.body.versions[0].id;
+    await api().post(org('A', `/policy-versions/${vid}/submit`)).set(await auth('aCiso')).expect(201);
+    await api().post(org('A', `/policy-versions/${vid}/approve`)).set(await auth('aCiso')).expect(201);
+    const res = await api().delete(org('A', `/policies/${locked}`)).set(await auth('aCiso')).expect(409);
+    expect(res.body.message).toMatch(/aprovad/);
+  });
+});

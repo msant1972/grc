@@ -423,6 +423,14 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
       orgApi(`/organizations/${orgId}${path}`, { method: 'POST', body }),
     onSuccess: refresh,
   });
+  const [, setSearch] = useSearchParams();
+  const del = useMutation({
+    mutationFn: () => orgApi(`/organizations/${orgId}/policies/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['policies', orgId] });
+      setSearch({});
+    },
+  });
   const [editing, setEditing] = useState<Version | 'new' | null>(null);
   const [addendumFor, setAddendumFor] = useState<Version | null>(null);
   const [acksFor, setAcksFor] = useState<string | null>(null);
@@ -436,7 +444,7 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
       description={p ? `${SCOPE[p.scope][0]} · revisão a cada ${p.reviewCycleMonths} meses` : undefined}
     >
       {q.isLoading && <Spinner className="mx-auto my-10 block" />}
-      <ErrorText>{q.error?.message ?? act.error?.message}</ErrorText>
+      <ErrorText>{q.error?.message ?? act.error?.message ?? del.error?.message}</ErrorText>
       {p && (
         <div className="space-y-5">
           {myPending && current && (
@@ -473,6 +481,31 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
               </>
             )}
           </div>
+
+          {p.can.author &&
+            !p.inherited &&
+            !p.versions.some((v) => ['APPROVED', 'PUBLISHED', 'ARCHIVED'].includes(v.status)) && (
+              <div className="flex items-center justify-between rounded-md border border-border p-3 text-sm">
+                <span className="text-fg-secondary">
+                  Esta política nunca foi aprovada e pode ser eliminada.
+                </span>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  loading={del.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Eliminar a política ${p.code} e todas as suas versões em rascunho/revisão?`,
+                      )
+                    )
+                      del.mutate();
+                  }}
+                >
+                  Eliminar política
+                </Button>
+              </div>
+            )}
 
           <PolicyControlsCard orgId={orgId} policyId={p.id} canEdit={p.can.author} />
 
