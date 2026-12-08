@@ -317,6 +317,7 @@ export class FrameworksService {
                       controlId: t.controlId,
                       code: c.code,
                       title: c.title,
+                      description: c.description,
                       frameworkCode: c.frameworkCode,
                       own: t.own,
                       strength: t.strength,

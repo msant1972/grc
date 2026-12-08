@@ -179,6 +179,7 @@ export function ControlDrawer({
           description={frameworkName}
         >
           <div className="space-y-5">
+            {control.description && <p className="text-sm text-fg-secondary">{control.description}</p>}
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={control.effectiveStatus} applicable={control.isApplicable} />
               {control.scopeOrigin && control.scopeOrigin !== 'LOCAL' && (

@@ -46,6 +46,7 @@ export interface MatrixControl {
   controlId: string;
   code: string;
   title: string;
+  description?: string | null;
   frameworkCode: string;
   own: boolean;
   strength: MappingStrength | null;

@@ -56,6 +56,7 @@ export function MatrixTab({
 }) {
   const [gapsOnly, setGapsOnly] = useState(false);
   const [query, setQuery] = useState('');
+  // O último requisito sob o rato fica em foco, para se poder mover o rato para o painel lateral sem o perder.
   const [hover, setHover] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<MatrixControl | null>(null);
@@ -120,7 +121,7 @@ export function MatrixTab({
     return [...byId.values()].sort((a, b) => a.code.localeCompare(b.code, 'pt', { numeric: true }));
   }, [c]);
 
-  const activeId = hover ?? pinned;
+  const activeId = pinned ?? hover;
   const active = useMemo(
     () => c?.domains.flatMap((d) => d.requirements).find((r) => r.id === activeId) ?? null,
     [c, activeId],
@@ -245,7 +246,7 @@ export function MatrixTab({
                             isPivot={isPivot}
                             active={r.id === activeId}
                             pinned={r.id === pinned}
-                            onHover={setHover}
+                            onHover={(id) => id && setHover(id)}
                             onPin={() => setPinned(pinned === r.id ? null : r.id)}
                             onOpenControl={setDrawer}
                           />
@@ -367,7 +368,6 @@ function RequirementRow({
   return (
     <li
       onMouseEnter={() => onHover(r.id)}
-      onMouseLeave={() => onHover(null)}
       className={cn(
         'border-l-2 px-5 py-3 transition-colors',
         active ? 'border-l-primary bg-primary-soft/40' : 'border-l-transparent',
@@ -380,7 +380,6 @@ function RequirementRow({
           className="min-w-0 flex-1 text-left"
           onClick={() => (isPivot && own ? onOpenControl(own) : onPin())}
           onFocus={() => onHover(r.id)}
-          onBlur={() => onHover(null)}
           aria-pressed={isPivot ? undefined : pinned}
         >
           <div className="flex items-baseline gap-2">
