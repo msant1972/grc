@@ -68,7 +68,7 @@ const MATRIX = {
   ],
   /** Aprovar Políticas de Grupo */
   'policies.group.approve': [
-    'NONE',
+    'FULL',
     'FULL',
     'FULL',
     'READ',

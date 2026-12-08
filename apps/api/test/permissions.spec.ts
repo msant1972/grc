@@ -8,8 +8,8 @@ describe('Matriz de permissões (secção 3.4)', () => {
     for (const a of ACTIONS) for (const r of ROLES) expect(scopeOf(r, a)).toBeTruthy();
   });
 
-  it('aprovação separada da publicação (correção #8 do registo de alterações)', () => {
-    expect(can(['HOLDING_ADMIN'], 'policies.group.approve', 'write')).toBe(false);
+  it('aprovação de políticas de grupo: o administrador da Holding aprova e publica (decisão do cliente, 2026-12-08); a administração só aprova', () => {
+    expect(can(['HOLDING_ADMIN'], 'policies.group.approve', 'write')).toBe(true);
     expect(can(['HOLDING_ADMIN'], 'policies.group.publish', 'write')).toBe(true);
     expect(can(['HOLDING_BOARD_MEMBER'], 'policies.group.approve', 'write')).toBe(true);
     expect(can(['HOLDING_BOARD_MEMBER'], 'policies.group.publish', 'write')).toBe(false);

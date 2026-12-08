@@ -112,7 +112,7 @@ O `PLATFORM_SUPER_ADMIN` não consta da matriz por não atuar dentro dos tenants
 | Criar/Editar Sub-empresas | Sim | Não | Não | Não | Apenas filhas | Não | Não | Não | Não | Não | Não |
 | Gerir Utilizadores e RBAC | Grupo | Não | Não | Não | Local | Não | Não | Não | Não | Não | Não |
 | Gerir Âmbito de Referenciais | Grupo | Grupo | Leitura | Leitura | Leitura | Local | Leitura | Não | Não | Leitura | Leitura |
-| Aprovar Políticas de Grupo | Não | Sim | Sim | Leitura | Não | Não | Não | Não | Não | Não | Não |
+| Aprovar Políticas de Grupo | Sim | Sim | Sim | Leitura | Não | Não | Não | Não | Não | Não | Não |
 | Publicar Políticas de Grupo (já aprovadas) | Sim | Sim | Não | Leitura | Não | Não | Não | Não | Não | Não | Não |
 | Aprovar Políticas / SoA Locais | Não | Sim | Leitura | Leitura | Não | Sim | Sim | Não | Não | Não | Leitura |
 | Editar Riscos e Ativos Locais | Sim | Sim | Leitura | Leitura | Sim | Sim | Leitura | Atribuídos | Leitura | Leitura | Leitura |

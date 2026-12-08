@@ -268,7 +268,7 @@ describe('Governação — políticas, adendas e tomada de conhecimento', () => 
     expect(edit.status).toBe(409);
   });
 
-  it('políticas de grupo só na Holding, aprovadas pelo CISO de grupo', async () => {
+  it('políticas de grupo só na Holding, aprovadas e publicadas pelo administrador do grupo', async () => {
     const atA = await api()
       .post(org('A', '/policies'))
       .set(await auth('aCiso'))
@@ -291,14 +291,15 @@ describe('Governação — políticas, adendas e tomada de conhecimento', () => 
     const byAdmin = await api()
       .post(org('H', `/policy-versions/${groupVersion}/approve`))
       .set(await auth('hAdmin'));
-    expect(byAdmin.status).toBe(403);
+    expect(byAdmin.status).toBe(201);
+    // O CISO continua a poder aprovar, mas a versão já está aprovada.
     expect(
       (
         await api()
           .post(org('H', `/policy-versions/${groupVersion}/approve`))
           .set(await auth('hCiso'))
       ).status,
-    ).toBe(201);
+    ).toBe(409);
     expect(
       (
         await api()

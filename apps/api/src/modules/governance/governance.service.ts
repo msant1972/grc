@@ -362,7 +362,7 @@ export class GovernanceService {
         if (!this.canApprove(p))
           throw new ForbiddenException(
             this.isGroup(p)
-              ? 'Políticas de grupo são aprovadas pelo CISO ou pelo órgão de direção da Holding'
+              ? 'Políticas de grupo são aprovadas pelo administrador, pelo CISO ou pelo órgão de direção da Holding'
               : 'Sem permissão para aprovar políticas locais',
           );
         if (v.status !== 'IN_REVIEW')

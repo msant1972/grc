@@ -342,7 +342,7 @@ Registo das decisões tomadas durante a implementação de `docs/vciso3.md`.
 - Políticas: rascunho → revisão → aprovação (MFA recente, SHA-256 sobre o conteúdo, IP, aprovador) → publicação (arquiva
   a anterior e marca a próxima revisão). Uma única versão em curso por política; versões aprovadas imutáveis (trigger).
 - Âmbito de grupo (obrigatória/recomendada) só na Holding: redigir com permissões de grupo, aprovar com
-  `policies.group.approve` (CISO ou órgão de direção da Holding), publicar com `policies.group.publish`.
+  `policies.group.approve` (administrador, CISO ou órgão de direção da Holding), publicar com `policies.group.publish`.
 - As subsidiárias veem as políticas de grupo publicadas (RLS `group_shared_read`) e podem acrescentar uma adenda local
   por versão, com o mesmo ciclo de aprovação local.
 - Campanhas de tomada de conhecimento para os membros da entidade (ou só o órgão de direção), com notificação.
