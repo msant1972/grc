@@ -453,7 +453,18 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
             )}
           </div>
 
-          {p.can.author && <PolicyAiPanel orgId={orgId} policyId={p.id} onApplied={refresh} />}
+          {p.can.author && (
+            <PolicyAiPanel
+              orgId={orgId}
+              policyId={p.id}
+              onApplied={refresh}
+              blockedBy={
+                open && open.status !== 'DRAFT'
+                  ? `A versão ${open.versionNumber} está ${open.status === 'IN_REVIEW' ? 'em revisão' : 'aprovada por publicar'}: não é possível criar um rascunho até ser devolvida ou publicada.`
+                  : undefined
+              }
+            />
+          )}
 
           {p.versions.map((v) => (
             <section

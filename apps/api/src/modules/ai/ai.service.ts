@@ -123,10 +123,25 @@ export class AiService {
     if (r.kind !== 'POLICY_DRAFT' || r.status !== 'DONE' || !r.resultMarkdown)
       throw new ConflictException('Só é possível usar um rascunho gerado com sucesso.');
     if (r.appliedVersionId) throw new ConflictException('Este rascunho já foi utilizado.');
-    const [draft] = await this.ctx.db
-      .select({ id: policyVersions.id })
+    const open = await this.ctx.db
+      .select({
+        id: policyVersions.id,
+        status: policyVersions.status,
+        versionNumber: policyVersions.versionNumber,
+      })
       .from(policyVersions)
-      .where(and(eq(policyVersions.policyId, policyId), eq(policyVersions.status, 'DRAFT')));
+      .where(
+        and(
+          eq(policyVersions.policyId, policyId),
+          inArray(policyVersions.status, ['DRAFT', 'IN_REVIEW', 'APPROVED']),
+        ),
+      );
+    const blocking = open.find((v) => v.status !== 'DRAFT');
+    if (blocking)
+      throw new ConflictException(
+        `A versão ${blocking.versionNumber} está ${blocking.status === 'IN_REVIEW' ? 'em revisão' : 'aprovada por publicar'}. Devolva-a a rascunho ou publique-a antes de usar o texto gerado.`,
+      );
+    const draft = open[0];
     const input = {
       contentMarkdown: r.resultMarkdown,
       changeSummary: `Gerado com IA (${r.model ?? 'modelo desconhecido'}); requer revisão humana`,

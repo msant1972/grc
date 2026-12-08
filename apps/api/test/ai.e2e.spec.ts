@@ -296,6 +296,26 @@ describe('AI: análise e geração de políticas', () => {
     );
   });
 
+  it('com uma versão em revisão, o rascunho não é aplicado e a mensagem explica porquê', async () => {
+    const h = await auth('aCiso');
+    const [v] = (
+      await asSystem((db) => db.query(`SELECT id FROM policy_versions WHERE policy_id = $1`, [policyId]))
+    ).rows;
+    await asSystem((db) => db.query(`UPDATE policy_versions SET status = 'IN_REVIEW' WHERE id = $1`, [v.id]));
+    const q = await api()
+      .post(org(`/policies/${policyId}/ai/draft`))
+      .set(h)
+      .send({})
+      .expect(202);
+    await runWorker();
+    const res = await api()
+      .post(org(`/policies/${policyId}/ai/requests/${q.body.id}/apply`))
+      .set(h)
+      .expect(409);
+    expect(res.body.message).toContain('em revisão');
+    await asSystem((db) => db.query(`UPDATE policy_versions SET status = 'DRAFT' WHERE id = $1`, [v.id]));
+  });
+
   it('falhas do fornecedor ficam registadas no pedido', async () => {
     const h = await auth('aCiso');
     const failing = (async () => new Response('{}', { status: 402 })) as unknown as typeof fetch;

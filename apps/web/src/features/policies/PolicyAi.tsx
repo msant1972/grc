@@ -49,10 +49,13 @@ export function PolicyAiPanel({
   orgId,
   policyId,
   onApplied,
+  blockedBy,
 }: {
   orgId: string;
   policyId: string;
   onApplied: () => void;
+  /** Impedimento quando há uma versão em revisão ou aprovada por publicar. */
+  blockedBy?: string;
 }) {
   const status = useQuery({
     queryKey: ['ai-status', orgId],
@@ -122,6 +125,7 @@ export function PolicyAiPanel({
           orgId={orgId}
           policyId={policyId}
           rid={open}
+          blockedBy={blockedBy}
           onClose={() => setOpen(null)}
           onApplied={() => {
             void history.refetch();
@@ -225,12 +229,14 @@ function ResultDialog({
   rid,
   onClose,
   onApplied,
+  blockedBy,
 }: {
   orgId: string;
   policyId: string;
   rid: string;
   onClose: () => void;
   onApplied: () => void;
+  blockedBy?: string;
 }) {
   const q = useQuery({
     queryKey: ['ai-request', rid],
@@ -317,13 +323,20 @@ function ResultDialog({
             <pre className="max-h-[28rem] overflow-auto rounded-md bg-surface-muted p-3 text-xs whitespace-pre-wrap">
               {r.resultMarkdown}
             </pre>
+            {blockedBy && <p className="text-xs text-warning">{blockedBy}</p>}
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={onClose}>
                 Fechar
               </Button>
               <Button
+                variant="secondary"
+                onClick={() => void navigator.clipboard?.writeText(r.resultMarkdown ?? '')}
+              >
+                Copiar texto
+              </Button>
+              <Button
                 loading={apply.isPending}
-                disabled={!!r.appliedVersionId}
+                disabled={!!r.appliedVersionId || !!blockedBy}
                 onClick={() => apply.mutate()}
               >
                 {r.appliedVersionId ? 'Já utilizado' : 'Usar como rascunho'}
