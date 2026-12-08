@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { StatusBadge } from '../../components/compliance';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -25,6 +26,79 @@ interface UpdateResult {
   implementationStatus: ControlStatus;
   statusAdjusted: boolean;
   message?: string;
+}
+
+interface ControlLinksData {
+  policies: {
+    id: string;
+    code: string;
+    title: string;
+    scope: string;
+    inherited: boolean;
+    versionStatus: string | null;
+    versionNumber: string | null;
+  }[];
+  evidences: { id: string; title: string; status: string; validUntil: string | null }[];
+}
+
+/** Políticas e evidências ligadas ao requisito nesta entidade. */
+function ControlLinks({ orgId, controlId }: { orgId: string; controlId: string }) {
+  const q = useQuery({
+    queryKey: ['control-links', orgId, controlId],
+    queryFn: () => orgApi<ControlLinksData>(`/organizations/${orgId}/controls/${controlId}/links`),
+  });
+  if (!q.data) return null;
+  const { policies, evidences } = q.data;
+  return (
+    <section className="space-y-2 rounded-md border border-border p-3 text-sm">
+      <div className="font-medium text-fg">Políticas e evidências</div>
+      {policies.length === 0 ? (
+        <div className="flex gap-2 rounded-md bg-warning-soft p-2 text-xs text-warning">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden /> Sem política associada a este
+          controlo.
+        </div>
+      ) : (
+        <ul className="space-y-1">
+          {policies.map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center gap-2">
+              <Link to={`/policies?id=${p.id}`} className="text-primary hover:underline">
+                {p.code} — {p.title}
+              </Link>
+              {p.inherited && <Badge tone="accent">Grupo</Badge>}
+              {p.versionStatus && (
+                <Badge tone={p.versionStatus === 'PUBLISHED' ? 'success' : 'neutral'}>
+                  v{p.versionNumber} {p.versionStatus}
+                </Badge>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {evidences.length === 0 ? (
+        <p className="text-xs text-fg-muted">Sem evidências no cofre associadas.</p>
+      ) : (
+        <ul className="space-y-1">
+          {evidences.map((e) => (
+            <li key={e.id} className="flex flex-wrap items-center gap-2">
+              <Link to={`/evidence?id=${e.id}`} className="text-primary hover:underline">
+                {e.title}
+              </Link>
+              <Badge
+                tone={e.status === 'VALID' ? 'success' : e.status === 'EXPIRING_SOON' ? 'warning' : 'neutral'}
+              >
+                {e.status}
+              </Badge>
+              {e.validUntil && (
+                <span className="text-xs text-fg-muted">
+                  até {new Date(e.validUntil).toLocaleDateString('pt-PT')}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
 /** Painel lateral do controlo: estado, responsável, prazo e justificação (PATCH /organizations/:orgId/controls/:id). */
@@ -134,6 +208,8 @@ export function ControlDrawer({
                 {control.justification && <div className="mt-1 italic">{control.justification}</div>}
               </div>
             )}
+
+            <ControlLinks orgId={orgId} controlId={control.controlId} />
 
             {editable ? (
               <form

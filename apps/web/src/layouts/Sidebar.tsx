@@ -1,4 +1,4 @@
-import { Building2, Eye, Sparkles, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
+import { BookText, Building2, Eye, Sparkles, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { Tooltip } from '../components/ui/misc';
 import { useMe, usePermissions } from '../hooks/useMe';
@@ -8,7 +8,10 @@ import { useUi } from '../stores/session';
 import { NAV, type NavItem } from './nav';
 
 /** Visibilidade de um item: oculto sem leitura; "só leitura" quando nenhuma ação dá escrita. */
-export function itemAccess(item: NavItem, perms: PermissionsResponse | undefined): 'hidden' | 'read' | 'write' {
+export function itemAccess(
+  item: NavItem,
+  perms: PermissionsResponse | undefined,
+): 'hidden' | 'read' | 'write' {
   if (!item.actions) return 'write';
   if (!perms) return 'hidden';
   const p = item.actions.map((a) => perms.permissions[a]);
@@ -31,7 +34,21 @@ export function Sidebar() {
     description: 'Administração da plataforma.',
   };
 
-  const aiItem: NavItem = { label: 'AI', to: '/platform/ai', icon: Sparkles, phase: 2, description: 'Integração com LLM (OpenRouter).' };
+  const aiItem: NavItem = {
+    label: 'AI',
+    to: '/platform/ai',
+    icon: Sparkles,
+    phase: 2,
+    description: 'Integração com LLM (OpenRouter).',
+  };
+
+  const templatesItem: NavItem = {
+    label: 'Templates de Políticas',
+    to: '/platform/policy-templates',
+    icon: BookText,
+    phase: 2,
+    description: 'Catálogo global de templates de políticas.',
+  };
 
   return (
     <aside
@@ -41,7 +58,12 @@ export function Sidebar() {
       )}
       aria-label="Navegação principal"
     >
-      <div className={cn('flex h-14 items-center gap-2.5 border-b border-white/5', collapsed ? 'justify-center' : 'px-4')}>
+      <div
+        className={cn(
+          'flex h-14 items-center gap-2.5 border-b border-white/5',
+          collapsed ? 'justify-center' : 'px-4',
+        )}
+      >
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-indicator">
           <ShieldCheck className="size-4.5 text-white" aria-hidden />
         </div>
@@ -57,30 +79,38 @@ export function Sidebar() {
         {me?.user.isSuperAdmin && (
           <div>
             {!collapsed && (
-              <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted uppercase">Plataforma</div>
+              <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted uppercase">
+                Plataforma
+              </div>
             )}
             <SidebarLink item={platformItem} readOnly={false} collapsed={collapsed} />
+            <SidebarLink item={templatesItem} readOnly={false} collapsed={collapsed} />
             <SidebarLink item={aiItem} readOnly={false} collapsed={collapsed} />
           </div>
         )}
-        {hasOrg && NAV.map((section) => {
-          const items = section.items.map((i) => ({ item: i, access: itemAccess(i, perms) })).filter((x) => x.access !== 'hidden');
-          if (!items.length) return null;
-          return (
-            <div key={section.title}>
-              {!collapsed && (
-                <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted uppercase">{section.title}</div>
-              )}
-              <ul className="space-y-0.5">
-                {items.map(({ item, access }) => (
-                  <li key={item.to}>
-                    <SidebarLink item={item} readOnly={access === 'read'} collapsed={collapsed} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
+        {hasOrg &&
+          NAV.map((section) => {
+            const items = section.items
+              .map((i) => ({ item: i, access: itemAccess(i, perms) }))
+              .filter((x) => x.access !== 'hidden');
+            if (!items.length) return null;
+            return (
+              <div key={section.title}>
+                {!collapsed && (
+                  <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted uppercase">
+                    {section.title}
+                  </div>
+                )}
+                <ul className="space-y-0.5">
+                  {items.map(({ item, access }) => (
+                    <li key={item.to}>
+                      <SidebarLink item={item} readOnly={access === 'read'} collapsed={collapsed} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
       </nav>
 
       <button
@@ -99,7 +129,15 @@ export function Sidebar() {
   );
 }
 
-function SidebarLink({ item, readOnly, collapsed }: { item: NavItem; readOnly: boolean; collapsed: boolean }) {
+function SidebarLink({
+  item,
+  readOnly,
+  collapsed,
+}: {
+  item: NavItem;
+  readOnly: boolean;
+  collapsed: boolean;
+}) {
   const Icon = item.icon;
   const link = (
     <NavLink
@@ -115,14 +153,21 @@ function SidebarLink({ item, readOnly, collapsed }: { item: NavItem; readOnly: b
     >
       {({ isActive }) => (
         <>
-          {isActive && <span className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-r bg-sidebar-indicator" aria-hidden />}
+          {isActive && (
+            <span
+              className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-r bg-sidebar-indicator"
+              aria-hidden
+            />
+          )}
           <Icon className="size-4 shrink-0" aria-hidden />
           {!collapsed && (
             <span className="truncate" title={item.label}>
               {item.label}
             </span>
           )}
-          {!collapsed && readOnly && <Eye className="ml-auto size-3.5 shrink-0 text-sidebar-muted" aria-label="Só leitura" />}
+          {!collapsed && readOnly && (
+            <Eye className="ml-auto size-3.5 shrink-0 text-sidebar-muted" aria-label="Só leitura" />
+          )}
         </>
       )}
     </NavLink>

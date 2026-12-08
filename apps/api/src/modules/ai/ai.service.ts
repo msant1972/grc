@@ -90,6 +90,30 @@ export class AiService {
     return row;
   }
 
+  /** Geração a partir de um template (criada ao instanciar a política): a versão 1.0 em rascunho é criada pelo worker. */
+  async enqueueTemplateDraft(orgId: string, policyId: string, templateId: string, instructions?: string) {
+    const [row] = await this.ctx.db
+      .insert(aiRequests)
+      .values({
+        organizationId: orgId,
+        kind: 'POLICY_DRAFT',
+        policyId,
+        templateId,
+        autoApply: true,
+        input: { frameworkCodes: [], instructions: instructions ?? '' },
+        requestedBy: this.ctx.user.id,
+      })
+      .returning(LIST_COLUMNS);
+    await this.ctx.db.execute(sql`SELECT pg_notify('ai_requests', ${row!.id})`);
+    await this.audit.record({
+      action: 'AI_POLICY_DRAFT',
+      entityType: 'ai_request',
+      entityId: row!.id,
+      after: { policyId, templateId },
+    });
+    return row;
+  }
+
   async list(orgId: string, policyId: string) {
     await this.gov.assertCanAuthor(orgId, policyId);
     return this.ctx.db

@@ -1,0 +1,2264 @@
+{
+ "version": "1.0",
+ "templates": [
+  {
+   "code": "POL-01",
+   "domain": "Governação, Estratégia e Conformidade",
+   "domainOrder": 1,
+   "sortOrder": 1,
+   "name": "Política Geral de Segurança da Informação e Cibersegurança (PSI)",
+   "scopeDescription": "Estabelece a visão estratégica, o compromisso do órgão de administração, a arquitetura documental e os princípios fundamentais de segurança da informação e resiliência digital aplicáveis a toda a organização.",
+   "coveredControls": [
+    "Aprovação formal pela gestão de topo e publicação a todas as partes interessadas.",
+    "Alinhamento entre a estratégia de segurança TIC, estratégia de resiliência operacional (DORA) e objetivos de negócio.",
+    "Ciclo de revisão anual ou extraordinária (após incidentes graves ou alterações regulamentares).",
+    "Gestão formal de exceções às políticas com aprovação de risco associado."
+   ],
+   "suggestedScope": "MANDATORY_GROUP",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política Geral de Segurança da Informação e Cibersegurança (PSI)» (Governação, Estratégia e Conformidade).\n\nÂMBITO DA POLÍTICA: Estabelece a visão estratégica, o compromisso do órgão de administração, a arquitetura documental e os princípios fundamentais de segurança da informação e resiliência digital aplicáveis a toda a organização.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Aprovação formal pela gestão de topo e publicação a todas as partes interessadas.\n- Alinhamento entre a estratégia de segurança TIC, estratégia de resiliência operacional (DORA) e objetivos de negócio.\n- Ciclo de revisão anual ou extraordinária (após incidentes graves ou alterações regulamentares).\n- Gestão formal de exceções às políticas com aprovação de risco associado.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e compromisso da administração\n2. Âmbito e partes interessadas\n3. Princípios de segurança, privacidade e resiliência\n4. Arquitetura documental (políticas, normas, procedimentos)\n5. Papéis e responsabilidades\n6. Gestão de exceções\n7. Revisão, melhoria contínua e aprovação\n8. Referências normativas\n\nORIENTAÇÕES ESPECÍFICAS: É a política-mãe: deve estar redigida para ser assinada pela administração e citar as restantes políticas do catálogo como políticas derivadas.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "4.1",
+     "4.3",
+     "4.4",
+     "5.1",
+     "5.2",
+     "7.5",
+     "A.5.1",
+     "A.5.4",
+     "A.5.36"
+    ],
+    "NIS2": [
+     "ART20.1",
+     "ART21.1",
+     "ART21.2.A"
+    ],
+    "DORA": [
+     "ART5.1",
+     "ART5.2",
+     "ART6.1",
+     "ART6.5"
+    ],
+    "GDPR": [
+     "GDPR.ART24"
+    ],
+    "SOC2_TSC_2017": [
+     "CC1.1",
+     "CC1.2",
+     "CC1.5",
+     "CC2.1",
+     "CC2.2",
+     "CC3.1",
+     "CC3.4",
+     "CC4.1",
+     "CC4.2",
+     "CC5.3"
+    ],
+    "QNRCS": [
+     "GR.CA-2",
+     "GR.CO-1",
+     "GR.FR-1",
+     "GR.FR-3",
+     "GR.FR-4",
+     "GR.PP-1",
+     "GR.SP-2",
+     "GR.SP-3",
+     "ID.AR-1",
+     "ID.AR-4",
+     "PR.SD-5",
+     "RS.NC-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-02",
+   "domain": "Governação, Estratégia e Conformidade",
+   "domainOrder": 1,
+   "sortOrder": 2,
+   "name": "Política de Governação, Papéis e Responsabilidades (Segregação de Funções)",
+   "scopeDescription": "Define a estrutura organizacional de segurança, privacidade e resiliência, estabelecendo linhas de reporte direto e independência funcional.",
+   "coveredControls": [
+    "Designação formal e autonomia do CISO (Chief Information Security Officer) e do DPO (Data Protection Officer).",
+    "Responsabilização direta e formação obrigatória do órgão de administração (NIS2 / DORA).",
+    "Matriz RACI de responsabilidades por ativos, processos e controlos.",
+    "Segregação de funções (SoD) para evitar conflitos de interesses e fraudes internas.",
+    "Canais de comunicação com autoridades competentes (CNCS, CNPD, Banco de Portugal/ASF/CMVM, ENISA)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Governação, Papéis e Responsabilidades (Segregação de Funções)» (Governação, Estratégia e Conformidade).\n\nÂMBITO DA POLÍTICA: Define a estrutura organizacional de segurança, privacidade e resiliência, estabelecendo linhas de reporte direto e independência funcional.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Designação formal e autonomia do CISO (Chief Information Security Officer) e do DPO (Data Protection Officer).\n- Responsabilização direta e formação obrigatória do órgão de administração (NIS2 / DORA).\n- Matriz RACI de responsabilidades por ativos, processos e controlos.\n- Segregação de funções (SoD) para evitar conflitos de interesses e fraudes internas.\n- Canais de comunicação com autoridades competentes (CNCS, CNPD, Banco de Portugal/ASF/CMVM, ENISA).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Estrutura de governação e comités\n3. Designação e independência do CISO e do DPO\n4. Responsabilidade e formação da administração\n5. Matriz RACI (tabela)\n6. Segregação de funções (tabela de conflitos)\n7. Canais com autoridades (CNCS, CNPD, supervisor setorial, ENISA)\n8. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Inclui uma matriz RACI em tabela Markdown adaptada à dimensão da entidade e identifica as autoridades aplicáveis ao setor.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "5.3",
+     "A.5.2",
+     "A.5.3",
+     "A.5.4",
+     "A.5.5",
+     "A.5.6"
+    ],
+    "NIS2": [
+     "ART20.1",
+     "ART20.2"
+    ],
+    "DORA": [
+     "ART5.1",
+     "ART5.2",
+     "ART5.3",
+     "ART5.4"
+    ],
+    "GDPR": [
+     "GDPR.ART37",
+     "GDPR.ART38",
+     "GDPR.ART39"
+    ],
+    "SOC2_TSC_2017": [
+     "CC1.1",
+     "CC1.2",
+     "CC1.3",
+     "CC1.5",
+     "CC2.3",
+     "CC3.3",
+     "CC6.3"
+    ],
+    "QNRCS": [
+     "GR.CA-2",
+     "GR.CO-3",
+     "GR.CO-4",
+     "GR.CO-5",
+     "GR.FR-1",
+     "GR.FR-3",
+     "GR.FR-4",
+     "GR.PP-1",
+     "GR.PP-2",
+     "GR.PP-3",
+     "ID.AR-2",
+     "ID.AR-5",
+     "ID.GA-3",
+     "PR.FC-2",
+     "PR.GA-5",
+     "PR.RI-3",
+     "PR.SD-3",
+     "RC.CO-1",
+     "RC.CO-2",
+     "RS.GI-4",
+     "RS.NC-1",
+     "RS.NC-2"
+    ]
+   }
+  },
+  {
+   "code": "POL-03",
+   "domain": "Governação, Estratégia e Conformidade",
+   "domainOrder": 1,
+   "sortOrder": 3,
+   "name": "Política de Gestão de Riscos de Segurança e TIC",
+   "scopeDescription": "Estabelece a metodologia contínua para identificar, analisar, avaliar, tratar e monitorizar riscos de segurança da informação, cibersegurança e riscos TIC.",
+   "coveredControls": [
+    "Definição do apetite ao risco e critérios de aceitação de risco aprovados pela administração.",
+    "Identificação e avaliação de cenários de ameaças, vulnerabilidades e impacto no negócio.",
+    "Elaboração e acompanhamento de Planos de Tratamento de Risco (PTR).",
+    "Avaliação de risco obrigatória antes da adoção de novas tecnologias ou alterações críticas.",
+    "Monitorização contínua de Indicadores-Chave de Risco (KRI) e reporte periódico à gestão."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Riscos de Segurança e TIC» (Governação, Estratégia e Conformidade).\n\nÂMBITO DA POLÍTICA: Estabelece a metodologia contínua para identificar, analisar, avaliar, tratar e monitorizar riscos de segurança da informação, cibersegurança e riscos TIC.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Definição do apetite ao risco e critérios de aceitação de risco aprovados pela administração.\n- Identificação e avaliação de cenários de ameaças, vulnerabilidades e impacto no negócio.\n- Elaboração e acompanhamento de Planos de Tratamento de Risco (PTR).\n- Avaliação de risco obrigatória antes da adoção de novas tecnologias ou alterações críticas.\n- Monitorização contínua de Indicadores-Chave de Risco (KRI) e reporte periódico à gestão.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Metodologia (identificação, análise, avaliação, tratamento)\n3. Apetite ao risco e critérios de aceitação\n4. Escala de probabilidade e impacto (tabela)\n5. Planos de tratamento de risco\n6. Avaliação prévia em novas tecnologias e alterações críticas\n7. Indicadores-chave de risco (KRI) e reporte\n8. Papéis, revisão e registo\n\nORIENTAÇÕES ESPECÍFICAS: Define critérios quantitativos de aceitação coerentes com a dimensão e faturação da entidade.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "6.1.1",
+     "6.1.2",
+     "6.1.3",
+     "6.3",
+     "8.2",
+     "8.3"
+    ],
+    "NIS2": [
+     "ART21.1",
+     "ART21.2.A"
+    ],
+    "DORA": [
+     "ART6.1",
+     "ART6.2",
+     "ART8.2"
+    ],
+    "GDPR": [
+     "GDPR.ART24",
+     "GDPR.ART32"
+    ],
+    "SOC2_TSC_2017": [
+     "CC3.2",
+     "CC3.3",
+     "CC3.4",
+     "CC5.1",
+     "CC9.1"
+    ]
+   }
+  },
+  {
+   "code": "POL-04",
+   "domain": "Governação, Estratégia e Conformidade",
+   "domainOrder": 1,
+   "sortOrder": 4,
+   "name": "Política de Conformidade Legal, Regulamentar e Contratual",
+   "scopeDescription": "Garante o cumprimento sistemático de toda a legislação, regulamentação setorial, normas técnicas e cláusulas contratuais aplicáveis.",
+   "coveredControls": [
+    "Inventário atualizado de requisitos legais e regulamentares (ISO 27001, NIS2, GDPR, DORA, QNCS, Código do Trabalho).",
+    "Proteção de direitos de propriedade intelectual e licenciamento de software.",
+    "Salvaguarda, integridade e retenção legal de registos organizacionais e contabilísticos.",
+    "Cooperação e resposta a inspeções ou pedidos de informação de autoridades reguladoras."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Conformidade Legal, Regulamentar e Contratual» (Governação, Estratégia e Conformidade).\n\nÂMBITO DA POLÍTICA: Garante o cumprimento sistemático de toda a legislação, regulamentação setorial, normas técnicas e cláusulas contratuais aplicáveis.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Inventário atualizado de requisitos legais e regulamentares (ISO 27001, NIS2, GDPR, DORA, QNCS, Código do Trabalho).\n- Proteção de direitos de propriedade intelectual e licenciamento de software.\n- Salvaguarda, integridade e retenção legal de registos organizacionais e contabilísticos.\n- Cooperação e resposta a inspeções ou pedidos de informação de autoridades reguladoras.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Inventário de requisitos legais e regulamentares\n3. Propriedade intelectual e licenciamento\n4. Retenção legal de registos\n5. Cooperação com autoridades e inspeções\n6. Responsáveis, monitorização da conformidade e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Lista de forma concreta os diplomas aplicáveis à entidade (ISO 27001, NIS2/DL 125/2025, RGPD, DORA se aplicável, QNRCS, Código do Trabalho).\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "4.2",
+     "A.5.31",
+     "A.5.32",
+     "A.5.33",
+     "A.5.34",
+     "A.5.36"
+    ],
+    "NIS2": [
+     "ART21.1"
+    ],
+    "DORA": [
+     "ART5.1"
+    ],
+    "GDPR": [
+     "GDPR.ART24",
+     "GDPR.ART30",
+     "GDPR.ART5"
+    ],
+    "SOC2_TSC_2017": [
+     "C1.1",
+     "CC4.1",
+     "CC4.2",
+     "P3.1",
+     "P4.1",
+     "P4.2"
+    ],
+    "QNRCS": [
+     "GR.CO-3",
+     "GR.SP-2",
+     "GR.SP-3",
+     "ID.AR-1",
+     "ID.AR-4",
+     "PR.GA-3",
+     "PR.SD-5",
+     "RS.NC-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-05",
+   "domain": "Governação, Estratégia e Conformidade",
+   "domainOrder": 1,
+   "sortOrder": 5,
+   "name": "Política de Auditoria Interna, Avaliação de Controlos e Melhoria Contínua",
+   "scopeDescription": "Regula a verificação independente da eficácia dos controlos de segurança, privacidade e resiliência operacional digital.",
+   "coveredControls": [
+    "Planeamento e execução de auditorias internas e externas independentes (incluindo auditores especializados em TIC sob DORA).",
+    "Controlos de proteção dos sistemas de produção durante atividades de auditoria.",
+    "Gestão de não conformidades, análise de causa raiz e planos de ações corretivas (CAPA).",
+    "Revisão pela Gestão (Management Review) com métricas de desempenho (KPI) e maturidade (QNCS)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Auditoria Interna, Avaliação de Controlos e Melhoria Contínua» (Governação, Estratégia e Conformidade).\n\nÂMBITO DA POLÍTICA: Regula a verificação independente da eficácia dos controlos de segurança, privacidade e resiliência operacional digital.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Planeamento e execução de auditorias internas e externas independentes (incluindo auditores especializados em TIC sob DORA).\n- Controlos de proteção dos sistemas de produção durante atividades de auditoria.\n- Gestão de não conformidades, análise de causa raiz e planos de ações corretivas (CAPA).\n- Revisão pela Gestão (Management Review) com métricas de desempenho (KPI) e maturidade (QNCS).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Programa anual de auditorias (internas e externas independentes)\n3. Proteção dos sistemas de produção durante auditorias\n4. Não conformidades, causa raiz e CAPA\n5. Revisão pela gestão e indicadores (KPI e maturidade QNRCS)\n6. Papéis, independência e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Define um calendário-tipo de auditorias e os dados de entrada da revisão pela gestão.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "9.1",
+     "9.2",
+     "9.3",
+     "10.1",
+     "10.2",
+     "A.5.35",
+     "A.5.36",
+     "A.8.34"
+    ],
+    "NIS2": [
+     "ART21.2.F"
+    ],
+    "DORA": [
+     "ART13.4",
+     "ART24.1",
+     "ART24.2",
+     "ART6.4"
+    ],
+    "SOC2_TSC_2017": [
+     "CC1.2",
+     "CC4.1",
+     "CC4.2"
+    ],
+    "QNRCS": [
+     "GR.CA-5",
+     "GR.CO-3",
+     "GR.SP-1",
+     "GR.SP-2",
+     "GR.SP-3",
+     "ID.AR-1",
+     "ID.AR-4",
+     "PR.SP-2",
+     "RS.NC-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-06",
+   "domain": "Governação, Estratégia e Conformidade",
+   "domainOrder": 1,
+   "sortOrder": 6,
+   "name": "Política de Inteligência de Ameaças e Partilha de Informação (Threat Intelligence)",
+   "scopeDescription": "Define os processos de recolha, análise e operacionalização de informação sobre ciberameaças e a participação em comunidades de partilha.",
+   "coveredControls": [
+    "Subscrição e ingestão de feeds de Threat Intelligence (estratégica, tática e operacional).",
+    "Análise proativa de indicadores de compromisso (IoC) e táticas, técnicas e procedimentos (TTP) de atacantes.",
+    "Participação em redes de partilha de informação (ISACs, CSIRT Nacional/CNCS) em conformidade com o GDPR e DORA."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Inteligência de Ameaças e Partilha de Informação (Threat Intelligence)» (Governação, Estratégia e Conformidade).\n\nÂMBITO DA POLÍTICA: Define os processos de recolha, análise e operacionalização de informação sobre ciberameaças e a participação em comunidades de partilha.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Subscrição e ingestão de feeds de Threat Intelligence (estratégica, tática e operacional).\n- Análise proativa de indicadores de compromisso (IoC) e táticas, técnicas e procedimentos (TTP) de atacantes.\n- Participação em redes de partilha de informação (ISACs, CSIRT Nacional/CNCS) em conformidade com o GDPR e DORA.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Fontes e tipos de informação (estratégica, tática, operacional)\n3. Análise e operacionalização (IoC, TTP)\n4. Partilha de informação (ISAC, CSIRT/CNCS) e proteção de dados\n5. Papéis e ferramentas\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Garante que a partilha de informação respeita o RGPD e a confidencialidade; ajusta a maturidade ao porte da entidade.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.5",
+     "A.5.6",
+     "A.5.7"
+    ],
+    "NIS2": [
+     "ART21.2.B"
+    ],
+    "DORA": [
+     "ART13.1",
+     "ART45.1"
+    ],
+    "GDPR": [
+     "GDPR.ART6"
+    ],
+    "SOC2_TSC_2017": [
+     "CC2.3",
+     "CC3.2",
+     "CC7.1"
+    ],
+    "QNRCS": [
+     "DE.AE-1",
+     "DE.AE-2",
+     "DE.AE-3",
+     "DE.MC-1",
+     "DE.MC-2",
+     "DE.MC-3",
+     "DE.MC-5",
+     "DE.MC-6",
+     "GR.CO-3",
+     "GR.CO-4",
+     "GR.CO-5",
+     "GR.FR-3",
+     "GR.FR-4",
+     "GR.PP-1",
+     "GR.PP-2",
+     "GR.PP-3",
+     "ID.AR-2",
+     "ID.AR-5",
+     "ID.AR-7",
+     "ID.GA-3",
+     "PR.RI-3",
+     "RC.CO-1",
+     "RC.CO-2",
+     "RS.AI-4",
+     "RS.GI-4",
+     "RS.NC-1",
+     "RS.NC-2"
+    ]
+   }
+  },
+  {
+   "code": "POL-07",
+   "domain": "Gestão de Ativos e Informação",
+   "domainOrder": 2,
+   "sortOrder": 7,
+   "name": "Política de Gestão de Ativos TIC e de Informação",
+   "scopeDescription": "Regula a identificação, registo, atribuição de propriedade e gestão do ciclo de vida de todos os ativos físicos, digitais e de informação.",
+   "coveredControls": [
+    "Inventário centralizado e atualizado (CMDB) de hardware, software, bases de dados, serviços cloud e fluxos de informação.",
+    "Atribuição obrigatória de um Proprietário de Ativo (Asset Owner) para cada ativo crítico.",
+    "Identificação de funções críticas ou importantes (CIF - Critical or Important Functions) e mapeamento de dependências TIC (DORA).",
+    "Processo formal de abate, descomissionamento e devolução de ativos."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Ativos TIC e de Informação» (Gestão de Ativos e Informação).\n\nÂMBITO DA POLÍTICA: Regula a identificação, registo, atribuição de propriedade e gestão do ciclo de vida de todos os ativos físicos, digitais e de informação.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Inventário centralizado e atualizado (CMDB) de hardware, software, bases de dados, serviços cloud e fluxos de informação.\n- Atribuição obrigatória de um Proprietário de Ativo (Asset Owner) para cada ativo crítico.\n- Identificação de funções críticas ou importantes (CIF - Critical or Important Functions) e mapeamento de dependências TIC (DORA).\n- Processo formal de abate, descomissionamento e devolução de ativos.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Inventário e CMDB (campos mínimos)\n3. Proprietário de ativo\n4. Funções críticas ou importantes e dependências TIC\n5. Ciclo de vida: aquisição, uso, devolução, abate\n6. Revisão do inventário\n\nORIENTAÇÕES ESPECÍFICAS: Usa o número de sistemas e o recurso a cloud descritos no perfil para dimensionar o inventário.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.9",
+     "A.5.11",
+     "A.7.14",
+     "A.8.1"
+    ],
+    "NIS2": [
+     "ART21.2.A"
+    ],
+    "DORA": [
+     "ART7.1",
+     "ART8.1",
+     "ART8.3",
+     "ART8.4"
+    ],
+    "SOC2_TSC_2017": [
+     "C1.2",
+     "CC5.2",
+     "CC6.5",
+     "CC6.8"
+    ],
+    "QNRCS": [
+     "DE.MC-3",
+     "DE.MC-5",
+     "GR.FR-4",
+     "ID.GA-1",
+     "ID.GA-2",
+     "ID.GA-3",
+     "ID.GA-4",
+     "ID.GA-5",
+     "ID.GA-7",
+     "ID.GA-8",
+     "PR.GA-6",
+     "PR.GA-7"
+    ]
+   }
+  },
+  {
+   "code": "POL-08",
+   "domain": "Gestão de Ativos e Informação",
+   "domainOrder": 2,
+   "sortOrder": 8,
+   "name": "Política de Classificação e Manuseamento da Informação",
+   "scopeDescription": "Estabelece os níveis de sensibilidade da informação e as regras obrigatórias para a sua proteção em qualquer formato.",
+   "coveredControls": [
+    "Esquema de classificação de informação (ex: Público, Interno, Confidencial, Estritamente Confidencial).",
+    "Regras de rotulagem (tagging) física e digital (metadados, cabeçalhos, marcas d'água).",
+    "Procedimentos específicos de armazenamento, impressão, cópia, transmissão e transporte de informação classificada."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Classificação e Manuseamento da Informação» (Gestão de Ativos e Informação).\n\nÂMBITO DA POLÍTICA: Estabelece os níveis de sensibilidade da informação e as regras obrigatórias para a sua proteção em qualquer formato.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Esquema de classificação de informação (ex: Público, Interno, Confidencial, Estritamente Confidencial).\n- Regras de rotulagem (tagging) física e digital (metadados, cabeçalhos, marcas d'água).\n- Procedimentos específicos de armazenamento, impressão, cópia, transmissão e transporte de informação classificada.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Níveis de classificação (tabela com exemplos)\n3. Rotulagem física e digital\n4. Manuseamento por nível (armazenamento, impressão, cópia, transmissão, transporte)\n5. Responsabilidades\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Os níveis de classificação devem ser simples e adequados à dimensão da entidade.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.12",
+     "A.5.13",
+     "A.5.14",
+     "A.8.3"
+    ],
+    "GDPR": [
+     "GDPR.ART32",
+     "GDPR.ART5"
+    ],
+    "NIS2": [
+     "ART21.2.A"
+    ],
+    "SOC2_TSC_2017": [
+     "C1.1",
+     "CC2.1",
+     "CC6.1",
+     "CC6.7"
+    ],
+    "QNRCS": [
+     "DE.MC-2",
+     "GR.CA-2",
+     "GR.FR-1",
+     "ID.AR-2",
+     "ID.GA-4",
+     "ID.GA-5",
+     "PR.GA-1",
+     "PR.GA-2",
+     "PR.GA-5",
+     "PR.GA-7",
+     "PR.RI-1",
+     "PR.SD-2",
+     "PR.SD-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-09",
+   "domain": "Gestão de Ativos e Informação",
+   "domainOrder": 2,
+   "sortOrder": 9,
+   "name": "Política de Uso Aceitável dos Recursos TIC (AUP)",
+   "scopeDescription": "Define os comportamentos permitidos e proibidos na utilização dos sistemas de informação, redes, correio eletrónico e dispositivos da organização.",
+   "coveredControls": [
+    "Regras de utilização profissional de internet, correio eletrónico e ferramentas colaborativas.",
+    "Proibição de instalação de software não autorizado (Shadow IT) e contornos aos controlos de segurança.",
+    "Regras sobre monitorização legítima das comunicações e sistemas pela organização (em conformidade com o GDPR e lei laboral)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Uso Aceitável dos Recursos TIC (AUP)» (Gestão de Ativos e Informação).\n\nÂMBITO DA POLÍTICA: Define os comportamentos permitidos e proibidos na utilização dos sistemas de informação, redes, correio eletrónico e dispositivos da organização.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Regras de utilização profissional de internet, correio eletrónico e ferramentas colaborativas.\n- Proibição de instalação de software não autorizado (Shadow IT) e contornos aos controlos de segurança.\n- Regras sobre monitorização legítima das comunicações e sistemas pela organização (em conformidade com o GDPR e lei laboral).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Utilização profissional de internet, email e colaboração\n3. Software e Shadow IT\n4. Monitorização legítima das comunicações (RGPD e lei laboral)\n5. Incumprimento e processo disciplinar\n6. Aceitação pelo utilizador\n\nORIENTAÇÕES ESPECÍFICAS: Redigida em linguagem clara para todos os colaboradores.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.10",
+     "A.6.2",
+     "A.8.19",
+     "A.8.23"
+    ],
+    "NIS2": [
+     "ART21.2.G"
+    ],
+    "GDPR": [
+     "GDPR.ART32",
+     "LEI58.ART28"
+    ],
+    "SOC2_TSC_2017": [
+     "CC1.1",
+     "CC5.2",
+     "CC6.6",
+     "CC6.8"
+    ],
+    "QNRCS": [
+     "DE.MC-3",
+     "DE.MC-5",
+     "DE.MC-7",
+     "GR.FR-4",
+     "ID.GA-7",
+     "ID.GA-8",
+     "PR.RI-1",
+     "PR.SD-1",
+     "PR.SD-2",
+     "PR.SD-3",
+     "PR.SP-1",
+     "PR.SP-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-10",
+   "domain": "Gestão de Ativos e Informação",
+   "domainOrder": 2,
+   "sortOrder": 10,
+   "name": "Política de Gestão de Suportes de Armazenamento e Destruição Segura",
+   "scopeDescription": "Controla o ciclo de vida de suportes removíveis e dispositivos de armazenamento para evitar fugas de informação.",
+   "coveredControls": [
+    "Restrição e controlo técnico de portas USB e suportes removíveis (DLP).",
+    "Encriptação obrigatória de suportes externos e dispositivos portáteis.",
+    "Procedimentos certificados de sanitização, limpeza criptográfica (crypto-shredding) e destruição física de suportes em fim de vida."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Suportes de Armazenamento e Destruição Segura» (Gestão de Ativos e Informação).\n\nÂMBITO DA POLÍTICA: Controla o ciclo de vida de suportes removíveis e dispositivos de armazenamento para evitar fugas de informação.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Restrição e controlo técnico de portas USB e suportes removíveis (DLP).\n- Encriptação obrigatória de suportes externos e dispositivos portáteis.\n- Procedimentos certificados de sanitização, limpeza criptográfica (crypto-shredding) e destruição física de suportes em fim de vida.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Suportes removíveis e controlo de portas USB\n3. Encriptação de suportes e portáteis\n4. Sanitização, crypto-shredding e destruição física\n5. Certificados e registos de destruição\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Ajusta as regras de destruição ao tipo de suportes existentes.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.7.10",
+     "A.7.14",
+     "A.8.10",
+     "A.8.12"
+    ],
+    "GDPR": [
+     "GDPR.ART32"
+    ],
+    "SOC2_TSC_2017": [
+     "C1.2",
+     "CC6.5",
+     "CC6.7",
+     "P4.3"
+    ],
+    "QNRCS": [
+     "DE.AE-2",
+     "DE.AE-3",
+     "DE.AE-6",
+     "DE.MC-1",
+     "DE.MC-2",
+     "DE.MC-3",
+     "DE.MC-4",
+     "DE.MC-6",
+     "ID.GA-3",
+     "ID.GA-7",
+     "ID.GA-8",
+     "PR.SD-3",
+     "PR.SD-5"
+    ]
+   }
+  },
+  {
+   "code": "POL-11",
+   "domain": "Controlo de Acessos e Gestão de Identidades (IAM)",
+   "domainOrder": 3,
+   "sortOrder": 11,
+   "name": "Política de Gestão de Identidades e Ciclo de Vida de Acessos",
+   "scopeDescription": "Regula a criação, alteração, suspensão e revogação de identidades digitais e direitos de acesso lógico.",
+   "coveredControls": [
+    "Aplicação rigorosa dos princípios do Menor Privilégio (Least Privilege) e Necessidade de Conhecer (Need-to-Know).",
+    "Processo formal de aprovisionamento baseado em perfis (RBAC/ABAC) e aprovação pelos proprietários dos sistemas.",
+    "Desativação imediata de acessos na cessação de contrato ou alteração de funções.",
+    "Campanhas periódicas de recertificação e revisão de direitos de acesso."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Identidades e Ciclo de Vida de Acessos» (Controlo de Acessos e Gestão de Identidades (IAM)).\n\nÂMBITO DA POLÍTICA: Regula a criação, alteração, suspensão e revogação de identidades digitais e direitos de acesso lógico.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Aplicação rigorosa dos princípios do Menor Privilégio (Least Privilege) e Necessidade de Conhecer (Need-to-Know).\n- Processo formal de aprovisionamento baseado em perfis (RBAC/ABAC) e aprovação pelos proprietários dos sistemas.\n- Desativação imediata de acessos na cessação de contrato ou alteração de funções.\n- Campanhas periódicas de recertificação e revisão de direitos de acesso.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Princípios: menor privilégio e necessidade de conhecer\n3. Aprovisionamento por perfis (RBAC/ABAC)\n4. Alteração de funções e cessação (desativação imediata)\n5. Recertificação periódica dos acessos\n6. Papéis e registos\n\nORIENTAÇÕES ESPECÍFICAS: Define prazos concretos para desativar acessos e a frequência da recertificação.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.15",
+     "A.5.16",
+     "A.5.18",
+     "A.6.5",
+     "A.8.3"
+    ],
+    "NIS2": [
+     "ART21.2.I"
+    ],
+    "DORA": [
+     "ART9.4"
+    ],
+    "GDPR": [
+     "GDPR.ART32"
+    ],
+    "SOC2_TSC_2017": [
+     "CC1.5",
+     "CC5.2",
+     "CC6.1",
+     "CC6.2",
+     "CC6.3"
+    ],
+    "QNRCS": [
+     "DE.MC-2",
+     "GR.FR-4",
+     "PR.GA-1",
+     "PR.GA-2",
+     "PR.GA-3",
+     "PR.GA-5",
+     "PR.SD-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-12",
+   "domain": "Controlo de Acessos e Gestão de Identidades (IAM)",
+   "domainOrder": 3,
+   "sortOrder": 12,
+   "name": "Política de Autenticação e Gestão de Palavras-Passe / Segredos",
+   "scopeDescription": "Estabelece os requisitos técnicos para comprovação de identidade e proteção de credenciais de acesso.",
+   "coveredControls": [
+    "Autenticação Multifator (MFA) resistente a phishing obrigatória para acessos remotos, privileged accounts, cloud e sistemas críticos (NIS2 / DORA).",
+    "Requisitos de complexidade, comprimento, histórico e proteção contra compromissos de palavras-passe.",
+    "Utilização de cofres de credenciais (Password Managers / Secrets Management) e proibição de credenciais hardcoded."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Autenticação e Gestão de Palavras-Passe / Segredos» (Controlo de Acessos e Gestão de Identidades (IAM)).\n\nÂMBITO DA POLÍTICA: Estabelece os requisitos técnicos para comprovação de identidade e proteção de credenciais de acesso.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Autenticação Multifator (MFA) resistente a phishing obrigatória para acessos remotos, privileged accounts, cloud e sistemas críticos (NIS2 / DORA).\n- Requisitos de complexidade, comprimento, histórico e proteção contra compromissos de palavras-passe.\n- Utilização de cofres de credenciais (Password Managers / Secrets Management) e proibição de credenciais hardcoded.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. MFA resistente a phishing (onde é obrigatório)\n3. Requisitos de palavras-passe e passphrases\n4. Cofres de credenciais e gestão de segredos\n5. Proibição de credenciais em código\n6. Recuperação e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Os requisitos técnicos devem ser verificáveis e consistentes com as boas práticas atuais.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.17",
+     "A.8.5"
+    ],
+    "NIS2": [
+     "ART21.2.I",
+     "ART21.2.J"
+    ],
+    "DORA": [
+     "ART9.4"
+    ],
+    "SOC2_TSC_2017": [
+     "CC6.1",
+     "CC6.6"
+    ],
+    "QNRCS": [
+     "DE.AE-6",
+     "PR.GA-1",
+     "PR.GA-3",
+     "PR.GA-7"
+    ]
+   }
+  },
+  {
+   "code": "POL-13",
+   "domain": "Controlo de Acessos e Gestão de Identidades (IAM)",
+   "domainOrder": 3,
+   "sortOrder": 13,
+   "name": "Política de Gestão de Acessos Privilegiados (PAM)",
+   "scopeDescription": "Impõe controlos reforçados sobre contas de administração, contas de serviço e acessos de elevado impacto.",
+   "coveredControls": [
+    "Separação estrita entre contas de utilizador padrão e contas privilegiadas.",
+    "Concessão de privilégios temporários (Just-in-Time - JIT) e acesso mínimo suficiente (Just-Enough-Administration - JEA).",
+    "Gravação, monitorização em tempo real e auditoria de sessões privilegiadas.",
+    "Gestão segura de contas de emergência (\"Break-Glass\")."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Acessos Privilegiados (PAM)» (Controlo de Acessos e Gestão de Identidades (IAM)).\n\nÂMBITO DA POLÍTICA: Impõe controlos reforçados sobre contas de administração, contas de serviço e acessos de elevado impacto.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Separação estrita entre contas de utilizador padrão e contas privilegiadas.\n- Concessão de privilégios temporários (Just-in-Time - JIT) e acesso mínimo suficiente (Just-Enough-Administration - JEA).\n- Gravação, monitorização em tempo real e auditoria de sessões privilegiadas.\n- Gestão segura de contas de emergência (\"Break-Glass\").\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Separação de contas padrão e privilegiadas\n3. Privilégios temporários (JIT) e mínimo suficiente (JEA)\n4. Gravação e auditoria de sessões\n5. Contas de emergência (break-glass)\n6. Contas de serviço\n7. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Proporciona soluções realistas para entidades sem ferramenta PAM dedicada.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.18",
+     "A.8.2",
+     "A.8.15",
+     "A.8.16",
+     "A.8.18"
+    ],
+    "NIS2": [
+     "ART21.2.I"
+    ],
+    "DORA": [
+     "ART9.4"
+    ],
+    "SOC2_TSC_2017": [
+     "CC3.3",
+     "CC6.1",
+     "CC6.2",
+     "CC6.3",
+     "CC7.1",
+     "CC7.2"
+    ],
+    "QNRCS": [
+     "DE.AE-1",
+     "DE.AE-2",
+     "DE.AE-6",
+     "DE.MC-1",
+     "DE.MC-2",
+     "DE.MC-3",
+     "DE.MC-4",
+     "DE.MC-5",
+     "DE.MC-6",
+     "ID.AR-7",
+     "ID.GA-7",
+     "PR.GA-1",
+     "PR.GA-2",
+     "PR.GA-5",
+     "PR.RI-1",
+     "PR.SD-3",
+     "PR.SP-1",
+     "PR.SP-2"
+    ]
+   }
+  },
+  {
+   "code": "POL-14",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 14,
+   "name": "Política de Configuração Segura (Hardening) e Gestão de Baselines",
+   "scopeDescription": "Define os padrões mínimos de configuração segura para todos os ativos tecnológicos antes da entrada em produção.",
+   "coveredControls": [
+    "Aplicação de benchmarks reconhecidos (ex: CIS Benchmarks) em servidores, estações de trabalho, bases de dados, contentores e equipamentos de rede.",
+    "Desativação de serviços, portas, protocolos e contas padrão desnecessários.",
+    "Monitorização contínua de desvios de configuração (Configuration Drift Management)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Configuração Segura (Hardening) e Gestão de Baselines» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Define os padrões mínimos de configuração segura para todos os ativos tecnológicos antes da entrada em produção.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Aplicação de benchmarks reconhecidos (ex: CIS Benchmarks) em servidores, estações de trabalho, bases de dados, contentores e equipamentos de rede.\n- Desativação de serviços, portas, protocolos e contas padrão desnecessários.\n- Monitorização contínua de desvios de configuração (Configuration Drift Management).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Baselines e benchmarks (CIS) por tipo de ativo\n3. Desativação de serviços e contas padrão\n4. Aprovação de desvios\n5. Monitorização de configuration drift\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Cobre os tipos de ativo descritos no perfil (servidores, estações, cloud, rede).\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.8.1",
+     "A.8.9",
+     "A.8.19"
+    ],
+    "DORA": [
+     "ART7.1",
+     "ART9.6"
+    ],
+    "NIS2": [
+     "ART21.2.E"
+    ],
+    "SOC2_TSC_2017": [
+     "CC5.2",
+     "CC6.8",
+     "CC7.1",
+     "CC8.1"
+    ],
+    "QNRCS": [
+     "DE.MC-3",
+     "DE.MC-5",
+     "DE.MC-7",
+     "PR.GA-6",
+     "PR.GA-7",
+     "PR.SD-5",
+     "PR.SP-1",
+     "PR.SP-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-15",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 15,
+   "name": "Política de Gestão de Vulnerabilidades e Atualizações (Patch Management)",
+   "scopeDescription": "Estabelece o processo contínuo de deteção, priorização e remediação de falhas de segurança técnicas.",
+   "coveredControls": [
+    "Varrimentos automatizados e autenticados de vulnerabilidades (internos e externos) com periodicidade definida.",
+    "Priorização baseada no risco (CVSS, exploração ativa/EPSS e criticidade do ativo).",
+    "SLAs rigorosos para aplicação de patches de segurança (ex: críticos em 48h-72h) e procedimentos para patches de emergência (Zero-Day)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Vulnerabilidades e Atualizações (Patch Management)» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Estabelece o processo contínuo de deteção, priorização e remediação de falhas de segurança técnicas.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Varrimentos automatizados e autenticados de vulnerabilidades (internos e externos) com periodicidade definida.\n- Priorização baseada no risco (CVSS, exploração ativa/EPSS e criticidade do ativo).\n- SLAs rigorosos para aplicação de patches de segurança (ex: críticos em 48h-72h) e procedimentos para patches de emergência (Zero-Day).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Varrimentos autenticados (frequência)\n3. Priorização por risco (CVSS, exploração ativa, criticidade)\n4. SLAs de patching (tabela) e patches de emergência\n5. Exceções e controlos compensatórios\n6. Reporte e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Define SLAs de patching concretos por severidade.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.7",
+     "A.8.8",
+     "A.8.19"
+    ],
+    "NIS2": [
+     "ART21.2.E",
+     "ART21.3"
+    ],
+    "DORA": [
+     "ART13.1",
+     "ART25.1",
+     "ART9.6"
+    ],
+    "SOC2_TSC_2017": [
+     "CC3.2",
+     "CC4.1",
+     "CC5.2",
+     "CC6.8",
+     "CC7.1"
+    ],
+    "QNRCS": [
+     "DE.AE-1",
+     "DE.AE-2",
+     "DE.AE-3",
+     "DE.MC-1",
+     "DE.MC-2",
+     "DE.MC-3",
+     "DE.MC-5",
+     "DE.MC-6",
+     "DE.MC-7",
+     "ID.AR-1",
+     "ID.AR-2",
+     "ID.AR-4",
+     "ID.AR-5",
+     "ID.AR-6",
+     "ID.AR-7",
+     "PR.RI-1",
+     "PR.SP-1",
+     "PR.SP-3",
+     "RS.AI-4",
+     "RS.GI-1",
+     "RS.MI-2"
+    ]
+   }
+  },
+  {
+   "code": "POL-16",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 16,
+   "name": "Política de Proteção contra Código Malicioso (Malware / EDR / XDR)",
+   "scopeDescription": "Define as defesas preventivas e reativas contra vírus, ransomware, spyware e ameaças persistentes avançadas.",
+   "coveredControls": [
+    "Implementação obrigatória de soluções EDR/XDR geridas em todos os endpoints e servidores.",
+    "Filtragem avançada de correio eletrónico (anti-phishing, sandboxing de anexos, SPF/DKIM/DMARC).",
+    "Controlo de execução de aplicações (Application Whitelisting) e restrição de macros/scripts."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Proteção contra Código Malicioso (Malware / EDR / XDR)» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Define as defesas preventivas e reativas contra vírus, ransomware, spyware e ameaças persistentes avançadas.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Implementação obrigatória de soluções EDR/XDR geridas em todos os endpoints e servidores.\n- Filtragem avançada de correio eletrónico (anti-phishing, sandboxing de anexos, SPF/DKIM/DMARC).\n- Controlo de execução de aplicações (Application Whitelisting) e restrição de macros/scripts.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. EDR/XDR em endpoints e servidores\n3. Filtragem de email e SPF/DKIM/DMARC\n4. Controlo de execução e macros\n5. Resposta a deteções\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Adapta as exigências ao parque informático descrito no perfil.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.8.1",
+     "A.8.7",
+     "A.8.19",
+     "A.8.23"
+    ],
+    "NIS2": [
+     "ART21.2.G"
+    ],
+    "DORA": [
+     "ART9.2"
+    ],
+    "SOC2_TSC_2017": [
+     "CC5.2",
+     "CC6.6",
+     "CC6.8"
+    ],
+    "QNRCS": [
+     "DE.MC-3",
+     "DE.MC-4",
+     "DE.MC-5",
+     "DE.MC-7",
+     "ID.GA-7",
+     "PR.FC-1",
+     "PR.GA-6",
+     "PR.GA-7",
+     "PR.RI-1",
+     "PR.SD-5",
+     "PR.SP-1",
+     "PR.SP-3",
+     "RS.MI-2"
+    ]
+   }
+  },
+  {
+   "code": "POL-17",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 17,
+   "name": "Política de Segurança de Redes e Comunicações",
+   "scopeDescription": "Protege a infraestrutura de rede interna, perimetral e comunicações externas contra interceção, intrusão e negação de serviço.",
+   "coveredControls": [
+    "Segmentação e microssegmentação de redes (isolamento de redes críticas, OT/IoT, ambientes de desenvolvimento e redes de convidados).",
+    "Gestão rigorosa de regras de firewall, IDS/IPS e revisão semestral de acessos de rede.",
+    "Proteção contra ataques distribuídos de negação de serviço (Anti-DDoS).",
+    "Segurança de redes sem fios (WPA3-Enterprise, certificados 802.1X) e acesso remoto seguro (VPN/ZTNA)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Segurança de Redes e Comunicações» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Protege a infraestrutura de rede interna, perimetral e comunicações externas contra interceção, intrusão e negação de serviço.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Segmentação e microssegmentação de redes (isolamento de redes críticas, OT/IoT, ambientes de desenvolvimento e redes de convidados).\n- Gestão rigorosa de regras de firewall, IDS/IPS e revisão semestral de acessos de rede.\n- Proteção contra ataques distribuídos de negação de serviço (Anti-DDoS).\n- Segurança de redes sem fios (WPA3-Enterprise, certificados 802.1X) e acesso remoto seguro (VPN/ZTNA).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Segmentação e microssegmentação (OT/IoT, convidados)\n3. Firewall, IDS/IPS e revisão semestral\n4. Anti-DDoS\n5. Redes sem fios e acesso remoto (VPN/ZTNA)\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Considera as dimensões da rede e a existência de OT/IoT referidas no perfil.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.7.12",
+     "A.8.20",
+     "A.8.21",
+     "A.8.22",
+     "A.8.23"
+    ],
+    "DORA": [
+     "ART9.3"
+    ],
+    "NIS2": [
+     "ART21.1"
+    ],
+    "SOC2_TSC_2017": [
+     "CC6.1",
+     "CC6.6"
+    ],
+    "QNRCS": [
+     "DE.MC-1",
+     "DE.MC-3",
+     "GR.CO-4",
+     "ID.GA-7",
+     "PR.GA-6",
+     "PR.GA-7",
+     "PR.RI-1",
+     "PR.RI-3",
+     "PR.SD-2",
+     "PR.SD-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-18",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 18,
+   "name": "Política de Segurança em Serviços Cloud",
+   "scopeDescription": "Governa a adoção, configuração, operação e saída segura de serviços de computação em nuvem (IaaS, PaaS, SaaS).",
+   "coveredControls": [
+    "Modelo de responsabilidade partilhada e avaliação de risco prévia à adoção de serviços cloud.",
+    "Implementação de CSPM (Cloud Security Posture Management) e CASB.",
+    "Soberania e localização geográfica dos dados (residência na UE/EEE).",
+    "Controlo de identidades cloud (CIEM), encriptação de buckets/storage e proteção de APIs."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Segurança em Serviços Cloud» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Governa a adoção, configuração, operação e saída segura de serviços de computação em nuvem (IaaS, PaaS, SaaS).\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Modelo de responsabilidade partilhada e avaliação de risco prévia à adoção de serviços cloud.\n- Implementação de CSPM (Cloud Security Posture Management) e CASB.\n- Soberania e localização geográfica dos dados (residência na UE/EEE).\n- Controlo de identidades cloud (CIEM), encriptação de buckets/storage e proteção de APIs.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Responsabilidade partilhada e avaliação prévia\n3. Configuração segura (CSPM, CASB, CIEM)\n4. Soberania e localização dos dados (UE/EEE)\n5. Encriptação e proteção de APIs\n6. Saída do serviço\n7. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Usa o perfil para identificar os serviços cloud em uso e o nível de maturidade esperado.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.19",
+     "A.5.20",
+     "A.5.23",
+     "A.8.9",
+     "A.8.24"
+    ],
+    "NIS2": [
+     "ART21.2.D"
+    ],
+    "DORA": [
+     "ART28.1",
+     "ART28.4"
+    ],
+    "GDPR": [
+     "GDPR.ART28",
+     "GDPR.ART32"
+    ],
+    "SOC2_TSC_2017": [
+     "CC2.3",
+     "CC5.2",
+     "CC6.1",
+     "CC6.7",
+     "CC7.1",
+     "CC8.1",
+     "CC9.2",
+     "P6.4"
+    ],
+    "QNRCS": [
+     "DE.MC-7",
+     "GR.CA-1",
+     "GR.CA-2",
+     "GR.CA-4",
+     "GR.CA-5",
+     "GR.CA-7",
+     "GR.CO-6",
+     "GR.PP-2",
+     "GR.PP-3",
+     "ID.AR-2",
+     "ID.GA-7",
+     "PR.SD-3",
+     "PR.SD-5",
+     "PR.SP-1",
+     "RC.PR-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-19",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 19,
+   "name": "Política de Criptografia e Gestão de Chaves (KMS)",
+   "scopeDescription": "Regula a utilização de mecanismos criptográficos para garantir confidencialidade, integridade e autenticidade.",
+   "coveredControls": [
+    "Catálogo de algoritmos e protocolos criptográficos aprovados (ex: AES-256, RSA-3072/ECC, TLS 1.3, SHA-256/384) e eliminação de criptografia fraca.",
+    "Encriptação obrigatória de dados em trânsito (redes públicas e internas sensíveis) e em repouso.",
+    "Gestão segura do ciclo de vida das chaves e certificados digitais (geração, armazenamento em HSM/KMS, rotação automática, revogação e destruição)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Criptografia e Gestão de Chaves (KMS)» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Regula a utilização de mecanismos criptográficos para garantir confidencialidade, integridade e autenticidade.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Catálogo de algoritmos e protocolos criptográficos aprovados (ex: AES-256, RSA-3072/ECC, TLS 1.3, SHA-256/384) e eliminação de criptografia fraca.\n- Encriptação obrigatória de dados em trânsito (redes públicas e internas sensíveis) e em repouso.\n- Gestão segura do ciclo de vida das chaves e certificados digitais (geração, armazenamento em HSM/KMS, rotação automática, revogação e destruição).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Algoritmos e protocolos aprovados (tabela)\n3. Encriptação em trânsito e em repouso\n4. Ciclo de vida das chaves (geração, armazenamento, rotação, revogação, destruição)\n5. Certificados digitais\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Lista os algoritmos aprovados e proibidos de forma concreta.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.8.24"
+    ],
+    "NIS2": [
+     "ART21.2.H"
+    ],
+    "DORA": [
+     "ART9.5"
+    ],
+    "GDPR": [
+     "GDPR.ART32"
+    ],
+    "SOC2_TSC_2017": [
+     "CC6.1",
+     "CC6.7"
+    ],
+    "QNRCS": [
+     "DE.MC-7",
+     "PR.SD-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-20",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 20,
+   "name": "Política de Registo de Eventos, Monitorização e SOC (Logging & SIEM)",
+   "scopeDescription": "Estabelece os requisitos para recolha, centralização, proteção e análise contínua de registos de auditoria e telemetria de segurança.",
+   "coveredControls": [
+    "Definição detalhada dos eventos a registar (logins, falhas, alterações de privilégios, alterações de configuração, acessos a dados pessoais).",
+    "Sincronização precisa de relógios em todos os sistemas através de fontes fiáveis (NTP/PTP).",
+    "Centralização em SIEM, correlação de eventos e monitorização 24/7 por SOC (Security Operations Center).",
+    "Proteção da integridade dos logs (append-only/WORM) e retenção alinhada com requisitos legais e de investigação forense."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Registo de Eventos, Monitorização e SOC (Logging & SIEM)» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Estabelece os requisitos para recolha, centralização, proteção e análise contínua de registos de auditoria e telemetria de segurança.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Definição detalhada dos eventos a registar (logins, falhas, alterações de privilégios, alterações de configuração, acessos a dados pessoais).\n- Sincronização precisa de relógios em todos os sistemas através de fontes fiáveis (NTP/PTP).\n- Centralização em SIEM, correlação de eventos e monitorização 24/7 por SOC (Security Operations Center).\n- Proteção da integridade dos logs (append-only/WORM) e retenção alinhada com requisitos legais e de investigação forense.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Eventos a registar (tabela)\n3. Sincronização de relógios\n4. Centralização, SIEM e monitorização (SOC)\n5. Integridade e retenção dos registos\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Dimensiona o SOC/SIEM ao porte da entidade (interno, externalizado ou serviço gerido).\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.28",
+     "A.8.15",
+     "A.8.16",
+     "A.8.17"
+    ],
+    "NIS2": [
+     "ART21.2.B"
+    ],
+    "DORA": [
+     "ART10.1",
+     "ART10.2",
+     "ART9.1"
+    ],
+    "GDPR": [
+     "GDPR.ART32"
+    ],
+    "SOC2_TSC_2017": [
+     "CC7.1",
+     "CC7.2",
+     "CC7.4"
+    ],
+    "QNRCS": [
+     "DE.AE-1",
+     "DE.AE-2",
+     "DE.AE-6",
+     "DE.MC-1",
+     "DE.MC-2",
+     "DE.MC-3",
+     "DE.MC-4",
+     "DE.MC-5",
+     "DE.MC-6",
+     "ID.AR-7",
+     "ID.GA-7",
+     "PR.RI-1",
+     "PR.SD-1",
+     "PR.SD-5",
+     "PR.SP-1",
+     "PR.SP-2",
+     "PR.SP-4",
+     "RS.AI-1",
+     "RS.AI-2",
+     "RS.AI-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-21",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 21,
+   "name": "Política de Prevenção de Perda de Dados (DLP)",
+   "scopeDescription": "Estabelece controlos técnicos e organizacionais para detetar e bloquear a exfiltração não autorizada de informação confidencial ou dados pessoais.",
+   "coveredControls": [
+    "Monitorização e bloqueio de fluxos de dados sensíveis via email, web uploads, cloud storage, impressão e dispositivos removíveis.",
+    "Regras de deteção baseadas em classificação de dados, expressões regulares (PII, dados financeiros) e impressão digital de documentos.",
+    "Fluxos de alerta e investigação de violações de políticas DLP."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Prevenção de Perda de Dados (DLP)» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Estabelece controlos técnicos e organizacionais para detetar e bloquear a exfiltração não autorizada de informação confidencial ou dados pessoais.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Monitorização e bloqueio de fluxos de dados sensíveis via email, web uploads, cloud storage, impressão e dispositivos removíveis.\n- Regras de deteção baseadas em classificação de dados, expressões regulares (PII, dados financeiros) e impressão digital de documentos.\n- Fluxos de alerta e investigação de violações de políticas DLP.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Canais monitorizados (email, web, cloud, impressão, removíveis)\n3. Regras de deteção (classificação, PII, impressão digital)\n4. Fluxo de alerta e investigação\n5. Exceções\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Equilibra a monitorização com a privacidade dos colaboradores.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.12",
+     "A.5.14",
+     "A.8.3",
+     "A.8.11",
+     "A.8.12"
+    ],
+    "GDPR": [
+     "GDPR.ART32"
+    ],
+    "SOC2_TSC_2017": [
+     "C1.1",
+     "CC2.1",
+     "CC6.1",
+     "CC6.7"
+    ],
+    "QNRCS": [
+     "DE.AE-2",
+     "DE.AE-3",
+     "DE.AE-6",
+     "DE.MC-1",
+     "DE.MC-2",
+     "DE.MC-3",
+     "DE.MC-4",
+     "DE.MC-6",
+     "GR.CA-2",
+     "GR.FR-1",
+     "ID.AR-2",
+     "ID.GA-3",
+     "ID.GA-4",
+     "ID.GA-5",
+     "ID.GA-7",
+     "PR.GA-1",
+     "PR.GA-2",
+     "PR.GA-5",
+     "PR.GA-7",
+     "PR.RI-1",
+     "PR.SD-1",
+     "PR.SD-2",
+     "PR.SD-3",
+     "PR.SD-5"
+    ]
+   }
+  },
+  {
+   "code": "POL-22",
+   "domain": "Segurança nas Operações e Infraestrutura Técnica",
+   "domainOrder": 4,
+   "sortOrder": 22,
+   "name": "Política de Gestão de Capacidade e Desempenho TIC",
+   "scopeDescription": "Garante que os recursos tecnológicos possuem capacidade suficiente para suportar as operações atuais e futuras sem degradação ou indisponibilidade.",
+   "coveredControls": [
+    "Monitorização contínua da utilização de CPU, memória, armazenamento e largura de banda.",
+    "Projeção de crescimento e limiares de alerta preventivo para evitar falhas por exaustão de recursos (DORA / ISO 27001)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Capacidade e Desempenho TIC» (Segurança nas Operações e Infraestrutura Técnica).\n\nÂMBITO DA POLÍTICA: Garante que os recursos tecnológicos possuem capacidade suficiente para suportar as operações atuais e futuras sem degradação ou indisponibilidade.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Monitorização contínua da utilização de CPU, memória, armazenamento e largura de banda.\n- Projeção de crescimento e limiares de alerta preventivo para evitar falhas por exaustão de recursos (DORA / ISO 27001).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Monitorização de CPU, memória, armazenamento e largura de banda\n3. Projeção de crescimento e planeamento\n4. Limiares de alerta\n5. Responsabilidades e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Considera o crescimento esperado e a dependência de cloud do perfil.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.7.11",
+     "A.8.6",
+     "A.8.14"
+    ],
+    "DORA": [
+     "ART7.1"
+    ],
+    "NIS2": [
+     "ART21.2.C"
+    ],
+    "SOC2_TSC_2017": [
+     "A1.1",
+     "A1.2"
+    ],
+    "QNRCS": [
+     "DE.AE-6",
+     "DE.MC-2",
+     "GR.CO-4",
+     "GR.CO-5",
+     "GR.GR-2",
+     "GR.PP-2",
+     "GR.PP-3",
+     "ID.GA-4",
+     "ID.GA-5",
+     "PR.GA-6",
+     "PR.RI-3",
+     "PR.RI-4",
+     "PR.RI-5",
+     "PR.SD-5",
+     "RC.PR-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-23",
+   "domain": "Desenvolvimento Seguro e Gestão de Alterações",
+   "domainOrder": 5,
+   "sortOrder": 23,
+   "name": "Política de Desenvolvimento Seguro (SSDLC)",
+   "scopeDescription": "Integra requisitos e verificações de segurança em todas as fases do ciclo de vida de desenvolvimento e aquisição de software.",
+   "coveredControls": [
+    "Levantamento de requisitos de segurança e modelação de ameaças (Threat Modeling) na fase de desenho.",
+    "Normas de codificação segura (ex: OWASP ASVS / Top 10) e formação de programadores.",
+    "Testes automatizados de segurança integrados em pipelines CI/CD (SAST, DAST, SCA).",
+    "Gestão da Lista de Materiais de Software (SBOM) e verificação de vulnerabilidades em componentes open-source.",
+    "Separação estrita entre ambientes de Desenvolvimento, Testes/Homologação e Produção, com proibição de dados reais de produção em ambientes de teste (sem anonimização rigorosa)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Desenvolvimento Seguro (SSDLC)» (Desenvolvimento Seguro e Gestão de Alterações).\n\nÂMBITO DA POLÍTICA: Integra requisitos e verificações de segurança em todas as fases do ciclo de vida de desenvolvimento e aquisição de software.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Levantamento de requisitos de segurança e modelação de ameaças (Threat Modeling) na fase de desenho.\n- Normas de codificação segura (ex: OWASP ASVS / Top 10) e formação de programadores.\n- Testes automatizados de segurança integrados em pipelines CI/CD (SAST, DAST, SCA).\n- Gestão da Lista de Materiais de Software (SBOM) e verificação de vulnerabilidades em componentes open-source.\n- Separação estrita entre ambientes de Desenvolvimento, Testes/Homologação e Produção, com proibição de dados reais de produção em ambientes de teste (sem anonimização rigorosa).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Requisitos de segurança e modelação de ameaças\n3. Codificação segura (OWASP ASVS/Top 10) e formação\n4. Testes automatizados no pipeline (SAST, DAST, SCA)\n5. SBOM e componentes open-source\n6. Separação de ambientes e dados de teste\n7. Desenvolvimento subcontratado\n8. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Se a entidade não desenvolve software, adapta ao acompanhamento do desenvolvimento subcontratado e à aquisição de software.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.8",
+     "A.8.4",
+     "A.8.25",
+     "A.8.26",
+     "A.8.27",
+     "A.8.28",
+     "A.8.29",
+     "A.8.30",
+     "A.8.31",
+     "A.8.33"
+    ],
+    "NIS2": [
+     "ART21.2.E"
+    ],
+    "DORA": [
+     "ART9.6"
+    ],
+    "GDPR": [
+     "GDPR.ART25"
+    ],
+    "SOC2_TSC_2017": [
+     "CC6.1",
+     "CC8.1",
+     "PI1.2"
+    ],
+    "QNRCS": [
+     "DE.MC-2",
+     "DE.MC-6",
+     "DE.MC-7",
+     "GR.CA-2",
+     "GR.GR-2",
+     "GR.PP-1",
+     "ID.AR-1",
+     "ID.AR-7",
+     "ID.GA-2",
+     "PR.GA-3",
+     "PR.GA-5",
+     "PR.RI-1",
+     "PR.RI-2",
+     "PR.SD-2",
+     "PR.SD-3",
+     "PR.SP-1",
+     "PR.SP-4"
+    ]
+   }
+  },
+  {
+   "code": "POL-24",
+   "domain": "Desenvolvimento Seguro e Gestão de Alterações",
+   "domainOrder": 5,
+   "sortOrder": 24,
+   "name": "Política de Gestão de Alterações e Releases (Change Management)",
+   "scopeDescription": "Controla todas as modificações em infraestruturas, sistemas, redes e aplicações para minimizar riscos de interrupção ou vulnerabilidades.",
+   "coveredControls": [
+    "Submissão formal de pedidos de alteração (RFC), análise de impacto técnico e de segurança.",
+    "Aprovação pelo Comité de Gestão de Alterações (CAB) e definição obrigatória de plano de reversão (Rollback).",
+    "Procedimento controlado para alterações de emergência com revisão retroativa obrigatória."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Alterações e Releases (Change Management)» (Desenvolvimento Seguro e Gestão de Alterações).\n\nÂMBITO DA POLÍTICA: Controla todas as modificações em infraestruturas, sistemas, redes e aplicações para minimizar riscos de interrupção ou vulnerabilidades.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Submissão formal de pedidos de alteração (RFC), análise de impacto técnico e de segurança.\n- Aprovação pelo Comité de Gestão de Alterações (CAB) e definição obrigatória de plano de reversão (Rollback).\n- Procedimento controlado para alterações de emergência com revisão retroativa obrigatória.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Pedido de alteração (RFC) e análise de impacto\n3. Comité de alterações (CAB) e aprovação\n4. Plano de reversão (rollback)\n5. Alterações de emergência e revisão retroativa\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Proporciona um processo leve para entidades pequenas.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "6.3",
+     "A.8.19",
+     "A.8.31",
+     "A.8.32"
+    ],
+    "DORA": [
+     "ART9.6"
+    ],
+    "NIS2": [
+     "ART21.2.E"
+    ],
+    "SOC2_TSC_2017": [
+     "CC3.4",
+     "CC5.2",
+     "CC6.8",
+     "CC8.1"
+    ],
+    "QNRCS": [
+     "DE.MC-2",
+     "DE.MC-3",
+     "DE.MC-5",
+     "DE.MC-7",
+     "ID.AR-4",
+     "ID.GA-9",
+     "PR.RI-2",
+     "PR.RI-3",
+     "PR.RI-5",
+     "PR.SP-1",
+     "PR.SP-3",
+     "RS.GI-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-25",
+   "domain": "Desenvolvimento Seguro e Gestão de Alterações",
+   "domainOrder": 5,
+   "sortOrder": 25,
+   "name": "Política de Testes de Segurança e Resiliência (Pentesting & TLPT)",
+   "scopeDescription": "Estabelece a realização periódica de testes técnicos intrusivos e simulações avançadas para validar a eficácia das defesas.",
+   "coveredControls": [
+    "Testes de penetração (Pentesting) anuais e após alterações arquiteturais significativas.",
+    "Testes de Penetração Guiados por Ameaças (TLPT / Red Teaming, ex: quadro TIBER-EU exigido pelo DORA para entidades críticas).",
+    "Gestão formal da remediação das falhas detetadas e re-testes de validação."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Testes de Segurança e Resiliência (Pentesting & TLPT)» (Desenvolvimento Seguro e Gestão de Alterações).\n\nÂMBITO DA POLÍTICA: Estabelece a realização periódica de testes técnicos intrusivos e simulações avançadas para validar a eficácia das defesas.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Testes de penetração (Pentesting) anuais e após alterações arquiteturais significativas.\n- Testes de Penetração Guiados por Ameaças (TLPT / Red Teaming, ex: quadro TIBER-EU exigido pelo DORA para entidades críticas).\n- Gestão formal da remediação das falhas detetadas e re-testes de validação.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Testes de penetração (periodicidade e gatilhos)\n3. TLPT/Red Team (TIBER-EU) quando aplicável\n4. Qualificação dos testadores e regras de engagement\n5. Remediação e reteste\n6. Reporte e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Os TLPT só se aplicam a entidades financeiras designadas; indica-o expressamente.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.35",
+     "A.8.29",
+     "A.8.34"
+    ],
+    "NIS2": [
+     "ART21.2.F"
+    ],
+    "DORA": [
+     "ART24.1",
+     "ART24.2",
+     "ART24.3",
+     "ART24.4",
+     "ART25.1",
+     "ART26.1",
+     "ART26.2"
+    ],
+    "SOC2_TSC_2017": [
+     "CC4.1",
+     "CC8.1"
+    ],
+    "QNRCS": [
+     "GR.CA-5",
+     "GR.CO-3",
+     "GR.SP-1",
+     "GR.SP-3",
+     "ID.AR-7",
+     "PR.SP-2",
+     "PR.SP-4"
+    ]
+   }
+  },
+  {
+   "code": "POL-26",
+   "domain": "Privacidade e Proteção de Dados Pessoais (GDPR)",
+   "domainOrder": 6,
+   "sortOrder": 26,
+   "name": "Política de Proteção de Dados Pessoais e Governação RGPD",
+   "scopeDescription": "Estabelece os princípios gerais de licitude, lealdade, transparência, limitação das finalidades e minimização no tratamento de dados pessoais.",
+   "coveredControls": [
+    "Identificação e documentação das bases de licitude para cada tratamento (art.º 6.º e 9.º do RGPD).",
+    "Dever de informação transparente aos titulares (Políticas de Privacidade e avisos de recolha).",
+    "Registo de Atividades de Tratamento (RAT) atualizado para responsáveis e subcontratantes (art.º 30.º).",
+    "Garantia de exatidão e qualidade dos dados pessoais tratados."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Proteção de Dados Pessoais e Governação RGPD» (Privacidade e Proteção de Dados Pessoais (GDPR)).\n\nÂMBITO DA POLÍTICA: Estabelece os princípios gerais de licitude, lealdade, transparência, limitação das finalidades e minimização no tratamento de dados pessoais.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Identificação e documentação das bases de licitude para cada tratamento (art.º 6.º e 9.º do RGPD).\n- Dever de informação transparente aos titulares (Políticas de Privacidade e avisos de recolha).\n- Registo de Atividades de Tratamento (RAT) atualizado para responsáveis e subcontratantes (art.º 30.º).\n- Garantia de exatidão e qualidade dos dados pessoais tratados.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Princípios (art. 5.º RGPD)\n3. Bases de licitude e categorias especiais\n4. Informação aos titulares\n5. Registo de atividades de tratamento\n6. Qualidade dos dados\n7. Responsabilidades (DPO, responsáveis)\n8. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Usa o setor e a dimensão da entidade para identificar as principais categorias de tratamento.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.31",
+     "A.5.33",
+     "A.5.34"
+    ],
+    "GDPR": [
+     "GDPR.ART10",
+     "GDPR.ART12",
+     "GDPR.ART13",
+     "GDPR.ART14",
+     "GDPR.ART24",
+     "GDPR.ART30",
+     "GDPR.ART5",
+     "GDPR.ART6",
+     "GDPR.ART7",
+     "GDPR.ART8",
+     "GDPR.ART9",
+     "LEI58.ART16"
+    ],
+    "SOC2_TSC_2017": [
+     "C1.1",
+     "P3.1",
+     "P4.1",
+     "P4.2"
+    ],
+    "QNRCS": [
+     "GR.CO-3",
+     "PR.GA-3",
+     "PR.SD-5"
+    ]
+   }
+  },
+  {
+   "code": "POL-27",
+   "domain": "Privacidade e Proteção de Dados Pessoais (GDPR)",
+   "domainOrder": 6,
+   "sortOrder": 27,
+   "name": "Política de Proteção de Dados desde a Conceção e por Defeito (Privacy by Design & Default)",
+   "scopeDescription": "Garante que a privacidade é incorporada nativamente na arquitetura de sistemas, processos e produtos desde o seu início.",
+   "coveredControls": [
+    "Configurações padrão mais restritivas em termos de privacidade (minimização de recolha, visibilidade e acesso).",
+    "Aplicação de técnicas de pseudonimização, anonimização e agregação de dados.",
+    "Critérios obrigatórios de privacidade na aquisição de software e desenvolvimento interno."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Proteção de Dados desde a Conceção e por Defeito (Privacy by Design & Default)» (Privacidade e Proteção de Dados Pessoais (GDPR)).\n\nÂMBITO DA POLÍTICA: Garante que a privacidade é incorporada nativamente na arquitetura de sistemas, processos e produtos desde o seu início.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Configurações padrão mais restritivas em termos de privacidade (minimização de recolha, visibilidade e acesso).\n- Aplicação de técnicas de pseudonimização, anonimização e agregação de dados.\n- Critérios obrigatórios de privacidade na aquisição de software e desenvolvimento interno.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Configurações por defeito (minimização, visibilidade, acesso)\n3. Pseudonimização, anonimização e agregação\n4. Critérios de privacidade na aquisição e no desenvolvimento\n5. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Descreve controlos verificáveis em projetos novos.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.34",
+     "A.8.11",
+     "A.8.26",
+     "A.8.27"
+    ],
+    "GDPR": [
+     "GDPR.ART25",
+     "GDPR.ART32"
+    ],
+    "SOC2_TSC_2017": [
+     "CC8.1",
+     "P3.1",
+     "P4.1",
+     "PI1.2"
+    ],
+    "QNRCS": [
+     "DE.MC-2",
+     "DE.MC-7",
+     "GR.CO-3",
+     "ID.GA-7",
+     "PR.GA-3",
+     "PR.GA-7",
+     "PR.RI-1",
+     "PR.SD-1",
+     "PR.SD-2",
+     "PR.SD-3",
+     "PR.SP-4"
+    ]
+   }
+  },
+  {
+   "code": "POL-28",
+   "domain": "Privacidade e Proteção de Dados Pessoais (GDPR)",
+   "domainOrder": 6,
+   "sortOrder": 28,
+   "name": "Política de Avaliação de Impacto sobre a Proteção de Dados (AIPD / DPIA)",
+   "scopeDescription": "Define os critérios e a metodologia para avaliar e mitigar riscos elevados para os direitos e liberdades dos titulares de dados.",
+   "coveredControls": [
+    "Triagem obrigatória (Threshold Assessment) para novos projetos, tecnologias ou tratamentos de alto risco (art.º 35.º RGPD e lista da CNPD).",
+    "Execução estruturada da AIPD com parecer formal do DPO.",
+    "Consulta prévia à autoridade de controlo (CNPD) caso persistam riscos residuais elevados."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Avaliação de Impacto sobre a Proteção de Dados (AIPD / DPIA)» (Privacidade e Proteção de Dados Pessoais (GDPR)).\n\nÂMBITO DA POLÍTICA: Define os critérios e a metodologia para avaliar e mitigar riscos elevados para os direitos e liberdades dos titulares de dados.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Triagem obrigatória (Threshold Assessment) para novos projetos, tecnologias ou tratamentos de alto risco (art.º 35.º RGPD e lista da CNPD).\n- Execução estruturada da AIPD com parecer formal do DPO.\n- Consulta prévia à autoridade de controlo (CNPD) caso persistam riscos residuais elevados.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Triagem (threshold assessment) e lista da CNPD\n3. Metodologia da AIPD\n4. Parecer do DPO\n5. Consulta prévia à CNPD\n6. Registo e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Inclui um questionário de triagem em lista de verificação.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "6.1.2",
+     "A.5.34"
+    ],
+    "GDPR": [
+     "GDPR.ART35",
+     "GDPR.ART36",
+     "GDPR.ART39"
+    ],
+    "SOC2_TSC_2017": [
+     "CC3.2",
+     "CC3.3",
+     "P3.1",
+     "P4.1"
+    ],
+    "QNRCS": [
+     "GR.CO-3",
+     "PR.GA-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-29",
+   "domain": "Privacidade e Proteção de Dados Pessoais (GDPR)",
+   "domainOrder": 6,
+   "sortOrder": 29,
+   "name": "Política de Exercício dos Direitos dos Titulares de Dados",
+   "scopeDescription": "Estabelece os procedimentos e prazos para responder aos pedidos de exercício de direitos previstos no RGPD.",
+   "coveredControls": [
+    "Canais acessíveis para submissão de pedidos (acesso, retificação, apagamento/\"direito a ser esquecido\", limitação, portabilidade, oposição).",
+    "Procedimentos rigorosos de verificação da identidade do requerente para evitar fugas de dados.",
+    "Controlo de prazos legais de resposta (1 mês, prorrogável nos termos legais) e registo auditável de todos os pedidos."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Exercício dos Direitos dos Titulares de Dados» (Privacidade e Proteção de Dados Pessoais (GDPR)).\n\nÂMBITO DA POLÍTICA: Estabelece os procedimentos e prazos para responder aos pedidos de exercício de direitos previstos no RGPD.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Canais acessíveis para submissão de pedidos (acesso, retificação, apagamento/\"direito a ser esquecido\", limitação, portabilidade, oposição).\n- Procedimentos rigorosos de verificação da identidade do requerente para evitar fugas de dados.\n- Controlo de prazos legais de resposta (1 mês, prorrogável nos termos legais) e registo auditável de todos os pedidos.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Canais e receção dos pedidos\n3. Verificação da identidade\n4. Prazos (1 mês, prorrogável) e fluxo (tabela)\n5. Tratamento por tipo de direito\n6. Registo auditável\n7. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Inclui um fluxo de resposta com prazos e responsáveis.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.34"
+    ],
+    "GDPR": [
+     "GDPR.ART12",
+     "GDPR.ART15",
+     "GDPR.ART16",
+     "GDPR.ART17",
+     "GDPR.ART18",
+     "GDPR.ART19",
+     "GDPR.ART20",
+     "GDPR.ART21",
+     "GDPR.ART22"
+    ],
+    "SOC2_TSC_2017": [
+     "P3.1",
+     "P4.1"
+    ],
+    "QNRCS": [
+     "GR.CO-3",
+     "PR.GA-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-30",
+   "domain": "Privacidade e Proteção de Dados Pessoais (GDPR)",
+   "domainOrder": 6,
+   "sortOrder": 30,
+   "name": "Política de Retenção, Arquivo e Eliminação de Dados",
+   "scopeDescription": "Define os prazos máximos de conservação da informação e dos dados pessoais e os métodos seguros para a sua eliminação definitiva.",
+   "coveredControls": [
+    "Tabela de temporalidade / cronograma de retenção baseado em obrigações legais e necessidades operacionais.",
+    "Automatização de rotinas de expurgo, eliminação segura ou anonimização irreversível findo o prazo de retenção.",
+    "Suspensão de eliminação (Legal Hold) em caso de litígio ou investigação em curso."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Retenção, Arquivo e Eliminação de Dados» (Privacidade e Proteção de Dados Pessoais (GDPR)).\n\nÂMBITO DA POLÍTICA: Define os prazos máximos de conservação da informação e dos dados pessoais e os métodos seguros para a sua eliminação definitiva.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Tabela de temporalidade / cronograma de retenção baseado em obrigações legais e necessidades operacionais.\n- Automatização de rotinas de expurgo, eliminação segura ou anonimização irreversível findo o prazo de retenção.\n- Suspensão de eliminação (Legal Hold) em caso de litígio ou investigação em curso.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Tabela de temporalidade (categoria, prazo, base legal)\n3. Eliminação segura e anonimização\n4. Suspensão por litígio (legal hold)\n5. Responsabilidades\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Fornece uma tabela de retenção-tipo para as categorias de dados da entidade.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.33",
+     "A.7.14",
+     "A.8.10"
+    ],
+    "GDPR": [
+     "GDPR.ART17",
+     "GDPR.ART5",
+     "LEI58.ART21"
+    ],
+    "SOC2_TSC_2017": [
+     "C1.1",
+     "C1.2",
+     "CC6.5",
+     "P4.2",
+     "P4.3"
+    ],
+    "QNRCS": [
+     "GR.CO-3",
+     "ID.GA-7",
+     "ID.GA-8",
+     "PR.SD-5"
+    ]
+   }
+  },
+  {
+   "code": "POL-31",
+   "domain": "Privacidade e Proteção de Dados Pessoais (GDPR)",
+   "domainOrder": 6,
+   "sortOrder": 31,
+   "name": "Política de Transferências Internacionais de Dados Pessoais",
+   "scopeDescription": "Regula a transferência de dados pessoais para países terceiros (fora do EEE) ou organizações internacionais.",
+   "coveredControls": [
+    "Verificação de decisões de adequação da Comissão Europeia.",
+    "Celebração de Cláusulas Contratuais-Tipo (SCC) ou Regras Vinculativas Aplicáveis às Empresas (BCR).",
+    "Realização de Avaliações de Impacto de Transferências (TIA) e implementação de medidas suplementares (ex: encriptação BYOK)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Transferências Internacionais de Dados Pessoais» (Privacidade e Proteção de Dados Pessoais (GDPR)).\n\nÂMBITO DA POLÍTICA: Regula a transferência de dados pessoais para países terceiros (fora do EEE) ou organizações internacionais.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Verificação de decisões de adequação da Comissão Europeia.\n- Celebração de Cláusulas Contratuais-Tipo (SCC) ou Regras Vinculativas Aplicáveis às Empresas (BCR).\n- Realização de Avaliações de Impacto de Transferências (TIA) e implementação de medidas suplementares (ex: encriptação BYOK).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Decisões de adequação\n3. Cláusulas contratuais-tipo e BCR\n4. Avaliação de impacto da transferência (TIA)\n5. Medidas suplementares (encriptação, BYOK)\n6. Registo e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Considera os fornecedores cloud/SaaS fora do EEE referidos no perfil.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.14",
+     "A.5.23",
+     "A.5.34"
+    ],
+    "GDPR": [
+     "GDPR.ART44",
+     "GDPR.ART45",
+     "GDPR.ART46",
+     "GDPR.ART47",
+     "GDPR.ART48",
+     "GDPR.ART49"
+    ],
+    "SOC2_TSC_2017": [
+     "CC6.7",
+     "CC9.2",
+     "P3.1",
+     "P4.1"
+    ],
+    "QNRCS": [
+     "GR.CA-1",
+     "GR.CO-3",
+     "PR.GA-3",
+     "PR.GA-7",
+     "PR.RI-1",
+     "PR.SD-2",
+     "PR.SD-3",
+     "PR.SD-5"
+    ]
+   }
+  },
+  {
+   "code": "POL-32",
+   "domain": "Privacidade e Proteção de Dados Pessoais (GDPR)",
+   "domainOrder": 6,
+   "sortOrder": 32,
+   "name": "Política de Cookies e Tecnologias de Rastreio",
+   "scopeDescription": "Regula a utilização de cookies, pixels e tecnologias similares nos websites e aplicações da organização.",
+   "coveredControls": [
+    "Mecanismo de gestão de consentimento (CMP) granular, livre, específico e informado antes da ativação de cookies não estritamente necessários.",
+    "Facilidade equivalente para retirar o consentimento e registo de prova de consentimento.",
+    "Auditoria periódica aos scripts e cookies ativos nas propriedades digitais."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Cookies e Tecnologias de Rastreio» (Privacidade e Proteção de Dados Pessoais (GDPR)).\n\nÂMBITO DA POLÍTICA: Regula a utilização de cookies, pixels e tecnologias similares nos websites e aplicações da organização.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Mecanismo de gestão de consentimento (CMP) granular, livre, específico e informado antes da ativação de cookies não estritamente necessários.\n- Facilidade equivalente para retirar o consentimento e registo de prova de consentimento.\n- Auditoria periódica aos scripts e cookies ativos nas propriedades digitais.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Categorias de cookies e tecnologias de rastreio\n3. Consentimento granular (CMP) e retirada\n4. Prova de consentimento\n5. Auditoria periódica de scripts\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Aplica-se aos websites e aplicações da entidade; se não existirem, simplifica.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.34"
+    ],
+    "GDPR": [
+     "GDPR.ART12",
+     "GDPR.ART13",
+     "GDPR.ART6",
+     "GDPR.ART7"
+    ],
+    "SOC2_TSC_2017": [
+     "P3.1",
+     "P4.1"
+    ],
+    "QNRCS": [
+     "GR.CO-3",
+     "PR.GA-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-33",
+   "domain": "Gestão de Incidentes, Continuidade e Resiliência Operacional",
+   "domainOrder": 7,
+   "sortOrder": 33,
+   "name": "Política de Gestão e Resposta a Incidentes de Segurança e TIC",
+   "scopeDescription": "Define a estrutura de comando, deteção, análise, contenção, erradicação e recuperação perante ciberataques e falhas operacionais.",
+   "coveredControls": [
+    "Constituição e mandato da equipa de resposta a incidentes (CSIRT / CERT) e playbooks para cenários críticos (ransomware, DDoS, comprometimento de credenciais, insider threat).",
+    "Taxonomia e matriz de classificação de severidade de incidentes (alinhada com critérios NIS2, DORA e QNCS).",
+    "Preservação forense de evidências digitais garantindo a integridade e cadeia de custódia.",
+    "Revisão pós-incidente (Post-Mortem) obrigatória com plano de melhoria de controlos."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão e Resposta a Incidentes de Segurança e TIC» (Gestão de Incidentes, Continuidade e Resiliência Operacional).\n\nÂMBITO DA POLÍTICA: Define a estrutura de comando, deteção, análise, contenção, erradicação e recuperação perante ciberataques e falhas operacionais.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Constituição e mandato da equipa de resposta a incidentes (CSIRT / CERT) e playbooks para cenários críticos (ransomware, DDoS, comprometimento de credenciais, insider threat).\n- Taxonomia e matriz de classificação de severidade de incidentes (alinhada com critérios NIS2, DORA e QNCS).\n- Preservação forense de evidências digitais garantindo a integridade e cadeia de custódia.\n- Revisão pós-incidente (Post-Mortem) obrigatória com plano de melhoria de controlos.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Equipa de resposta (CSIRT) e mandato\n3. Classificação de severidade (alinhada com NIS2, DORA e QNRCS)\n4. Fases: deteção, análise, contenção, erradicação, recuperação\n5. Playbooks (ransomware, DDoS, credenciais, insider)\n6. Preservação forense e cadeia de custódia\n7. Revisão pós-incidente\n8. Revisão da política\n\nORIENTAÇÕES ESPECÍFICAS: Inclui matriz de severidade em tabela e playbooks resumidos.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.24",
+     "A.5.25",
+     "A.5.26",
+     "A.5.27",
+     "A.5.28",
+     "A.6.8"
+    ],
+    "NIS2": [
+     "ART21.2.B"
+    ],
+    "DORA": [
+     "ART13.2",
+     "ART17.1",
+     "ART17.2",
+     "ART17.3",
+     "ART18.1"
+    ],
+    "SOC2_TSC_2017": [
+     "CC2.2",
+     "CC7.3",
+     "CC7.4",
+     "CC7.5"
+    ],
+    "QNRCS": [
+     "DE.AE-1",
+     "DE.AE-2",
+     "DE.AE-3",
+     "DE.AE-4",
+     "DE.AE-6",
+     "GR.CA-8",
+     "GR.PP-2",
+     "ID.AR-4",
+     "ID.AR-5",
+     "ID.MC-1",
+     "ID.MC-2",
+     "ID.MC-3",
+     "RC.PR-1",
+     "RS.AI-1",
+     "RS.AI-2",
+     "RS.AI-3",
+     "RS.AI-4",
+     "RS.GI-1",
+     "RS.GI-2",
+     "RS.GI-3",
+     "RS.GI-4",
+     "RS.MI-1",
+     "RS.MI-2",
+     "RS.NC-1",
+     "RS.NC-2"
+    ]
+   }
+  },
+  {
+   "code": "POL-34",
+   "domain": "Gestão de Incidentes, Continuidade e Resiliência Operacional",
+   "domainOrder": 7,
+   "sortOrder": 34,
+   "name": "Política de Notificação Obrigatória de Incidentes e Violações de Dados",
+   "scopeDescription": "Assegura o cumprimento rigoroso dos prazos e formatos legais de comunicação externa perante incidentes significativos ou violações de dados pessoais.",
+   "coveredControls": [
+    "Fluxo de escalamento interno imediato para o CISO, DPO e Administração.",
+    "Notificação às autoridades de cibersegurança e supervisão financeira (NIS2 / CNCS / DORA): alerta inicial em 24 horas, notificação completa em 72 horas e relatório final em 1 mês.",
+    "Notificação de violações de dados pessoais (Data Breaches) à CNPD em 72 horas (art.º 33.º RGPD) e comunicação aos titulares afetados em caso de elevado risco (art.º 34.º RGPD).",
+    "Registo interno obrigatório de todas as violações de dados e incidentes TIC (mesmo os não notificáveis)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Notificação Obrigatória de Incidentes e Violações de Dados» (Gestão de Incidentes, Continuidade e Resiliência Operacional).\n\nÂMBITO DA POLÍTICA: Assegura o cumprimento rigoroso dos prazos e formatos legais de comunicação externa perante incidentes significativos ou violações de dados pessoais.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Fluxo de escalamento interno imediato para o CISO, DPO e Administração.\n- Notificação às autoridades de cibersegurança e supervisão financeira (NIS2 / CNCS / DORA): alerta inicial em 24 horas, notificação completa em 72 horas e relatório final em 1 mês.\n- Notificação de violações de dados pessoais (Data Breaches) à CNPD em 72 horas (art.º 33.º RGPD) e comunicação aos titulares afetados em caso de elevado risco (art.º 34.º RGPD).\n- Registo interno obrigatório de todas as violações de dados e incidentes TIC (mesmo os não notificáveis).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Escalamento interno (CISO, DPO, administração)\n3. Prazos NIS2/DORA (alerta 24h, notificação 72h, intercalar, final 1 mês)\n4. Violações de dados (CNPD 72h; titulares em alto risco)\n5. Conteúdo das notificações\n6. Registo de todos os incidentes e violações\n7. Responsáveis e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Usa o perfil regulatório da entidade (PT/EU, NIS2, DORA) para indicar as autoridades e prazos aplicáveis.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.5",
+     "A.5.24",
+     "A.5.26",
+     "A.6.8"
+    ],
+    "NIS2": [
+     "ART23.1",
+     "ART23.2",
+     "ART23.4.A",
+     "ART23.4.B",
+     "ART23.4.C",
+     "ART23.4.D"
+    ],
+    "DORA": [
+     "ART14.1",
+     "ART19.1",
+     "ART19.2",
+     "ART19.3",
+     "ART20.1"
+    ],
+    "GDPR": [
+     "GDPR.ART33",
+     "GDPR.ART34"
+    ],
+    "SOC2_TSC_2017": [
+     "CC2.2",
+     "CC2.3",
+     "CC7.3",
+     "CC7.4"
+    ],
+    "QNRCS": [
+     "DE.AE-1",
+     "DE.AE-2",
+     "DE.AE-4",
+     "GR.CA-8",
+     "GR.CO-3",
+     "GR.CO-4",
+     "GR.CO-5",
+     "GR.FR-3",
+     "GR.FR-4",
+     "GR.PP-1",
+     "GR.PP-2",
+     "GR.PP-3",
+     "ID.AR-2",
+     "ID.AR-4",
+     "ID.AR-5",
+     "ID.GA-3",
+     "ID.MC-2",
+     "PR.RI-3",
+     "RC.CO-2",
+     "RC.PR-1",
+     "RS.AI-1",
+     "RS.GI-1",
+     "RS.GI-4",
+     "RS.MI-1",
+     "RS.MI-2",
+     "RS.NC-1",
+     "RS.NC-2"
+    ]
+   }
+  },
+  {
+   "code": "POL-35",
+   "domain": "Gestão de Incidentes, Continuidade e Resiliência Operacional",
+   "domainOrder": 7,
+   "sortOrder": 35,
+   "name": "Política de Continuidade de Negócio e Resiliência Operacional (BCP)",
+   "scopeDescription": "Garante a capacidade de manter ou retomar rapidamente as operações críticas perante perturbações graves ou catástrofes.",
+   "coveredControls": [
+    "Realização anual da Análise de Impacto no Negócio (BIA) e definição de RTO (Recovery Time Objective), RPO (Recovery Point Objective) e MTPD.",
+    "Elaboração e manutenção de Planos de Continuidade de Negócio (BCP) por unidade crítica.",
+    "Gestão de crises, salas de situação (War Rooms) e plano de comunicação interna e externa em crise."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Continuidade de Negócio e Resiliência Operacional (BCP)» (Gestão de Incidentes, Continuidade e Resiliência Operacional).\n\nÂMBITO DA POLÍTICA: Garante a capacidade de manter ou retomar rapidamente as operações críticas perante perturbações graves ou catástrofes.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Realização anual da Análise de Impacto no Negócio (BIA) e definição de RTO (Recovery Time Objective), RPO (Recovery Point Objective) e MTPD.\n- Elaboração e manutenção de Planos de Continuidade de Negócio (BCP) por unidade crítica.\n- Gestão de crises, salas de situação (War Rooms) e plano de comunicação interna e externa em crise.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Análise de impacto (BIA): RTO, RPO, MTPD\n3. Planos de continuidade por unidade crítica\n4. Gestão de crises e war room\n5. Comunicação em crise\n6. Testes e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Dimensiona o plano à realidade da entidade (sistemas críticos e dependência de cloud).\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.29",
+     "A.5.30",
+     "A.8.14"
+    ],
+    "NIS2": [
+     "ART21.2.C"
+    ],
+    "DORA": [
+     "ART11.1",
+     "ART11.2",
+     "ART11.3",
+     "ART11.4",
+     "ART11.5"
+    ],
+    "SOC2_TSC_2017": [
+     "A1.2",
+     "A1.3",
+     "CC7.5",
+     "CC9.1"
+    ],
+    "QNRCS": [
+     "DE.AE-6",
+     "GR.CA-8",
+     "GR.CO-5",
+     "GR.PP-2",
+     "GR.PP-3",
+     "ID.MC-2",
+     "PR.RI-3",
+     "PR.RI-4",
+     "PR.RI-5",
+     "PR.SD-5",
+     "RC.CO-1",
+     "RC.PR-1",
+     "RC.PR-2",
+     "RS.AI-4"
+    ]
+   }
+  },
+  {
+   "code": "POL-36",
+   "domain": "Gestão de Incidentes, Continuidade e Resiliência Operacional",
+   "domainOrder": 7,
+   "sortOrder": 36,
+   "name": "Política de Recuperação de Desastres TIC e Cópias de Segurança (DRP & Backups)",
+   "scopeDescription": "Estabelece os requisitos técnicos para salvaguarda de dados e recuperação de infraestruturas tecnológicas.",
+   "coveredControls": [
+    "Estratégia de cópias de segurança robusta (regra 3-2-1-1-0) com backups imutáveis (WORM), isolados logicamente/fisicamente (Air-Gapped) e encriptados.",
+    "Planos de Recuperação de Desastres TIC (DRP) com redundância geográfica de centros de dados e sistemas críticos.",
+    "Testes regulares de restauro de backups e exercícios anuais de failover / recuperação de desastres com validação de integridade."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Recuperação de Desastres TIC e Cópias de Segurança (DRP & Backups)» (Gestão de Incidentes, Continuidade e Resiliência Operacional).\n\nÂMBITO DA POLÍTICA: Estabelece os requisitos técnicos para salvaguarda de dados e recuperação de infraestruturas tecnológicas.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Estratégia de cópias de segurança robusta (regra 3-2-1-1-0) com backups imutáveis (WORM), isolados logicamente/fisicamente (Air-Gapped) e encriptados.\n- Planos de Recuperação de Desastres TIC (DRP) com redundância geográfica de centros de dados e sistemas críticos.\n- Testes regulares de restauro de backups e exercícios anuais de failover / recuperação de desastres com validação de integridade.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Estratégia de cópias (3-2-1-1-0), imutáveis e isoladas\n3. Encriptação e retenção das cópias\n4. Planos de recuperação de desastres (DRP) e redundância\n5. Testes de restauro e exercícios de failover\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Usa as informações de backup do perfil para descrever a prática atual e a meta.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.30",
+     "A.8.13",
+     "A.8.14"
+    ],
+    "NIS2": [
+     "ART21.2.C"
+    ],
+    "DORA": [
+     "ART12.1",
+     "ART12.2",
+     "ART12.3",
+     "ART12.4"
+    ],
+    "SOC2_TSC_2017": [
+     "A1.2",
+     "A1.3",
+     "CC7.5",
+     "CC9.1"
+    ],
+    "QNRCS": [
+     "DE.AE-6",
+     "GR.CO-5",
+     "ID.MC-2",
+     "PR.RI-3",
+     "PR.RI-4",
+     "PR.RI-5",
+     "PR.SD-5",
+     "RC.PR-1",
+     "RC.PR-2",
+     "RC.PR-3",
+     "RS.AI-4",
+     "RS.GI-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-37",
+   "domain": "Gestão de Terceiros e Cadeia de Abastecimento (TPRM)",
+   "domainOrder": 8,
+   "sortOrder": 37,
+   "name": "Política de Gestão de Riscos de Terceiros e Cadeia de Abastecimento TIC",
+   "scopeDescription": "Governa os riscos de cibersegurança, privacidade e resiliência associados a fornecedores, prestadores de serviços TIC e subcontratantes.",
+   "coveredControls": [
+    "Classificação de criticidade dos fornecedores e due diligence rigorosa de segurança antes da adjudicação.",
+    "Avaliação do risco de concentração de fornecedores TIC críticos (requisito DORA) e dependências de subcontratantes (cadeia de abastecimento NIS2).",
+    "Manutenção do Registo de Informação completo de todos os acordos contratuais com terceiros prestadores de serviços TIC (DORA).",
+    "Monitorização contínua da postura de segurança e auditorias periódicas aos fornecedores críticos."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Gestão de Riscos de Terceiros e Cadeia de Abastecimento TIC» (Gestão de Terceiros e Cadeia de Abastecimento (TPRM)).\n\nÂMBITO DA POLÍTICA: Governa os riscos de cibersegurança, privacidade e resiliência associados a fornecedores, prestadores de serviços TIC e subcontratantes.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Classificação de criticidade dos fornecedores e due diligence rigorosa de segurança antes da adjudicação.\n- Avaliação do risco de concentração de fornecedores TIC críticos (requisito DORA) e dependências de subcontratantes (cadeia de abastecimento NIS2).\n- Manutenção do Registo de Informação completo de todos os acordos contratuais com terceiros prestadores de serviços TIC (DORA).\n- Monitorização contínua da postura de segurança e auditorias periódicas aos fornecedores críticos.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Classificação de criticidade dos fornecedores\n3. Due diligence pré-contratual\n4. Risco de concentração e subcontratação\n5. Registo de acordos contratuais (DORA)\n6. Monitorização e auditoria\n7. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Inclui critérios de criticidade e frequência de avaliação por classe.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.19",
+     "A.5.21",
+     "A.5.22",
+     "A.5.23"
+    ],
+    "NIS2": [
+     "ART21.2.D",
+     "ART21.3"
+    ],
+    "DORA": [
+     "ART28.1",
+     "ART28.2",
+     "ART28.3",
+     "ART28.4",
+     "ART28.5"
+    ],
+    "SOC2_TSC_2017": [
+     "CC9.2"
+    ],
+    "QNRCS": [
+     "DE.MC-1",
+     "DE.MC-2",
+     "DE.MC-5",
+     "DE.MC-6",
+     "GR.CA-1",
+     "GR.CA-2",
+     "GR.CA-4",
+     "GR.CA-7",
+     "GR.CO-6",
+     "ID.AR-2",
+     "ID.GA-7",
+     "PR.SD-5",
+     "RC.PR-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-38",
+   "domain": "Gestão de Terceiros e Cadeia de Abastecimento (TPRM)",
+   "domainOrder": 8,
+   "sortOrder": 38,
+   "name": "Política de Requisitos Contratuais de Segurança e Subcontratação (DPA / SLA)",
+   "scopeDescription": "Define as cláusulas obrigatórias a incluir em todos os contratos com terceiros que acedam a sistemas ou tratem dados da organização.",
+   "coveredControls": [
+    "Celebração obrigatória de Acordos de Subcontratação de Dados (DPA - art.º 28.º RGPD).",
+    "Cláusulas de níveis de serviço (SLA), objetivos de disponibilidade, suporte e cooperação em incidentes (notificação imediata pelo fornecedor).",
+    "Direito irrestrito de auditoria, inspeção e acesso pela organização e pelas autoridades reguladoras.",
+    "Restrições e aprovação prévia para subcontratação em cadeia (sub-processors)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Requisitos Contratuais de Segurança e Subcontratação (DPA / SLA)» (Gestão de Terceiros e Cadeia de Abastecimento (TPRM)).\n\nÂMBITO DA POLÍTICA: Define as cláusulas obrigatórias a incluir em todos os contratos com terceiros que acedam a sistemas ou tratem dados da organização.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Celebração obrigatória de Acordos de Subcontratação de Dados (DPA - art.º 28.º RGPD).\n- Cláusulas de níveis de serviço (SLA), objetivos de disponibilidade, suporte e cooperação em incidentes (notificação imediata pelo fornecedor).\n- Direito irrestrito de auditoria, inspeção e acesso pela organização e pelas autoridades reguladoras.\n- Restrições e aprovação prévia para subcontratação em cadeia (sub-processors).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Cláusulas obrigatórias de segurança\n3. DPA (art. 28.º RGPD)\n4. SLA e cooperação em incidentes\n5. Direito de auditoria\n6. Subcontratação em cadeia\n7. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Lista as cláusulas-tipo a incluir nos contratos.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.19",
+     "A.5.20",
+     "A.5.21"
+    ],
+    "GDPR": [
+     "GDPR.ART28",
+     "GDPR.ART29"
+    ],
+    "DORA": [
+     "ART28.5",
+     "ART30.1",
+     "ART30.2"
+    ],
+    "SOC2_TSC_2017": [
+     "CC2.3",
+     "CC9.2",
+     "P6.4"
+    ],
+    "QNRCS": [
+     "DE.MC-5",
+     "GR.CA-1",
+     "GR.CA-2",
+     "GR.CA-4",
+     "GR.CA-5",
+     "GR.CA-7",
+     "GR.CO-6",
+     "GR.PP-2",
+     "GR.PP-3",
+     "ID.AR-2",
+     "ID.GA-7",
+     "PR.SD-5",
+     "RC.PR-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-39",
+   "domain": "Gestão de Terceiros e Cadeia de Abastecimento (TPRM)",
+   "domainOrder": 8,
+   "sortOrder": 39,
+   "name": "Política de Estratégias de Saída e Transição de Fornecedores (Exit Plans)",
+   "scopeDescription": "Garante que a organização pode terminar contratos com fornecedores críticos sem interrupção de serviço ou perda de dados.",
+   "coveredControls": [
+    "Planos de saída documentados e testados para prestadores de serviços TIC que suportam funções críticas ou importantes (DORA).",
+    "Garantia contratual de assistência na migração, portabilidade dos dados em formatos abertos e eliminação certificada dos dados no fornecedor cessante."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Estratégias de Saída e Transição de Fornecedores (Exit Plans)» (Gestão de Terceiros e Cadeia de Abastecimento (TPRM)).\n\nÂMBITO DA POLÍTICA: Garante que a organização pode terminar contratos com fornecedores críticos sem interrupção de serviço ou perda de dados.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Planos de saída documentados e testados para prestadores de serviços TIC que suportam funções críticas ou importantes (DORA).\n- Garantia contratual de assistência na migração, portabilidade dos dados em formatos abertos e eliminação certificada dos dados no fornecedor cessante.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Planos de saída por fornecedor crítico\n3. Assistência à migração e portabilidade\n4. Eliminação certificada dos dados\n5. Testes do plano\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Foca-se nos fornecedores de funções críticas ou importantes.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.19",
+     "A.5.22"
+    ],
+    "DORA": [
+     "ART28.6"
+    ],
+    "SOC2_TSC_2017": [
+     "CC9.2"
+    ],
+    "QNRCS": [
+     "DE.MC-1",
+     "DE.MC-2",
+     "DE.MC-6",
+     "GR.CA-1",
+     "GR.CA-2",
+     "GR.CA-4",
+     "GR.CA-7",
+     "GR.CO-6",
+     "ID.GA-7",
+     "RC.PR-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-40",
+   "domain": "Recursos Humanos, Sensibilização e Segurança Física",
+   "domainOrder": 9,
+   "sortOrder": 40,
+   "name": "Política de Segurança nos Recursos Humanos (Antes, Durante e Após o Emprego)",
+   "scopeDescription": "Estabelece os controlos aplicáveis a colaboradores internos, prestadores e estagiários ao longo de toda a relação laboral.",
+   "coveredControls": [
+    "Verificação de antecedentes (Background Screening) proporcional ao nível de acesso e criticidade da função (em conformidade com a lei laboral/GDPR).",
+    "Assinatura obrigatória de Acordos de Confidencialidade (NDA) e termo de aceitação das políticas de segurança.",
+    "Processo disciplinar claro e proporcional aplicável a violações intencionais ou negligentes de segurança.",
+    "Checklist rigoroso de offboarding (revogação de acessos, recolha de crachás e equipamentos, transferência de responsabilidades)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Segurança nos Recursos Humanos (Antes, Durante e Após o Emprego)» (Recursos Humanos, Sensibilização e Segurança Física).\n\nÂMBITO DA POLÍTICA: Estabelece os controlos aplicáveis a colaboradores internos, prestadores e estagiários ao longo de toda a relação laboral.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Verificação de antecedentes (Background Screening) proporcional ao nível de acesso e criticidade da função (em conformidade com a lei laboral/GDPR).\n- Assinatura obrigatória de Acordos de Confidencialidade (NDA) e termo de aceitação das políticas de segurança.\n- Processo disciplinar claro e proporcional aplicável a violações intencionais ou negligentes de segurança.\n- Checklist rigoroso de offboarding (revogação de acessos, recolha de crachás e equipamentos, transferência de responsabilidades).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Antes do emprego: verificação de antecedentes (proporcional)\n3. Termos, NDA e aceitação das políticas\n4. Durante o emprego e processo disciplinar\n5. Cessação e checklist de offboarding\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Garante a conformidade com a lei laboral e o RGPD na verificação de antecedentes.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.11",
+     "A.6.1",
+     "A.6.2",
+     "A.6.4",
+     "A.6.5",
+     "A.6.6"
+    ],
+    "NIS2": [
+     "ART21.2.I"
+    ],
+    "GDPR": [
+     "GDPR.ART29",
+     "LEI58.ART28"
+    ],
+    "SOC2_TSC_2017": [
+     "C1.1",
+     "CC1.1",
+     "CC1.4",
+     "CC1.5",
+     "CC6.2",
+     "CC6.5"
+    ],
+    "QNRCS": [
+     "GR.FR-4",
+     "ID.GA-7",
+     "PR.SD-3"
+    ]
+   }
+  },
+  {
+   "code": "POL-41",
+   "domain": "Recursos Humanos, Sensibilização e Segurança Física",
+   "domainOrder": 9,
+   "sortOrder": 41,
+   "name": "Política de Formação, Sensibilização e Cultura de Cibersegurança",
+   "scopeDescription": "Promove a capacitação contínua de todos os utilizadores para reconhecer e responder adequadamente a ciberameaças e riscos de privacidade.",
+   "coveredControls": [
+    "Programa anual obrigatório de formação em cibersegurança e proteção de dados para todos os colaboradores e prestadores (Onboarding e reciclagem).",
+    "Formação especializada por função (programadores, administradores de sistemas, equipa jurídica, DPO/CISO).",
+    "Formação específica e regular para os membros do órgão de administração (exigência explícita da NIS2 e DORA).",
+    "Campanhas periódicas de simulação de phishing e engenharia social com métricas de evolução."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Formação, Sensibilização e Cultura de Cibersegurança» (Recursos Humanos, Sensibilização e Segurança Física).\n\nÂMBITO DA POLÍTICA: Promove a capacitação contínua de todos os utilizadores para reconhecer e responder adequadamente a ciberameaças e riscos de privacidade.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Programa anual obrigatório de formação em cibersegurança e proteção de dados para todos os colaboradores e prestadores (Onboarding e reciclagem).\n- Formação especializada por função (programadores, administradores de sistemas, equipa jurídica, DPO/CISO).\n- Formação específica e regular para os membros do órgão de administração (exigência explícita da NIS2 e DORA).\n- Campanhas periódicas de simulação de phishing e engenharia social com métricas de evolução.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Programa anual para todos os colaboradores e prestadores\n3. Formação por função\n4. Formação da administração (NIS2 e DORA)\n5. Simulações de phishing e métricas\n6. Registo e revisão\n\nORIENTAÇÕES ESPECÍFICAS: Define um calendário anual e indicadores de eficácia.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "7.2",
+     "7.3",
+     "A.5.4",
+     "A.6.3"
+    ],
+    "NIS2": [
+     "ART20.2",
+     "ART21.2.G"
+    ],
+    "DORA": [
+     "ART13.3",
+     "ART5.4"
+    ],
+    "SOC2_TSC_2017": [
+     "CC1.4",
+     "CC2.2"
+    ],
+    "QNRCS": [
+     "GR.CA-2",
+     "GR.FR-1",
+     "GR.FR-4",
+     "PR.FC-1",
+     "PR.FC-2",
+     "RS.NC-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-42",
+   "domain": "Recursos Humanos, Sensibilização e Segurança Física",
+   "domainOrder": 9,
+   "sortOrder": 42,
+   "name": "Política de Trabalho Remoto, Mobilidade e BYOD",
+   "scopeDescription": "Protege a informação e os sistemas corporativos acedidos fora do perímetro físico tradicional da organização.",
+   "coveredControls": [
+    "Gestão centralizada de dispositivos móveis e portáteis (MDM / UEM) com encriptação de disco completo, bloqueio remoto e wipe.",
+    "Utilização obrigatória de ligações cifradas (VPN / ZTNA) e proteção contra visualização indiscreta (filtros de privacidade) em espaços públicos.",
+    "Regras estritas e contentorização corporativa caso seja permitido o uso de dispositivos pessoais (BYOD)."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Trabalho Remoto, Mobilidade e BYOD» (Recursos Humanos, Sensibilização e Segurança Física).\n\nÂMBITO DA POLÍTICA: Protege a informação e os sistemas corporativos acedidos fora do perímetro físico tradicional da organização.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Gestão centralizada de dispositivos móveis e portáteis (MDM / UEM) com encriptação de disco completo, bloqueio remoto e wipe.\n- Utilização obrigatória de ligações cifradas (VPN / ZTNA) e proteção contra visualização indiscreta (filtros de privacidade) em espaços públicos.\n- Regras estritas e contentorização corporativa caso seja permitido o uso de dispositivos pessoais (BYOD).\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Gestão de dispositivos (MDM/UEM)\n3. Ligações cifradas (VPN/ZTNA) e ambientes públicos\n4. BYOD e contentorização\n5. Perda ou roubo\n6. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Se o BYOD não for permitido, afirma-o claramente.\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.5.14",
+     "A.6.7",
+     "A.7.9",
+     "A.8.1"
+    ],
+    "NIS2": [
+     "ART21.2.I",
+     "ART21.2.J"
+    ],
+    "DORA": [
+     "ART9.4"
+    ],
+    "SOC2_TSC_2017": [
+     "CC5.2",
+     "CC6.7",
+     "CC6.8"
+    ],
+    "QNRCS": [
+     "DE.MC-3",
+     "DE.MC-5",
+     "GR.FR-4",
+     "ID.GA-7",
+     "PR.GA-6",
+     "PR.GA-7",
+     "PR.RI-1",
+     "PR.SD-2",
+     "PR.SD-3",
+     "PR.SD-5",
+     "RS.NC-1"
+    ]
+   }
+  },
+  {
+   "code": "POL-43",
+   "domain": "Recursos Humanos, Sensibilização e Segurança Física",
+   "domainOrder": 9,
+   "sortOrder": 43,
+   "name": "Política de Segurança Física e Ambiental",
+   "scopeDescription": "Protege as instalações físicas, áreas restritas, salas técnicas e centros de dados contra intrusão, sabotagem e desastres ambientais.",
+   "coveredControls": [
+    "Definição de perímetros de segurança física e controlo de acessos granular (cartões inteligentes, biometria, torniquetes).",
+    "Registo, identificação e acompanhamento permanente de visitantes e técnicos externos.",
+    "Sistemas de videovigilância (CCTV) em conformidade com o GDPR/CNPD e deteção de intrusão.",
+    "Proteção ambiental (deteção e extinção automática de incêndios, redundância elétrica/UPS/geradores, controlo de temperatura e humidade).",
+    "Política de Secretária Limpa e Ecrã Limpo (Clear Desk & Clear Screen) e proteção de cablagem contra interceção ou danos."
+   ],
+   "suggestedScope": "LOCAL",
+   "reviewCycleMonths": 12,
+   "prompt": "És um consultor sénior de cibersegurança e conformidade (CISO) com experiência em ISO/IEC 27001:2022, NIS2 (DL n.º 125/2025), RGPD, DORA e QNRCS, a redigir documentos para entidades portuguesas.\n\nTAREFA: redigir a política «Política de Segurança Física e Ambiental» (Recursos Humanos, Sensibilização e Segurança Física).\n\nÂMBITO DA POLÍTICA: Protege as instalações físicas, áreas restritas, salas técnicas e centros de dados contra intrusão, sabotagem e desastres ambientais.\n\nA entidade é descrita abaixo e a política tem de ser ajustada à sua realidade (dimensão, setor, sistemas, cloud e cópias de segurança). Não escrevas regras genéricas que a entidade não consiga cumprir; quando faltar informação, usa o marcador [A COMPLETAR: …].\n\nENTIDADE: {{organizacao}}\nFICHA DA ENTIDADE:\n{{ficha}}\nPERFIL DA ENTIDADE (texto livre do responsável):\n{{perfil}}\n\nREQUISITOS A COBRIR (cita os códigos exatamente como indicados, sem inventar outros):\n{{requisitos}}\n\nA POLÍTICA TEM DE COBRIR:\n- Definição de perímetros de segurança física e controlo de acessos granular (cartões inteligentes, biometria, torniquetes).\n- Registo, identificação e acompanhamento permanente de visitantes e técnicos externos.\n- Sistemas de videovigilância (CCTV) em conformidade com o GDPR/CNPD e deteção de intrusão.\n- Proteção ambiental (deteção e extinção automática de incêndios, redundância elétrica/UPS/geradores, controlo de temperatura e humidade).\n- Política de Secretária Limpa e Ecrã Limpo (Clear Desk & Clear Screen) e proteção de cablagem contra interceção ou danos.\n\nESTRUTURA OBRIGATÓRIA (títulos numerados em Markdown):\n1. Objetivo e âmbito\n2. Perímetros e controlo de acessos físicos\n3. Visitantes e técnicos externos\n4. Videovigilância (RGPD/CNPD) e deteção de intrusão\n5. Proteção ambiental e redundância elétrica\n6. Secretária limpa e ecrã limpo; cablagem\n7. Revisão\n\nORIENTAÇÕES ESPECÍFICAS: Adapta-se às instalações descritas no perfil (escritório, datacenter, cloud).\n\nTEXTO EXISTENTE (se vazio, redige de raiz; se existir, melhora-o e mantém o que já estiver correto):\n{{texto_existente}}\n\nREGRAS DE ESTILO: português europeu (pt-PT); linguagem normativa e verificável (deve/não deve), com responsáveis, prazos e periodicidades concretos; tabelas Markdown onde forem úteis; sem preâmbulos nem comentários fora do documento; termina com «Referências» (códigos dos requisitos cobertos), «Controlo de versões» e «Revisão e aprovação».",
+   "controls": {
+    "ISO27001_2022": [
+     "A.7.1",
+     "A.7.2",
+     "A.7.3",
+     "A.7.4",
+     "A.7.5",
+     "A.7.6",
+     "A.7.7",
+     "A.7.8",
+     "A.7.11",
+     "A.7.12"
+    ],
+    "GDPR": [
+     "LEI58.ART19"
+    ],
+    "SOC2_TSC_2017": [
+     "A1.2",
+     "CC6.4",
+     "CC9.1"
+    ],
+    "QNRCS": [
+     "DE.MC-2",
+     "GR.CO-4",
+     "GR.CO-5",
+     "ID.GA-1",
+     "ID.GA-7",
+     "PR.GA-6",
+     "PR.RI-3",
+     "PR.RI-4",
+     "PR.SD-3"
+    ]
+   }
+  }
+ ]
+}

@@ -7,6 +7,8 @@ import {
   buildDraftMessages,
   cleanMarkdown,
   parseAnalysis,
+  fichaText,
+  type OrgFacts,
   type PolicyPromptContext,
   type RequirementRef,
 } from '../modules/ai/prompts';
@@ -20,6 +22,9 @@ interface Req {
   kind: 'POLICY_ANALYSIS' | 'POLICY_DRAFT';
   policy_id: string;
   policy_version_id: string | null;
+  template_id: string | null;
+  auto_apply: boolean;
+  requested_by: string | null;
   input: { frameworkCodes?: string[]; instructions?: string };
 }
 
@@ -34,10 +39,20 @@ interface SettingsRow {
 }
 
 async function buildContext(db: ClientBase, r: Req): Promise<PolicyPromptContext> {
-  const org = await db.query<{ name: string; sector: string | null }>(
-    'SELECT name, sector FROM organizations WHERE id = $1',
+  const org = await db.query<OrgFacts & { name: string; profile_description: string | null }>(
+    `SELECT name, sector, org_type AS "orgType", employees, annual_turnover_eur, balance_sheet_eur, nis2_classification,
+            dora_entity_type, regulatory_profile, qnrcs_level, profile_description
+       FROM organizations WHERE id = $1`,
     [r.organization_id],
   );
+  const tpl = r.template_id
+    ? (
+        await db.query<{ generation_prompt: string }>(
+          'SELECT generation_prompt FROM policy_templates WHERE id = $1',
+          [r.template_id],
+        )
+      ).rows[0]
+    : undefined;
   const pol = await db.query<{ code: string; title: string; scope: string }>(
     'SELECT code, title, scope FROM policies WHERE id = $1 AND organization_id = $2',
     [r.policy_id, r.organization_id],
@@ -54,10 +69,11 @@ async function buildContext(db: ClientBase, r: Req): Promise<PolicyPromptContext
   const reqs = await db.query<RequirementRef>(
     `SELECT f.code AS framework, fc.control_code AS code, fc.title, left(fc.description, 280) AS description
        FROM framework_controls fc JOIN frameworks f ON f.id = fc.framework_id
-      WHERE (CASE WHEN $2::text[] IS NOT NULL THEN f.code = ANY ($2::text[])
+      WHERE (CASE WHEN $3::uuid IS NOT NULL THEN fc.id IN (SELECT control_id FROM policy_template_controls WHERE template_id = $3)
+              WHEN $2::text[] IS NOT NULL THEN f.code = ANY ($2::text[])
               ELSE f.id IN (SELECT framework_id FROM organization_frameworks WHERE organization_id = $1) END)
       ORDER BY f.code, fc.sort_order LIMIT ${MAX_REQUIREMENTS}`,
-    [r.organization_id, codes],
+    [r.organization_id, codes, r.template_id],
   );
   return {
     organizationName: org.rows[0]?.name ?? '',
@@ -66,7 +82,45 @@ async function buildContext(db: ClientBase, r: Req): Promise<PolicyPromptContext
     content: ver.rows[0]?.content_markdown ?? null,
     requirements: reqs.rows,
     instructions: r.input.instructions ?? null,
+    templatePrompt: tpl?.generation_prompt ?? null,
+    ficha: org.rows[0] ? fichaText(org.rows[0]) : '',
+    profile: org.rows[0]?.profile_description ?? null,
   };
+}
+
+/** Geração a partir de template: cria a versão 1.0 em rascunho (se a política ainda não tem versões) e avisa o requerente. */
+async function applyDraft(db: ClientBase, r: Req, markdown: string, model: string) {
+  if (markdown.trim().length < 10) throw new Error('O modelo devolveu um texto demasiado curto.');
+  const has = await db.query('SELECT 1 FROM policy_versions WHERE policy_id = $1 LIMIT 1', [r.policy_id]);
+  if (has.rowCount) return;
+  const v = await db.query<{ id: string }>(
+    `INSERT INTO policy_versions (organization_id, policy_id, version_number, content_markdown, status, change_summary, created_by)
+     VALUES ($1, $2, '1.0', $3, 'DRAFT', $4, $5) RETURNING id`,
+    [
+      r.organization_id,
+      r.policy_id,
+      markdown,
+      `Gerado com IA (${model}) a partir do template; requer revisão humana`,
+      r.requested_by,
+    ],
+  );
+  await db.query('UPDATE ai_requests SET applied_version_id = $2 WHERE id = $1', [r.id, v.rows[0]!.id]);
+  if (r.requested_by) {
+    const p = await db.query<{ code: string; title: string }>(
+      'SELECT code, title FROM policies WHERE id = $1',
+      [r.policy_id],
+    );
+    await db.query(
+      `INSERT INTO notifications (user_id, organization_id, category, title, link)
+       VALUES ($1, $2, 'REPORT_READY', left($3, 255), $4)`,
+      [
+        r.requested_by,
+        r.organization_id,
+        `Rascunho gerado com IA: ${p.rows[0]?.code ?? ''} ${p.rows[0]?.title ?? ''}`.trim(),
+        `/policies?id=${r.policy_id}`,
+      ],
+    );
+  }
 }
 
 /** Pedidos QUEUED que ficaram presos em RUNNING (worker reiniciado a meio) voltam à fila. */
@@ -91,7 +145,7 @@ export async function processAiRequests(
       `UPDATE ai_requests SET status = 'RUNNING', started_at = now()
         WHERE id = (SELECT id FROM ai_requests WHERE status = 'QUEUED' ORDER BY created_at
                      FOR UPDATE SKIP LOCKED LIMIT 1)
-        RETURNING id, organization_id, kind, policy_id, policy_version_id, input`,
+        RETURNING id, organization_id, kind, policy_id, policy_version_id, template_id, auto_apply, requested_by, input`,
     );
     const r = rows[0];
     if (!r) break;
@@ -143,6 +197,7 @@ export async function processAiRequests(
           res.costUsd,
         ],
       );
+      if (r.auto_apply && !analysis) await applyDraft(db, r, markdown, res.model);
       completed++;
     } catch (err) {
       failed++;

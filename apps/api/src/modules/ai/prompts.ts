@@ -15,6 +15,54 @@ export interface PolicyPromptContext {
   content: string | null;
   requirements: RequirementRef[];
   instructions?: string | null;
+  /** Prompt do template de política (com variáveis {{...}}); quando existe, substitui o prompt genérico de geração. */
+  templatePrompt?: string | null;
+  /** Ficha factual da entidade (setor, colaboradores, faturação, enquadramento). */
+  ficha?: string;
+  /** Descrição livre da entidade (cartão «Perfil da entidade»). */
+  profile?: string | null;
+}
+
+export interface OrgFacts {
+  orgType: string;
+  sector: string | null;
+  employees: number | null;
+  annual_turnover_eur: string | null;
+  balance_sheet_eur: string | null;
+  nis2_classification: string | null;
+  dora_entity_type: string | null;
+  regulatory_profile: string | null;
+  qnrcs_level: string | null;
+}
+
+const eur = (v: string | number | null) =>
+  v === null ? null : `${Number(v).toLocaleString('pt-PT', { maximumFractionDigits: 0 })} EUR`;
+
+/** Ficha factual da entidade para os prompts (só inclui o que está preenchido). */
+export function fichaText(f: OrgFacts): string {
+  const NIS2: Record<string, string> = {
+    ESSENTIAL: 'entidade essencial',
+    IMPORTANT: 'entidade importante',
+    OUT_OF_SCOPE: 'fora do âmbito',
+  };
+  const lines = [
+    f.sector && `- Setor: ${f.sector}`,
+    `- Tipo de entidade: ${f.orgType}`,
+    f.employees !== null && `- Colaboradores: ${f.employees}`,
+    f.annual_turnover_eur !== null && `- Volume de negócios anual: ${eur(f.annual_turnover_eur)}`,
+    f.balance_sheet_eur !== null && `- Balanço total: ${eur(f.balance_sheet_eur)}`,
+    f.nis2_classification && `- NIS2: ${NIS2[f.nis2_classification] ?? f.nis2_classification}`,
+    f.dora_entity_type &&
+      `- DORA: ${f.dora_entity_type === 'FINANCIAL_ENTITY' ? 'entidade financeira' : 'prestador terceiro de serviços TIC'}`,
+    f.qnrcs_level && `- QNRCS: nível ${f.qnrcs_level}`,
+    f.regulatory_profile && `- Perfil regulatório: ${f.regulatory_profile === 'PT' ? 'Portugal' : 'UE'}`,
+  ].filter(Boolean);
+  return lines.join('\n') || '- (sem dados estruturados)';
+}
+
+/** Substitui as variáveis {{...}} do prompt de um template. */
+export function renderTemplatePrompt(template: string, v: Record<string, string>): string {
+  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => v[k] ?? '');
 }
 
 const MAX_CONTENT = 60_000;
@@ -86,6 +134,26 @@ Responde APENAS com um objeto JSON (sem markdown, sem texto fora do JSON) com es
 
 export function buildDraftMessages(c: PolicyPromptContext): ChatMessage[] {
   const content = (c.content ?? '').slice(0, MAX_CONTENT);
+  if (c.templatePrompt) {
+    const user = renderTemplatePrompt(c.templatePrompt, {
+      organizacao: c.organizationName,
+      ficha: c.ficha ?? '',
+      perfil:
+        c.profile?.trim() || '(não preenchido: usa [A COMPLETAR: …] onde precisares de dados da entidade)',
+      requisitos: requirementsBlock(c.requirements),
+      texto_existente: content || '(vazio)',
+    });
+    const extra = c.instructions?.trim()
+      ? `\n\n<instrucoes_do_utilizador>\n${c.instructions.trim()}\n</instrucoes_do_utilizador>`
+      : '';
+    return [
+      {
+        role: 'system',
+        content: `${SYSTEM_BASE}\nResponde APENAS com o documento da política em Markdown (sem blocos de código a envolver o documento nem comentários fora dele).`,
+      },
+      { role: 'user', content: user + extra },
+    ];
+  }
   return [
     {
       role: 'system',

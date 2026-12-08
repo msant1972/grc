@@ -80,6 +80,7 @@ export interface Organization {
   doraEntityType?: 'FINANCIAL_ENTITY' | 'ICT_THIRD_PARTY_PROVIDER' | null;
   doraAuthority?: 'BDP' | 'ASF' | 'CMVM' | null;
   doraNoWeekendDerogation?: boolean;
+  profileDescription?: string | null;
 }
 
 export interface Member {

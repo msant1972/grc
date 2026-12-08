@@ -12,6 +12,7 @@ import {
   controlExceptions,
   risks,
   policies,
+  policyTemplates,
   controlTests,
   audits,
   policyVersions,
@@ -48,6 +49,7 @@ import {
   reportRuns,
   findingConnectors,
   externalAssets,
+  aiRequests,
   riskQuantifications,
   notifications,
   frameworkControlMeasures,
@@ -59,11 +61,12 @@ import {
   incidentDelayNotices,
   trustedDevices,
   platformAiSettings,
-  aiRequests,
+  policyTemplateControls,
   controlEvidences,
   processingActivityControls,
   riskControlLinks,
   processingActivityVendors,
+  policyControls,
   controlMappings,
   organizationMeasureChecks,
   organizationPublicMeasureChecks,
@@ -87,8 +90,8 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   assessmentResponses: many(assessmentResponses),
   businessProcesses: many(businessProcesses),
   controlExceptions: many(controlExceptions),
-  controlTests: many(controlTests),
   policies: many(policies),
+  controlTests: many(controlTests),
   policyVersions: many(policyVersions),
   policyLocalAddenda: many(policyLocalAddenda),
   policyAcknowledgments: many(policyAcknowledgments),
@@ -122,6 +125,7 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   findingConnectors: many(findingConnectors),
   securityFindings: many(securityFindings),
   externalAssets: many(externalAssets),
+  aiRequests: many(aiRequests),
   riskQuantifications: many(riskQuantifications),
   notifications: many(notifications),
   kpiDefinitions: many(kpiDefinitions),
@@ -132,11 +136,11 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
   rjcAnnualReports: many(rjcAnnualReports),
   infoSharingAgreements: many(infoSharingAgreements),
   incidentDelayNotices: many(incidentDelayNotices),
-  aiRequests: many(aiRequests),
   controlEvidences: many(controlEvidences),
   processingActivityControls: many(processingActivityControls),
   riskControlLinks: many(riskControlLinks),
   processingActivityVendors: many(processingActivityVendors),
+  policyControls: many(policyControls),
   organizationMeasureChecks: many(organizationMeasureChecks),
   organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
 }));
@@ -242,6 +246,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   findingConnectors: many(findingConnectors),
   securityFindings: many(securityFindings),
   externalAssets: many(externalAssets),
+  aiRequests: many(aiRequests),
   riskQuantifications: many(riskQuantifications),
   notifications: many(notifications),
   securityIncidents: many(securityIncidents),
@@ -257,7 +262,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   incidentDelayNotices: many(incidentDelayNotices),
   trustedDevices: many(trustedDevices),
   platformAiSettings: many(platformAiSettings),
-  aiRequests: many(aiRequests),
+  policyTemplates: many(policyTemplates),
   organizationMeasureChecks: many(organizationMeasureChecks),
   organizationPublicMeasureChecks: many(organizationPublicMeasureChecks),
 }));
@@ -345,6 +350,8 @@ export const frameworkControlsRelations = relations(frameworkControls, ({ one, m
   auditFindings: many(auditFindings),
   securityFindings: many(securityFindings),
   frameworkControlMeasures: many(frameworkControlMeasures),
+  policyTemplateControls: many(policyTemplateControls),
+  policyControls: many(policyControls),
   controlMappings_sourceControlId: many(controlMappings, {
     relationName: 'controlMappings_sourceControlId_frameworkControls_id',
   }),
@@ -448,8 +455,23 @@ export const policiesRelations = relations(policies, ({ one, many }) => ({
     fields: [policies.organizationId],
     references: [organizations.id],
   }),
+  policyTemplate: one(policyTemplates, {
+    fields: [policies.templateId],
+    references: [policyTemplates.id],
+  }),
   policyVersions: many(policyVersions),
   aiRequests: many(aiRequests),
+  policyControls: many(policyControls),
+}));
+
+export const policyTemplatesRelations = relations(policyTemplates, ({ one, many }) => ({
+  policies: many(policies),
+  aiRequests: many(aiRequests),
+  user: one(users, {
+    fields: [policyTemplates.updatedBy],
+    references: [users.id],
+  }),
+  policyTemplateControls: many(policyTemplateControls),
 }));
 
 export const controlTestsRelations = relations(controlTests, ({ one }) => ({
@@ -1080,6 +1102,35 @@ export const externalAssetsRelations = relations(externalAssets, ({ one, many })
   }),
 }));
 
+export const aiRequestsRelations = relations(aiRequests, ({ one }) => ({
+  policyVersion_appliedVersionId: one(policyVersions, {
+    fields: [aiRequests.appliedVersionId],
+    references: [policyVersions.id],
+    relationName: 'aiRequests_appliedVersionId_policyVersions_id',
+  }),
+  organization: one(organizations, {
+    fields: [aiRequests.organizationId],
+    references: [organizations.id],
+  }),
+  policy: one(policies, {
+    fields: [aiRequests.organizationId],
+    references: [policies.id],
+  }),
+  policyVersion_policyVersionId: one(policyVersions, {
+    fields: [aiRequests.policyVersionId],
+    references: [policyVersions.id],
+    relationName: 'aiRequests_policyVersionId_policyVersions_id',
+  }),
+  user: one(users, {
+    fields: [aiRequests.requestedBy],
+    references: [users.id],
+  }),
+  policyTemplate: one(policyTemplates, {
+    fields: [aiRequests.templateId],
+    references: [policyTemplates.id],
+  }),
+}));
+
 export const riskQuantificationsRelations = relations(riskQuantifications, ({ one }) => ({
   businessProcess: one(businessProcesses, {
     fields: [riskQuantifications.businessProcessId],
@@ -1209,28 +1260,14 @@ export const platformAiSettingsRelations = relations(platformAiSettings, ({ one 
   }),
 }));
 
-export const aiRequestsRelations = relations(aiRequests, ({ one }) => ({
-  policyVersion_appliedVersionId: one(policyVersions, {
-    fields: [aiRequests.appliedVersionId],
-    references: [policyVersions.id],
-    relationName: 'aiRequests_appliedVersionId_policyVersions_id',
+export const policyTemplateControlsRelations = relations(policyTemplateControls, ({ one }) => ({
+  frameworkControl: one(frameworkControls, {
+    fields: [policyTemplateControls.controlId],
+    references: [frameworkControls.id],
   }),
-  organization: one(organizations, {
-    fields: [aiRequests.organizationId],
-    references: [organizations.id],
-  }),
-  policy: one(policies, {
-    fields: [aiRequests.organizationId],
-    references: [policies.id],
-  }),
-  policyVersion_policyVersionId: one(policyVersions, {
-    fields: [aiRequests.policyVersionId],
-    references: [policyVersions.id],
-    relationName: 'aiRequests_policyVersionId_policyVersions_id',
-  }),
-  user: one(users, {
-    fields: [aiRequests.requestedBy],
-    references: [users.id],
+  policyTemplate: one(policyTemplates, {
+    fields: [policyTemplateControls.templateId],
+    references: [policyTemplates.id],
   }),
 }));
 
@@ -1291,6 +1328,21 @@ export const processingActivityVendorsRelations = relations(processingActivityVe
   vendor: one(vendors, {
     fields: [processingActivityVendors.vendorId],
     references: [vendors.id],
+  }),
+}));
+
+export const policyControlsRelations = relations(policyControls, ({ one }) => ({
+  frameworkControl: one(frameworkControls, {
+    fields: [policyControls.controlId],
+    references: [frameworkControls.id],
+  }),
+  organization: one(organizations, {
+    fields: [policyControls.organizationId],
+    references: [organizations.id],
+  }),
+  policy: one(policies, {
+    fields: [policyControls.policyId],
+    references: [policies.id],
   }),
 }));
 

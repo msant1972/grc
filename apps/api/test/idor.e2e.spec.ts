@@ -341,6 +341,9 @@ const SAMPLE_BODIES: { match: RegExp; body: object }[] = [
   { match: /\/qnrcs\/measures\/:measureId$/, body: { status: 'MET' } },
   { match: /\/qnrcs\/public-measures\/:measureId$/, body: { status: 'MET' } },
   { match: /\/incidents\/:id\/delay-notices$/, body: { stage: 'DORA_INITIAL', reason: 'Aviso IDOR' } },
+  { match: /\/policies\/:id\/controls$/, body: { controlIds: [] } },
+  { match: /\/policies\/from-template$/, body: { templateId: randomUUID() } },
+  { match: /\/profile$/, body: { profileDescription: 'Perfil IDOR' } },
   { match: /\/rjc\/annual-reports$/, body: { year: 2024 } },
   { match: /\/rjc\/agreements$/, body: { name: 'Acordo IDOR', joinedAt: '2026-01-01' } },
   {

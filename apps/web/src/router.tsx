@@ -34,6 +34,10 @@ function Home() {
 const ROUTES: Record<string, ReactElement> = {
   structure: page(() => import('./features/org/StructurePage'), 'StructurePage'),
   platform: page(() => import('./features/platform/PlatformPage'), 'PlatformPage'),
+  'platform/policy-templates': page(
+    () => import('./features/platform/PolicyTemplatesPage'),
+    'PolicyTemplatesPage',
+  ),
   'platform/ai': page(() => import('./features/platform/AiSettingsPage'), 'AiSettingsPage'),
   frameworks: page(() => import('./features/frameworks/FrameworksPage'), 'FrameworksPage'),
   rjc: page(() => import('./features/rjc/RjcPage'), 'RjcPage'),

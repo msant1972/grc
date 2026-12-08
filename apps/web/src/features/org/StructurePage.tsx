@@ -33,6 +33,7 @@ export function StructurePage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const orgManage = usePermission('org.manage');
   const usersManage = usePermission('users.manage');
+  const riskEdit = usePermission('risks.edit');
 
   const tree = useQuery({
     queryKey: ['org-tree', activeOrgId],
@@ -100,6 +101,7 @@ export function StructurePage() {
               hasChildren={!!tree.data?.some((o) => o.parentId === selected.id)}
               onRemoved={() => setSelectedId(selected.parentId)}
             />
+            <ProfileCard org={selected} canEdit={riskEdit.write} />
             {usersManage.write ? (
               <MembersCard org={selected} />
             ) : (
@@ -121,6 +123,55 @@ export function StructurePage() {
         )}
       </div>
     </div>
+  );
+}
+
+/** Descrição livre da entidade (tamanho, faturação, sistemas, cloud, backups) usada pela IA para adaptar as políticas. */
+function ProfileCard({ org, canEdit }: { org: Organization; canEdit: boolean }) {
+  const qc = useQueryClient();
+  const [text, setText] = useState(org.profileDescription ?? '');
+  useEffect(() => setText(org.profileDescription ?? ''), [org.id, org.profileDescription]);
+  const save = useMutation({
+    mutationFn: () =>
+      orgApi(`/organizations/${org.id}/profile`, {
+        method: 'PUT',
+        body: { profileDescription: text.trim() || null },
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['org-tree'] }),
+  });
+  const dirty = text.trim() !== (org.profileDescription ?? '').trim();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Perfil da entidade</CardTitle>
+      </CardHeader>
+      <CardBody className="space-y-3">
+        <p className="text-sm text-fg-secondary">
+          Descreva a entidade: dimensão, faturação, número de colaboradores, número de sistemas, utilização de
+          cloud, backups, etc. A IA usa este texto, juntamente com o template, para gerar políticas adaptadas
+          à realidade da entidade.
+        </p>
+        <textarea
+          aria-label="Perfil da entidade"
+          rows={6}
+          maxLength={4000}
+          disabled={!canEdit}
+          className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-fg focus:border-primary disabled:opacity-70"
+          placeholder="Ex.: PME com 120 colaboradores, faturação de 15 M€, 25 sistemas (ERP, CRM), infraestrutura maioritariamente em Azure, backups diários com cópia externa…"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <ErrorText>{save.error?.message}</ErrorText>
+        {canEdit && (
+          <div className="flex items-center justify-end gap-3">
+            <span className="text-xs text-fg-muted">{text.length}/4000</span>
+            <Button size="sm" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
+              Guardar perfil
+            </Button>
+          </div>
+        )}
+      </CardBody>
+    </Card>
   );
 }
 

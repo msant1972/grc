@@ -10,6 +10,7 @@ import { PlatformAiController } from './platform-ai.controller';
 @Module({
   imports: [GovernanceModule],
   controllers: [PlatformAiController, AiController],
+  exports: [AiService],
   providers: [
     AiService,
     AiSettingsService,

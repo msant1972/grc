@@ -38,6 +38,7 @@ export const ORG_COLUMNS = {
   doraAuthority: organizations.doraAuthority,
   doraNoWeekendDerogation: organizations.doraNoWeekendDerogation,
   doraSimplifiedFramework: organizations.doraSimplifiedFramework,
+  profileDescription: organizations.profileDescription,
   createdAt: organizations.createdAt,
   updatedAt: organizations.updatedAt,
 };
@@ -318,6 +319,26 @@ export class OrganizationsService {
    * "Criar/Editar Sub-empresas": FULL (HOLDING_ADMIN) edita qualquer organização do alcance;
    * CHILDREN_ONLY (SUBSIDIARY_ADMIN) só edita filhas, ou seja, quando o papel vem de uma ascendente.
    */
+  /** Perfil descritivo da entidade: editável por quem gere os riscos/controlos da própria entidade (CISO, administradores). */
+  async updateProfile(orgId: string, profileDescription: string | null) {
+    const scopes = scopesFor(this.ctx.tenant.roles, 'risks.edit');
+    if (!scopes.some((s) => s === 'FULL' || s === 'GROUP' || s === 'LOCAL'))
+      throw new ForbiddenException('Sem permissão para editar o perfil da entidade');
+    const before = await this.get(orgId);
+    await this.ctx.db
+      .update(organizations)
+      .set({ profileDescription: profileDescription || null, updatedAt: sql`now()` as unknown as string })
+      .where(eq(organizations.id, orgId));
+    await this.audit.record({
+      action: 'ORG_PROFILE_UPDATED',
+      entityType: 'organization',
+      entityId: orgId,
+      before: { profileDescription: before.profileDescription },
+      after: { profileDescription: profileDescription || null },
+    });
+    return this.get(orgId);
+  }
+
   private assertCanEditOrg() {
     const t = this.ctx.tenant;
     const scopes = scopesFor(t.roles, 'org.manage');

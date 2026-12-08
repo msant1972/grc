@@ -1,9 +1,9 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import type { z } from 'zod';
 import { RequirePermission, RequireTenant } from '../../common/decorators/permissions.decorator';
 import { UuidPipe } from '../../common/pipes/uuid-param.pipe';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
-import { AddMemberSchema, CreateChildSchema, UpdateOrgSchema } from './organizations.schemas';
+import { AddMemberSchema, CreateChildSchema, ProfileSchema, UpdateOrgSchema } from './organizations.schemas';
 import { OrganizationsService } from './organizations.service';
 
 /** Estrutura societária e utilizadores de uma organização (o TenantGuard valida :orgId). */
@@ -30,6 +30,15 @@ export class OrganizationsController {
     @Body(new ZodPipe(CreateChildSchema)) body: z.infer<typeof CreateChildSchema>,
   ) {
     return this.orgs.createChild(orgId, body);
+  }
+
+  @RequirePermission('risks.edit', 'write')
+  @Put('profile')
+  updateProfile(
+    @Param('orgId', UuidPipe) orgId: string,
+    @Body(new ZodPipe(ProfileSchema)) body: z.infer<typeof ProfileSchema>,
+  ) {
+    return this.orgs.updateProfile(orgId, body.profileDescription);
   }
 
   @RequirePermission('org.manage', 'write')

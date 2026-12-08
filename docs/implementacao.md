@@ -680,6 +680,14 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
   (por omissão, os adotados pela entidade; máx. 400) e instruções do utilizador. O texto da política é delimitado e tratado
   como dados (mitigação de injeção de instruções).
 
+### Templates de políticas (migração 0024)
+
+- **Catálogo global** `policy_templates` (43 políticas, 9 domínios; seed em `apps/api/db/catalog/policy-templates/templates.json`, importado por `pnpm db:catalog` só quando o código ainda não existe, para nunca apagar edições). Cada template tem nome, domínio, âmbito, pontos a cobrir, controlos por referencial (`policy_template_controls`), prompt de geração, ciclo de revisão e âmbito sugerido. Só o super-admin edita (Plataforma → *Templates de Políticas*, `/platform/policy-templates`).
+- **Prompt**: variáveis `{{organizacao}}`, `{{perfil}}` (cartão *Perfil da entidade*), `{{ficha}}` (setor, colaboradores, faturação, NIS2, DORA, perfil regulatório), `{{requisitos}}` (controlos do template) e `{{texto_existente}}`.
+- **Nova política** (Políticas & Aprovações): *A partir de template* (`POST /organizations/:orgId/policies/from-template`; cria a política, copia os controlos e, se a IA estiver ativa, o worker gera a versão 1.0 em rascunho), *Carregar ficheiro* (`POST …/policies/import`, MD/DOCX/PDF até 10 MB; o PDF só preserva texto) ou *Em branco*.
+- **Ligação a controlos**: `policy_controls` (política ↔ requisito do catálogo; `GET|PUT …/policies/:id/controls`). `GET …/controls/:controlId/links` devolve as políticas (incluindo as de grupo herdadas) e as evidências ligadas ao controlo, mostradas no painel do controlo.
+- **Perfil da entidade**: `organizations.profile_description` (≤4000), editável em Estrutura Societária (`PUT /organizations/:orgId/profile`, permissão `risks.edit`).
+
 ## Pontos em aberto desta fase
 - Prazos DORA verificados contra o art. 5.º do Reg. Delegado (UE) 2025/301, incluindo a regra de fins de semana e feriados. O destinatário é a autoridade declarada pela entidade (`organizations.dora_authority`: BdP, ASF ou CMVM, migração 0017); sem declaração, mantém-se «Autoridade competente (DORA)». O âmbito de cada autoridade não é validado pela plataforma.
 - Análise do risco residual (art. 29.º do DL n.º 125/2025): a periodicidade depende de regulamentação do CNCS e não está modelada.

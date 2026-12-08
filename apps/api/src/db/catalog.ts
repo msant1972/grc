@@ -95,7 +95,29 @@ export const PublicMeasuresFile = z.strictObject({
 });
 export type PublicMeasuresFile = z.infer<typeof PublicMeasuresFile>;
 
+/** Templates de políticas (catálogo global): conteúdo inicial; as edições do super-admin não são sobrescritas. */
+export const PolicyTemplatesFile = z.strictObject({
+  version: z.string().min(1).max(20),
+  templates: z.array(
+    z.strictObject({
+      code: z.string().min(1).max(30),
+      domain: z.string().min(1).max(200),
+      domainOrder: z.number().int(),
+      sortOrder: z.number().int(),
+      name: z.string().min(1).max(255),
+      scopeDescription: z.string().min(1),
+      coveredControls: z.array(z.string().min(1)),
+      suggestedScope: z.enum(['MANDATORY_GROUP', 'RECOMMENDED_GROUP', 'LOCAL']),
+      reviewCycleMonths: z.number().int().min(1).max(60),
+      prompt: z.string().min(50),
+      controls: z.record(code, z.array(code)),
+    }),
+  ),
+});
+export type PolicyTemplatesFile = z.infer<typeof PolicyTemplatesFile>;
+
 export interface Catalog {
+  policyTemplates?: PolicyTemplatesFile[];
   frameworks: FrameworkFile[];
   mappings: MappingFile[];
   measures: MeasuresFile[];
@@ -124,6 +146,7 @@ export function loadCatalog(dir = CATALOG_DIR): Catalog {
     mappings: readJsonDir(join(dir, 'mappings'), MappingFile),
     measures: readJsonDir(join(dir, 'measures'), MeasuresFile),
     publicMeasures: readJsonDir(join(dir, 'public-measures'), PublicMeasuresFile),
+    policyTemplates: readJsonDir(join(dir, 'policy-templates'), PolicyTemplatesFile),
   };
   validateCatalog(catalog);
   return catalog;
@@ -196,6 +219,22 @@ export function validateCatalog(c: Catalog): void {
       seen.add(k);
     }
   }
+  const tplCodes = new Set<string>();
+  for (const file of c.policyTemplates ?? []) {
+    for (const t of file.templates) {
+      if (tplCodes.has(t.code)) errors.push(`Template de política duplicado: ${t.code}`);
+      tplCodes.add(t.code);
+      for (const [fwCode, list] of Object.entries(t.controls)) {
+        const fw = byCode.get(fwCode);
+        if (!fw) {
+          errors.push(`Template ${t.code}: referencial inexistente ${fwCode}`);
+          continue;
+        }
+        const known = new Set([...fw.controls.map((x) => x.code), ...fw.groups.map((g) => g.code)]);
+        for (const ctl of list) if (!known.has(ctl)) errors.push(`Template ${t.code}: ${fwCode}/${ctl} inexistente`);
+      }
+    }
+  }
   if (errors.length) throw new Error(`Catálogo inválido:\n - ${errors.join('\n - ')}`);
 }
 
@@ -205,6 +244,7 @@ export interface ImportSummary {
   mappings: number;
   measures: number;
   publicMeasures: number;
+  policyTemplates: number;
 }
 
 /** Importa o catálogo. Deve correr numa transação com privilégios de escrita no catálogo (vciso_system). */
@@ -212,7 +252,7 @@ export async function importCatalog(
   db: ClientBase,
   catalog: Catalog = loadCatalog(),
 ): Promise<ImportSummary> {
-  const summary: ImportSummary = { frameworks: 0, controls: 0, mappings: 0, measures: 0, publicMeasures: 0 };
+  const summary: ImportSummary = { frameworks: 0, controls: 0, mappings: 0, measures: 0, publicMeasures: 0, policyTemplates: 0 };
   const controlIds = new Map<string, string>(); // "FW|CODE" -> id
 
   // O índice único parcial só admite um pivô: retira-se primeiro a marca a quem a perdeu.
@@ -354,6 +394,31 @@ export async function importCatalog(
       `DELETE FROM public_entity_measures WHERE framework_id = $1 AND NOT ((grp || '|' || code) = ANY($2::text[]))`,
       [frameworkId, keep],
     );
+  }
+
+  // Templates de políticas: só se inserem os que faltam (não se sobrescrevem edições do super-admin).
+  for (const file of catalog.policyTemplates ?? []) {
+    for (const t of file.templates) {
+      const ins = await db.query<{ id: string }>(
+        `INSERT INTO policy_templates (code, domain, domain_order, sort_order, name, scope_description, covered_controls,
+                                       generation_prompt, review_cycle_months, suggested_scope)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         ON CONFLICT (code) DO NOTHING RETURNING id`,
+        [t.code, t.domain, t.domainOrder, t.sortOrder, t.name, t.scopeDescription, t.coveredControls, t.prompt,
+          t.reviewCycleMonths, t.suggestedScope],
+      );
+      const id = ins.rows[0]?.id;
+      if (!id) continue;
+      summary.policyTemplates++;
+      for (const [fwCode, list] of Object.entries(t.controls)) {
+        const ids = list.map((ctl) => controlIds.get(`${fwCode}|${ctl}`)!);
+        await db.query(
+          `INSERT INTO policy_template_controls (template_id, control_id) SELECT $1, unnest($2::uuid[])
+           ON CONFLICT DO NOTHING`,
+          [id, ids],
+        );
+      }
+    }
   }
 
   // Referenciais não-pivô sem ficheiro de mapeamento: todos os requisitos são próprios.

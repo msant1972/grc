@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Dialog, DialogContent } from '../../components/ui/dialog';
@@ -70,6 +70,13 @@ export function PolicyAiPanel({
     refetchInterval: (q) =>
       q.state.data?.some((r) => r.status === 'QUEUED' || r.status === 'RUNNING') ? 3000 : false,
   });
+  // Quando um pedido em curso termina (p.ex. rascunho de um template), atualiza a política.
+  const wasPending = useRef(false);
+  const pending = !!history.data?.some((r) => r.status === 'QUEUED' || r.status === 'RUNNING');
+  useEffect(() => {
+    if (wasPending.current && !pending) onApplied();
+    wasPending.current = pending;
+  }, [pending, onApplied]);
   if (!status.data?.enabled) return null;
   return (
     <section className="space-y-3 rounded-md border border-border p-3">

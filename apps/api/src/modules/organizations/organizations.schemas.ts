@@ -36,6 +36,11 @@ export const UpdateOrgSchema = z
   .partial()
   .strict();
 
+/** Descrição livre da entidade (tamanho, faturação, colaboradores, sistemas, cloud, cópias de segurança): usada nos prompts de IA. */
+export const ProfileSchema = z
+  .object({ profileDescription: z.string().trim().max(4000).nullable() })
+  .strict();
+
 export const CreateHoldingSchema = z.object({ ...OrgFields }).strict();
 
 export const PASSWORD_POLICY = z

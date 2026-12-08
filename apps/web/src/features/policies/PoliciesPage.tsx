@@ -14,7 +14,9 @@ import { cn } from '../../lib/utils';
 import { useTenant } from '../../stores/session';
 import { PageHeader } from '../placeholder/ComingSoon';
 import { fmtDate } from '../vciso/types';
+import { NewPolicyChooser, TemplateDialog, UploadDialog, type NewMode } from './NewPolicy';
 import { PolicyAiPanel } from './PolicyAi';
+import { PolicyControlsCard } from './PolicyControlsCard';
 
 type Scope = 'MANDATORY_GROUP' | 'RECOMMENDED_GROUP' | 'LOCAL';
 type VStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'PUBLISHED' | 'ARCHIVED';
@@ -107,7 +109,7 @@ export function PoliciesPage() {
   const localAuthor =
     !!perms?.permissions['policies.local.approve']?.scopes.some((s) => MANAGE_SCOPES.includes(s)) ||
     !!perms?.permissions['risks.edit']?.scopes.some((s) => MANAGE_SCOPES.includes(s));
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<NewMode | null>(null);
   const [params, setParams] = useSearchParams();
   const openId = params.get('id');
 
@@ -129,7 +131,7 @@ export function PoliciesPage() {
         subtitle={`${org?.name ?? ''} · Políticas da entidade e políticas de grupo herdadas, com aprovação assinada (MFA, SHA-256) e tomada de conhecimento.`}
         actions={
           (groupAuthor || localAuthor) && (
-            <Button onClick={() => setCreating(true)}>
+            <Button onClick={() => setCreating('choose')}>
               <Plus /> Nova política
             </Button>
           )
@@ -251,11 +253,30 @@ export function PoliciesPage() {
         )}
       </Card>
 
-      {orgId && creating && (
+      {orgId && creating === 'choose' && (
+        <NewPolicyChooser onPick={setCreating} onClose={() => setCreating(null)} />
+      )}
+      {orgId && creating === 'template' && (
+        <TemplateDialog
+          orgId={orgId}
+          groupAuthor={groupAuthor}
+          onClose={() => setCreating(null)}
+          onCreated={(id) => setParams({ id })}
+        />
+      )}
+      {orgId && creating === 'upload' && (
+        <UploadDialog
+          orgId={orgId}
+          groupAuthor={groupAuthor}
+          onClose={() => setCreating(null)}
+          onCreated={(id) => setParams({ id })}
+        />
+      )}
+      {orgId && creating === 'blank' && (
         <CreateDialog
           orgId={orgId}
           groupAuthor={groupAuthor}
-          onClose={() => setCreating(false)}
+          onClose={() => setCreating(null)}
           onCreated={(id) => setParams({ id })}
         />
       )}
@@ -452,6 +473,8 @@ function PolicyDrawer({ orgId, id, pending }: { orgId: string; id: string; pendi
               </>
             )}
           </div>
+
+          <PolicyControlsCard orgId={orgId} policyId={p.id} canEdit={p.can.author} />
 
           {p.can.author && (
             <PolicyAiPanel
