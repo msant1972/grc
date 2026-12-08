@@ -101,6 +101,45 @@ systemctl list-timers 'vciso-*'
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
+## Módulo AI (OpenRouter)
+
+- Configuração em Plataforma → AI → *Configuração* (super-admin): chave OpenRouter (guardada cifrada com a chave de
+  `/etc/vciso/mfa.key`: perder esse ficheiro obriga a reintroduzir a chave), modelo, thinking, esforço e limite de tokens.
+  «Testar ligação» faz uma chamada curta e fica registada.
+- *IA Logs* e *Resumo Custos* mostram todas as chamadas, o custo (USD, valor do OpenRouter) e a latência. O conteúdo
+  (prompt, resposta, raciocínio) é apagado ao fim de 12 meses; os custos ficam.
+- Sinais a vigiar nos logs: `finish_reason = length` (texto cortado: subir o máximo de tokens), latência próxima de 5
+  minutos (limite do pedido) e erros 402 (saldo insuficiente na conta OpenRouter).
+
+## Consultas de leitura à base de produção
+
+Para diagnóstico, usar sempre uma sessão só de leitura:
+
+```bash
+sudo -u postgres psql -d vciso_prod -c "SET default_transaction_read_only = on; SELECT ..."
+```
+
+## Retirar uma política aprovada
+
+As versões aprovadas, publicadas ou arquivadas são imutáveis (trigger `protect_approved_versions`) e a aplicação só
+elimina políticas que nunca foram aprovadas. Para retirar uma política aprovada (por exemplo criada por engano), fazer
+backup e correr, numa transação, desativando os triggers só durante o `DELETE`:
+
+```bash
+sudo -u postgres psql -d vciso_prod <<'SQL'
+BEGIN;
+ALTER TABLE policy_versions DISABLE TRIGGER trg_protect_policy_versions;
+ALTER TABLE policy_local_addenda DISABLE TRIGGER trg_protect_policy_addenda;
+DELETE FROM policies WHERE id = '<uuid>';
+ALTER TABLE policy_versions ENABLE TRIGGER trg_protect_policy_versions;
+ALTER TABLE policy_local_addenda ENABLE TRIGGER trg_protect_policy_addenda;
+COMMIT;
+SQL
+```
+
+Confirmar depois que os triggers estão ativos (`SELECT tgname, tgenabled FROM pg_trigger WHERE tgname LIKE 'trg_protect_policy%'`
+deve mostrar `O`). Esta operação não fica no trilho de auditoria da aplicação: registar o motivo à parte.
+
 ## Backups (secção 10)
 
 `/usr/local/sbin/vciso-backup` corre pelo timer `vciso-backup.timer` todos os dias às 03:00 UTC:

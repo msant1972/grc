@@ -676,11 +676,18 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
 - **Análise**: JSON validado (pontuação de cobertura, lacunas por requisito e gravidade, incoerências, texto sugerido).
   **Geração**: Markdown em pt-PT; `POST …/ai/requests/:rid/apply` cria a versão DRAFT (ou atualiza o rascunho existente)
   com «Gerado com IA»: continua a exigir revisão e aprovação humanas.
+- **Geração no editor de versões**: o diálogo «Nova versão»/«Editar» tem o cartão *Gerar texto com IA* (template
+  opcional, por omissão o da política, e instruções). Usa `POST …/ai/draft` com `templateId`; quando há template, o
+  rascunho usa o prompt dele. O texto gerado entra no editor (não cria versão): o utilizador revê e grava o rascunho.
+  Quando um pedido em curso termina, o painel da política atualiza-se sozinho.
 - **Dados enviados a terceiros**: texto da política, nome/setor da organização, requisitos dos referenciais escolhidos
   (por omissão, os adotados pela entidade; máx. 400) e instruções do utilizador. O texto da política é delimitado e tratado
   como dados (mitigação de injeção de instruções).
 
 ### Políticas: leitura em Markdown e aprovação pelo administrador do Grupo
+
+- **Eliminar política** (`DELETE /organizations/:orgId/policies/:id`, botão no painel da política): só quem pode redigir a política, só políticas da própria entidade e só se nenhuma versão foi aprovada, publicada ou arquivada (409 caso contrário, porque as versões aprovadas são imutáveis por trigger). Fica auditado (`POLICY_DELETE`); as versões, confirmações, adendas, pedidos de IA e ligações a controlos saem por cascata. Para retirar uma política já aprovada ver `docs/operacao.md` («Retirar uma política aprovada»).
+- **Quem não pode aprovar** vê «Aguarda aprovação de quem tem essa permissão» nas versões em revisão; para editar uma versão em revisão, devolve-se primeiro a rascunho.
 
 - As versões das políticas, as adendas e os resultados da IA são apresentados com o Markdown renderizado (`components/Markdown.tsx`, `react-markdown` + GFM, sem HTML em bruto), com leitura em ecrã completo; o editor de versões tem um separador «Pré-visualizar».
 - `policies.local.approve` passou a `FULL` para o `HOLDING_ADMIN` (aprova, devolve e, com `risks.edit`, publica políticas locais e a SoA), tal como já aprovava e publicava as de grupo.
@@ -702,6 +709,11 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
 - **API** (`@PlatformAdmin()`): `GET /platform/ai/logs` (filtros e paginação), `GET /platform/ai/logs/:id` (detalhe), `GET /platform/ai/costs?month=YYYY-MM` (totais do mês atual, do anterior e desde 1 de janeiro; custo por empresa e pedidos por dia do mês escolhido; fuso Europe/Lisbon).
 - **Web**: Plataforma → AI tem os separadores *Configuração*, *IA Logs* (tabela com filtros e painel de detalhe) e *Resumo Custos* (gráfico circular por empresa, histograma diário e três totais).
 - A tabela está excluída do schema gerado (`scripts/postpull.mjs`), porque o schema completo excedia o limite de instanciação de tipos do TypeScript (TS2589); é acedida por SQL.
+
+### Matriz de referenciais e RJC (ajustes de interface)
+
+- **Matriz** (Referenciais → Matriz, vista do pivô): o painel *Implementar uma vez, cumprir muitas* mantém o último requisito sob o rato, para se poder mover o rato para o painel; um requisito fixado com clique tem prioridade. O painel do controlo mostra a descrição do requisito (o DTO de `GET …/compliance` inclui `description` em cada controlo).
+- **RJC**: os cartões *Responsável de cibersegurança* e *Ponto de contacto permanente* têm o botão *Designar*/*Alterar*, que abre Formação & Revisão pela Direção → *Pontos de contacto* (`/governance?tab=contacts`), onde se definem (permissão de gestão do SGSI local).
 
 ### Cartão «Referenciais de cumprimento»
 
