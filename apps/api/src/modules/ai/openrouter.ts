@@ -23,6 +23,12 @@ export interface ChatResult {
   completionTokens: number | null;
   costUsd: number | null;
   truncated: boolean;
+  provider: string | null;
+  reasoning: string | null;
+  reasoningTokens: number | null;
+  finishReason: string | null;
+  latencyMs: number;
+  httpStatus: number;
 }
 
 export interface ChatOptions {
@@ -39,6 +45,7 @@ export class OpenRouterError extends Error {
   constructor(
     message: string,
     readonly status?: number,
+    readonly latencyMs?: number,
   ) {
     super(message);
   }
@@ -70,7 +77,7 @@ export function buildBody(o: ChatOptions, withJson: boolean) {
     messages: o.messages,
     max_tokens: s.maxOutputTokens,
     ...(s.temperature !== null ? { temperature: s.temperature } : {}),
-    reasoning: s.reasoningEnabled ? { effort: s.reasoningEffort, exclude: true } : { enabled: false },
+    reasoning: s.reasoningEnabled ? { effort: s.reasoningEffort } : { enabled: false },
     usage: { include: true },
     ...(withJson ? { response_format: { type: 'json_object' } } : {}),
   };
@@ -78,6 +85,17 @@ export function buildBody(o: ChatOptions, withJson: boolean) {
 
 /** Chat completion no OpenRouter. Sem estado: a chave e as definições vêm de quem chama. */
 export async function chat(o: ChatOptions): Promise<ChatResult> {
+  const t0 = Date.now();
+  try {
+    return await chatOnce(o, t0);
+  } catch (err) {
+    if (err instanceof OpenRouterError && err.latencyMs === undefined)
+      throw new OpenRouterError(err.message, err.status, Date.now() - t0);
+    throw err;
+  }
+}
+
+async function chatOnce(o: ChatOptions, t0: number): Promise<ChatResult> {
   const f = o.fetchImpl ?? fetch;
   const attempt = async (withJson: boolean) => {
     const ctl = new AbortController();
@@ -107,8 +125,14 @@ export async function chat(o: ChatOptions): Promise<ChatResult> {
   let data: {
     model?: string;
     error?: { message?: string };
-    choices?: { message?: { content?: string | null }; finish_reason?: string }[];
-    usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
+    provider?: string;
+    choices?: { message?: { content?: string | null; reasoning?: string | null }; finish_reason?: string }[];
+    usage?: {
+      prompt_tokens?: number;
+      completion_tokens?: number;
+      cost?: number;
+      completion_tokens_details?: { reasoning_tokens?: number };
+    };
   };
   try {
     data = JSON.parse(text);
@@ -131,6 +155,12 @@ export async function chat(o: ChatOptions): Promise<ChatResult> {
     completionTokens: data.usage?.completion_tokens ?? null,
     costUsd: data.usage?.cost ?? null,
     truncated: choice?.finish_reason === 'length',
+    provider: data.provider ?? null,
+    reasoning: choice?.message?.reasoning?.trim() ? choice.message.reasoning : null,
+    reasoningTokens: data.usage?.completion_tokens_details?.reasoning_tokens ?? null,
+    finishReason: choice?.finish_reason ?? null,
+    latencyMs: Date.now() - t0,
+    httpStatus: res.status,
   };
 }
 

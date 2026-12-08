@@ -688,6 +688,15 @@ Validados os referenciais e as matrizes (`apps/api/db/catalog`) contra `docs/iso
 - **Ligação a controlos**: `policy_controls` (política ↔ requisito do catálogo; `GET|PUT …/policies/:id/controls`). `GET …/controls/:controlId/links` devolve as políticas (incluindo as de grupo herdadas) e as evidências ligadas ao controlo, mostradas no painel do controlo.
 - **Perfil da entidade**: `organizations.profile_description` (≤4000), editável em Estrutura Societária (`PUT /organizations/:orgId/profile`, permissão `risks.edit`).
 
+### Logs de IA e resumo de custos (migração 0025)
+
+- **`ai_call_logs`**: uma linha por chamada HTTP ao LLM (worker de políticas e teste de ligação), com sucesso ou erro: empresa e Holding (nomes gravados no momento da chamada), tipo, política/template, quem pediu, provider (campo `provider` do OpenRouter), modelo pedido e usado, thinking e esforço, tokens (entrada, saída, raciocínio), custo, latência, estado HTTP, prompt (`request_messages`), resposta e texto do raciocínio. Sem chaves estrangeiras: é um registo histórico. O histórico de `ai_requests` foi copiado na migração (sem prompt, provider nem raciocínio, que não eram guardados).
+- **Privacidade**: o prompt e a resposta contêm texto de políticas e o perfil da entidade; só o `PLATFORM_SUPER_ADMIN` lê (RLS `app_is_super_admin()`), em modo de leitura e só nesta tabela. É uma exceção deliberada à regra de que o super-admin não atua dentro dos tenants. O worker apaga o conteúdo (prompt, resposta, raciocínio) ao fim de 12 meses; os metadados e os custos ficam.
+- **Raciocínio**: com o thinking ligado o pedido já não usa `reasoning.exclude`, para que o texto venha na resposta (o custo é o mesmo).
+- **API** (`@PlatformAdmin()`): `GET /platform/ai/logs` (filtros e paginação), `GET /platform/ai/logs/:id` (detalhe), `GET /platform/ai/costs?month=YYYY-MM` (totais do mês atual, do anterior e desde 1 de janeiro; custo por empresa e pedidos por dia do mês escolhido; fuso Europe/Lisbon).
+- **Web**: Plataforma → AI tem os separadores *Configuração*, *IA Logs* (tabela com filtros e painel de detalhe) e *Resumo Custos* (gráfico circular por empresa, histograma diário e três totais).
+- A tabela está excluída do schema gerado (`scripts/postpull.mjs`), porque o schema completo excedia o limite de instanciação de tipos do TypeScript (TS2589); é acedida por SQL.
+
 ## Pontos em aberto desta fase
 - Prazos DORA verificados contra o art. 5.º do Reg. Delegado (UE) 2025/301, incluindo a regra de fins de semana e feriados. O destinatário é a autoridade declarada pela entidade (`organizations.dora_authority`: BdP, ASF ou CMVM, migração 0017); sem declaração, mantém-se «Autoridade competente (DORA)». O âmbito de cada autoridade não é validado pela plataforma.
 - Análise do risco residual (art. 29.º do DL n.º 125/2025): a periodicidade depende de regulamentação do CNCS e não está modelada.

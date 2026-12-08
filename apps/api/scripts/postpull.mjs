@@ -20,6 +20,9 @@ if (/unknown\(/.test(src)) {
   for (const m of src.matchAll(/.*unknown\(.*/g)) console.error('  ' + m[0].trim());
   process.exit(1);
 }
+// Tabelas só acedidas por SQL: o schema completo excede o limite de instanciação de tipos do TypeScript (TS2589).
+for (const t of ['aiCallLogs'])
+  src = src.replace(new RegExp(`export const ${t} = pgTable\\([\\s\\S]*?(?=\\nexport const |$)`), '');
 src = src.replace(/^(import .*\n)/, `$1import { ltree, bytea } from '../custom-types';\n`);
 src = `// GERADO por \`pnpm db:pull\` a partir da base de dados — não editar à mão.\n` + src;
 writeFileSync(file, src);

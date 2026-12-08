@@ -1,13 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardBody, CardHeader, CardTitle } from '../../components/ui/card';
 import { Field, Input, Select } from '../../components/ui/input';
 import { ErrorText, Spinner } from '../../components/ui/misc';
 import { api } from '../../lib/api';
+import { Tabs } from '../../components/ui/tabs';
 import { PageHeader } from '../placeholder/ComingSoon';
+import { AiCostsTab } from './AiCostsTab';
+import { AiLogsTab } from './AiLogsTab';
 
 interface AiSettings {
   enabled: boolean;
@@ -47,7 +51,7 @@ const EFFORTS = [
 const usd = (v: number | null) => (v === null ? '—' : `$${v < 1 ? v.toFixed(2) : v.toFixed(1)}`);
 
 /** Plataforma → AI: ligação a um LLM através do OpenRouter (análise e geração de políticas). */
-export function AiSettingsPage() {
+function AiConfigTab() {
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ['platform-ai'],
@@ -107,10 +111,6 @@ export function AiSettingsPage() {
   const reasoningUnsupported = !!model && !model.supportsReasoning;
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="AI"
-        subtitle="Ligação a um modelo de linguagem através do OpenRouter, usado para analisar e gerar políticas em todas as entidades."
-      />
       {q.isLoading && <Spinner className="mx-auto my-10 block" />}
       <ErrorText>{q.error?.message}</ErrorText>
       {f && (
@@ -323,6 +323,35 @@ export function AiSettingsPage() {
           </CardBody>
         </Card>
       )}
+    </div>
+  );
+}
+
+type Tab = 'config' | 'logs' | 'costs';
+
+/** Plataforma → AI: configuração do LLM (OpenRouter), registo das chamadas e resumo de custos. */
+export function AiSettingsPage() {
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('tab');
+  const tab: Tab = raw === 'logs' || raw === 'costs' ? raw : 'config';
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="AI"
+        subtitle="Ligação a um modelo de linguagem através do OpenRouter, usado para analisar e gerar políticas em todas as entidades."
+      />
+      <Tabs
+        tabs={[
+          { id: 'config', label: 'Configuração' },
+          { id: 'logs', label: 'IA Logs' },
+          { id: 'costs', label: 'Resumo Custos' },
+        ]}
+        active={tab}
+        onChange={(id) => setParams(id === 'config' ? {} : { tab: id })}
+      />
+      {tab === 'config' && <AiConfigTab />}
+      {tab === 'logs' && <AiLogsTab />}
+      {tab === 'costs' && <AiCostsTab />}
     </div>
   );
 }

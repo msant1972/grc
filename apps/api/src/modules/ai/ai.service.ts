@@ -3,7 +3,13 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
-import { aiRequests, frameworks, platformAiSettings, policyTemplates, policyVersions } from '../../db/generated/schema';
+import {
+  aiRequests,
+  frameworks,
+  platformAiSettings,
+  policyTemplates,
+  policyVersions,
+} from '../../db/generated/schema';
 import { GovernanceService } from '../governance/governance.service';
 import type { PolicyAiSchema } from './ai.schemas';
 

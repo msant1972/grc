@@ -63,8 +63,14 @@ const mockFetch = (async (url: string | URL | Request, init?: RequestInit) => {
   return new Response(
     JSON.stringify({
       model: 'anthropic/claude-sonnet-4.5',
-      choices: [{ message: { content }, finish_reason: 'stop' }],
-      usage: { prompt_tokens: 1200, completion_tokens: 800, cost: 0.0123 },
+      provider: 'Anthropic',
+      choices: [{ message: { content, reasoning: 'Raciocínio de teste.' }, finish_reason: 'stop' }],
+      usage: {
+        prompt_tokens: 1200,
+        completion_tokens: 800,
+        cost: 0.0123,
+        completion_tokens_details: { reasoning_tokens: 300 },
+      },
     }),
   );
 }) as unknown as typeof fetch;
@@ -344,5 +350,140 @@ describe('AI: análise e geração de políticas', () => {
       .get(org(`/policies/${policyId}/ai/requests`))
       .set(await auth('bCiso'))
       .expect(403);
+  });
+});
+
+describe('AI: logs das chamadas e resumo de custos', () => {
+  type Log = Record<string, unknown>;
+  const logs = async (q = '') =>
+    (
+      await api()
+        .get(`/api/v1/platform/ai/logs${q}`)
+        .set(await auth('super'))
+        .expect(200)
+    ).body as { items: Log[]; total: number };
+
+  it('cada chamada do worker fica registada com prompt, resposta, raciocínio, provider, custo e empresa', async () => {
+    await asSystem((db) => db.query('DELETE FROM ai_call_logs'));
+    await asSystem((db) =>
+      db.query(
+        `UPDATE platform_ai_settings SET enabled = true, model = 'anthropic/claude-sonnet-4.5',
+           reasoning_enabled = true, reasoning_effort = 'high' WHERE id = 1`,
+      ),
+    );
+    const h = await auth('aCiso');
+    const pol = await api()
+      .post(org('/policies'))
+      .set(h)
+      .send({ code: 'AI-LOG', title: 'Política de logs', contentMarkdown: '# Política\n\nTexto de teste.' })
+      .expect(201);
+    await api()
+      .post(org(`/policies/${pol.body.id}/ai/draft`))
+      .set(h)
+      .send({})
+      .expect(202);
+    await runWorker();
+    const failing = (async () => new Response('{}', { status: 402 })) as unknown as typeof fetch;
+    await api()
+      .post(org(`/policies/${pol.body.id}/ai/analyze`))
+      .set(h)
+      .send({})
+      .expect(202);
+    await asSystem((db) => processAiRequests(db, failing));
+
+    const list = await logs();
+    expect(list.total).toBe(2);
+    const detail = (
+      await api()
+        .get(`/api/v1/platform/ai/logs/${(list.items.find((l) => l.status === 'OK') as Log).id}`)
+        .set(await auth('super'))
+        .expect(200)
+    ).body;
+    expect(detail).toMatchObject({
+      kind: 'POLICY_DRAFT',
+      provider: 'Anthropic',
+      modelUsed: 'anthropic/claude-sonnet-4.5',
+      reasoningEnabled: true,
+      reasoningEffort: 'high',
+      reasoningTokens: 300,
+      promptTokens: 1200,
+      completionTokens: 800,
+      costUsd: 0.0123,
+      policyCode: 'AI-LOG',
+      reasoningText: 'Raciocínio de teste.',
+    });
+    expect(detail.organizationName).toBeTruthy();
+    expect(detail.latencyMs).toBeGreaterThanOrEqual(0);
+    expect(detail.responseText).toContain('Política de teste');
+    expect(JSON.stringify(detail.requestMessages)).toContain('politica_existente');
+    const failed = list.items.find((l) => l.status === 'ERROR') as Log;
+    expect(failed).toMatchObject({ kind: 'POLICY_ANALYSIS', httpStatus: 402 });
+    expect(String(failed.error)).toContain('Saldo insuficiente');
+    expect((await logs('?status=ERROR')).total).toBe(1);
+    expect((await logs('?kind=TEST')).total).toBe(0);
+  });
+
+  it('o teste de ligação também fica registado', async () => {
+    await api()
+      .post('/api/v1/platform/ai/test')
+      .set(await auth('super'))
+      .expect(200);
+    expect((await logs('?kind=TEST')).total).toBe(1);
+  });
+
+  it('só o super-admin lê logs e custos', async () => {
+    for (const u of ['aAdmin', 'hAdmin', 'aCiso'] as const) {
+      await api()
+        .get('/api/v1/platform/ai/logs')
+        .set(await auth(u))
+        .expect(403);
+      await api()
+        .get('/api/v1/platform/ai/costs')
+        .set(await auth(u))
+        .expect(403);
+    }
+    await api()
+      .get('/api/v1/platform/ai/costs?month=2026-13')
+      .set(await auth('super'))
+      .expect(400);
+  });
+
+  it('os totais, a distribuição por empresa e o histograma diário batem certo', async () => {
+    await asSystem(async (db) => {
+      await db.query('DELETE FROM ai_call_logs');
+      const row = (when: string, cost: number, status: string, org: string | null, name: string | null) =>
+        db.query(
+          `INSERT INTO ai_call_logs (created_at, kind, organization_id, organization_name, status, cost_usd)
+           VALUES (${when}, 'POLICY_DRAFT', $1, $2, $3, $4)`,
+          [org, name, status, cost],
+        );
+      const m0 = `date_trunc('month', now() AT TIME ZONE 'Europe/Lisbon') AT TIME ZONE 'Europe/Lisbon'`;
+      const y0 = `date_trunc('year', now() AT TIME ZONE 'Europe/Lisbon') AT TIME ZONE 'Europe/Lisbon'`;
+      await row(`${m0} + interval '3 hours'`, 1.5, 'OK', ids.org.A, 'Empresa A');
+      await row(`${m0} + interval '3 hours'`, 0.5, 'ERROR', ids.org.A, 'Empresa A');
+      await row(`${m0} + interval '1 day 3 hours'`, 3, 'OK', ids.org.B, 'Empresa B');
+      await row(`${m0} - interval '10 days'`, 2, 'OK', ids.org.A, 'Empresa A');
+      await row(`${y0} + interval '3 hours'`, 4, 'OK', ids.org.A, 'Empresa A');
+    });
+    const res = (
+      await api()
+        .get('/api/v1/platform/ai/costs')
+        .set(await auth('super'))
+        .expect(200)
+    ).body;
+    const janNow = new Date().getMonth() === 0;
+    const febNow = new Date().getMonth() === 1;
+    expect(res.totals.currentMonth).toBeCloseTo(janNow ? 9 : 5);
+    expect(res.totals.previousMonth).toBeCloseTo(janNow ? 2 : febNow ? 6 : 2);
+    expect(res.totals.yearToDate).toBeGreaterThan(0);
+    expect(res.byCompany.map((c: { name: string }) => c.name)).toContain('Empresa B');
+    const b = res.byCompany.find((c: { name: string }) => c.name === 'Empresa B');
+    expect(b).toMatchObject({ costUsd: 3, requests: 1 });
+    const first = res.daily[0];
+    expect(first.day).toMatch(/^\d{4}-\d{2}-01$/);
+    expect(first.requests).toBe(janNow ? 3 : 2);
+    expect(first.errors).toBe(1);
+    expect(res.daily[1].requests).toBe(1);
+    expect(res.daily.length).toBeGreaterThanOrEqual(28);
   });
 });

@@ -27,3 +27,16 @@ export const PolicyAiSchema = z
     instructions: z.string().trim().max(4000).optional(),
   })
   .strict();
+
+export const LogsQuerySchema = z
+  .object({
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    organizationId: z.uuid().optional(),
+    status: z.enum(['OK', 'ERROR']).optional(),
+    kind: z.enum(['POLICY_ANALYSIS', 'POLICY_DRAFT', 'TEST']).optional(),
+    q: z.string().trim().max(100).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(10).max(200).default(50),
+  })
+  .strict();

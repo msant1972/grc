@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
@@ -7,7 +7,15 @@ import { platformAiSettings } from '../../db/generated/schema';
 import { AI_KEY_AAD } from '../../jobs/ai-requests';
 import { MfaCrypto } from '../auth/mfa-crypto';
 import type { UpdateAiSettingsSchema } from './ai.schemas';
-import { chat, listModels, OpenRouterError, type LlmSettings, type ModelInfo } from './openrouter';
+import {
+  chat,
+  listModels,
+  OpenRouterError,
+  type ChatMessage,
+  type ChatResult,
+  type LlmSettings,
+  type ModelInfo,
+} from './openrouter';
 
 export const AI_CRYPTO = Symbol('AI_CRYPTO');
 export const AI_FETCH = Symbol('AI_FETCH');
@@ -100,6 +108,35 @@ export class AiSettingsService {
     }
   }
 
+  private async writeLog(
+    settings: LlmSettings,
+    messages: ChatMessage[],
+    res?: ChatResult,
+    err?: OpenRouterError,
+  ) {
+    const e = {
+      settings,
+      messages,
+      kind: 'TEST' as const,
+      aiRequestId: null,
+      organizationId: null,
+      policyCode: null,
+      templateCode: null,
+      requestedBy: this.ctx.user.id,
+    };
+    await this.ctx.db.execute(sql`
+      INSERT INTO ai_call_logs (kind, requested_by, requested_by_email, provider, model_requested, model_used,
+        reasoning_enabled, reasoning_effort, prompt_tokens, completion_tokens, reasoning_tokens, cost_usd, latency_ms,
+        status, http_status, error, finish_reason, request_messages, response_text, reasoning_text)
+      VALUES ('TEST', ${e.requestedBy}, ${this.ctx.user.email}, ${res?.provider ?? null}, ${settings.model},
+        ${res?.model ?? null}, ${settings.reasoningEnabled},
+        ${settings.reasoningEnabled ? settings.reasoningEffort : null}, ${res?.promptTokens ?? null},
+        ${res?.completionTokens ?? null}, ${res?.reasoningTokens ?? null}, ${res?.costUsd ?? null},
+        ${res?.latencyMs ?? err?.latencyMs ?? null}, ${res ? 'OK' : 'ERROR'}, ${res?.httpStatus ?? err?.status ?? null},
+        ${err?.message.slice(0, 2000) ?? null}, ${res?.finishReason ?? null}, ${JSON.stringify(messages)}::jsonb,
+        ${res?.content ?? null}, ${res?.reasoning ?? null})`);
+  }
+
   /** Chamada curta com a configuração guardada (ou o modelo atual) para validar chave e modelo. */
   async test() {
     const r = await this.row();
@@ -112,15 +149,17 @@ export class AiSettingsService {
       maxOutputTokens: Math.min(r.maxOutputTokens, 1024),
       temperature: null,
     };
+    const messages: ChatMessage[] = [{ role: 'user', content: 'Responde apenas com a palavra OK.' }];
     const t0 = Date.now();
     try {
       const res = await chat({
         apiKey: this.crypto.decrypt(r.apiKeyEnc, AI_KEY_AAD),
         settings,
-        messages: [{ role: 'user', content: 'Responde apenas com a palavra OK.' }],
+        messages,
         timeoutMs: 30_000,
         fetchImpl: this.fetchImpl,
       });
+      await this.writeLog(settings, messages, res);
       await this.audit.record({
         action: 'AI_SETTINGS_TEST',
         entityType: 'platform_ai_settings',
@@ -135,6 +174,7 @@ export class AiSettingsService {
         reply: res.content.slice(0, 200),
       };
     } catch (err) {
+      if (err instanceof OpenRouterError) await this.writeLog(settings, messages, undefined, err);
       if (err instanceof OpenRouterError)
         return { ok: false, error: err.message, latencyMs: Date.now() - t0 };
       throw err;

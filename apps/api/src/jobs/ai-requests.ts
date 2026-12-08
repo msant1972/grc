@@ -1,7 +1,8 @@
 import type { ClientBase } from 'pg';
 import { loadConfig } from '../config';
 import { MfaCrypto } from '../modules/auth/mfa-crypto';
-import { chat, type LlmSettings } from '../modules/ai/openrouter';
+import { logAiCall } from '../modules/ai/ai-log';
+import { chat, OpenRouterError, type ChatResult, type LlmSettings } from '../modules/ai/openrouter';
 import {
   buildAnalysisMessages,
   buildDraftMessages,
@@ -132,12 +133,23 @@ export async function requeueStaleAi(db: ClientBase): Promise<number> {
   return rowCount ?? 0;
 }
 
+/** Retenção: o conteúdo (prompt, resposta, raciocínio) dos logs de IA é apagado ao fim de 12 meses; os custos ficam. */
+export async function purgeAiLogContent(db: ClientBase): Promise<number> {
+  const { rowCount } = await db.query(
+    `UPDATE ai_call_logs SET request_messages = NULL, response_text = NULL, reasoning_text = NULL
+      WHERE created_at < now() - interval '12 months'
+        AND (request_messages IS NOT NULL OR response_text IS NOT NULL OR reasoning_text IS NOT NULL)`,
+  );
+  return rowCount ?? 0;
+}
+
 /** Processa a fila de pedidos de IA (análise e geração de políticas). As chamadas ao LLM só correm aqui. */
 export async function processAiRequests(
   db: ClientBase,
   fetchImpl?: typeof fetch,
 ): Promise<{ completed: number; failed: number }> {
   await requeueStaleAi(db);
+  await purgeAiLogContent(db).catch((e) => console.error('[worker] retenção dos logs de IA:', e));
   let completed = 0;
   let failed = 0;
   for (;;) {
@@ -163,14 +175,47 @@ export async function processAiRequests(
       };
       const ctx = await buildContext(db, r);
       const analysis = r.kind === 'POLICY_ANALYSIS';
-      const res = await chat({
-        apiKey,
+      const messages = analysis ? buildAnalysisMessages(ctx) : buildDraftMessages(ctx);
+      const logBase = {
+        aiRequestId: r.id,
+        kind: r.kind,
+        organizationId: r.organization_id,
+        policyCode: ctx.policy.code,
+        templateCode: r.template_id
+          ? ((
+              await db.query<{ code: string }>('SELECT code FROM policy_templates WHERE id = $1', [
+                r.template_id,
+              ])
+            ).rows[0]?.code ?? null)
+          : null,
+        requestedBy: r.requested_by,
         settings,
-        messages: analysis ? buildAnalysisMessages(ctx) : buildDraftMessages(ctx),
-        json: analysis,
-        referer: loadConfig().APP_ORIGIN,
-        fetchImpl,
-      });
+        messages,
+      };
+      let res: ChatResult;
+      try {
+        res = await chat({
+          apiKey,
+          settings,
+          messages,
+          json: analysis,
+          referer: loadConfig().APP_ORIGIN,
+          fetchImpl,
+        });
+      } catch (err) {
+        await logAiCall(db, {
+          ...logBase,
+          error: {
+            message: err instanceof Error ? err.message : String(err),
+            status: err instanceof OpenRouterError ? err.status : undefined,
+            latencyMs: err instanceof OpenRouterError ? err.latencyMs : undefined,
+          },
+        }).catch((e) => console.error('[worker] falha ao registar a chamada de IA:', e));
+        throw err;
+      }
+      await logAiCall(db, { ...logBase, result: res }).catch((e) =>
+        console.error('[worker] falha ao registar a chamada de IA:', e),
+      );
       let json: unknown = null;
       let markdown: string;
       if (analysis) {
