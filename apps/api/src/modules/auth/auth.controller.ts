@@ -49,7 +49,10 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const device = req.cookies?.[DEVICE_COOKIE] as string | undefined;
+    // Um cookie por utilizador: quem troca de conta no mesmo browser não perde a confiança das outras.
+    // O cookie antigo (sem utilizador) continua a ser aceite como alternativa.
+    const device = (userId: string) =>
+      (req.cookies?.[`${DEVICE_COOKIE}_${userId}`] ?? req.cookies?.[DEVICE_COOKIE]) as string | undefined;
     const r = await this.auth.login(body.email, body.password, this.client(req), device);
     return 'accessToken' in r ? { status: 'AUTHENTICATED', ...this.issue(res, r) } : r;
   }
@@ -76,7 +79,7 @@ export class AuthController {
       body.rememberDevice,
     );
     if (session.deviceToken) {
-      res.cookie(DEVICE_COOKIE, session.deviceToken, {
+      res.cookie(`${DEVICE_COOKIE}_${session.deviceUserId}`, session.deviceToken, {
         httpOnly: true,
         secure: this.config.COOKIE_SECURE,
         sameSite: 'strict',

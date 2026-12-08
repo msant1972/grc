@@ -262,18 +262,19 @@ describe('Autenticação', () => {
       .post('/api/v1/auth/mfa/verify')
       .send({ mfaToken: l1.body.mfaToken, code, rememberDevice: true })
       .expect(200);
-    const device = cookieValue(v, 'vciso_td');
-    expect(device).toBeTruthy();
     const setCookie = ([] as string[])
       .concat(v.headers['set-cookie'] ?? [])
-      .find((c) => c.startsWith('vciso_td='))!;
+      .find((c) => c.startsWith('vciso_td_'))!;
+    const cookieName = setCookie.split('=')[0]!;
+    const device = cookieValue(v, cookieName);
+    expect(device).toBeTruthy();
     expect(setCookie).toMatch(/HttpOnly/i);
     expect(setCookie).toMatch(/Max-Age|Expires/i);
 
     // Com o cookie: sessão direta, sem código.
     const l2 = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .set('Cookie', `vciso_td=${device}`)
+      .set('Cookie', `${cookieName}=${device}`)
       .send({ email, password: PW })
       .expect(200);
     expect(l2.body.status).toBe('AUTHENTICATED');
@@ -282,18 +283,49 @@ describe('Autenticação', () => {
     // ...mas a palavra-passe continua a ser exigida.
     await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .set('Cookie', `vciso_td=${device}`)
+      .set('Cookie', `${cookieName}=${device}`)
       .send({ email, password: 'errada-errada' })
       .expect(401);
     // O cookie de outro utilizador não serve.
     const other = await newUser();
-    await fullLogin(other);
+    const o = await fullLogin(other);
     const l3 = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .set('Cookie', `vciso_td=${device}`)
+      .set('Cookie', `${cookieName}=${device}`)
       .send({ email: other, password: PW })
       .expect(200);
     expect(l3.body.status).toBe('MFA_REQUIRED');
+    // Trocar de utilizador no mesmo browser: o segundo utilizador também confia no dispositivo (cookie próprio)
+    // e o primeiro continua a entrar sem código.
+    const lo = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: other, password: PW })
+      .expect(200);
+    await asSystem((db) => db.query(`UPDATE users SET mfa_last_used_step = NULL WHERE email = $1`, [other]));
+    const f2 = {
+      res: await request(app.getHttpServer())
+        .post('/api/v1/auth/mfa/verify')
+        .send({
+          mfaToken: lo.body.mfaToken,
+          code: await generate({ secret: o.secret }),
+          rememberDevice: true,
+        })
+        .expect(200),
+    };
+    const otherCookie = ([] as string[])
+      .concat(f2.res.headers['set-cookie'] ?? [])
+      .find((c) => c.startsWith('vciso_td_'))!;
+    const otherName = otherCookie.split('=')[0]!;
+    expect(otherName).not.toBe(cookieName);
+    const both = `${cookieName}=${device}; ${otherName}=${cookieValue(f2.res, otherName)}`;
+    for (const em of [email, other]) {
+      const r = await request(app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .set('Cookie', both)
+        .send({ email: em, password: PW })
+        .expect(200);
+      expect(r.body.status).toBe('AUTHENTICATED');
+    }
     // Expirado ou revogado: volta a pedir código.
     await asSystem((db) =>
       db.query(
@@ -303,7 +335,7 @@ describe('Autenticação', () => {
     );
     const l4 = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .set('Cookie', `vciso_td=${device}`)
+      .set('Cookie', `${cookieName}=${device}`)
       .send({ email, password: PW })
       .expect(200);
     expect(l4.body.status).toBe('MFA_REQUIRED');
@@ -312,7 +344,7 @@ describe('Autenticação', () => {
   it('sem rememberDevice não é criado dispositivo de confiança', async () => {
     const email = await newUser();
     const f = await fullLogin(email);
-    expect(cookieValue(f.res, 'vciso_td')).toBeUndefined();
+    expect(JSON.stringify(f.res.headers['set-cookie'] ?? [])).not.toContain('vciso_td');
   });
 
   it('eventos de autenticação ficam no trilho de auditoria sem dados sensíveis', async () => {

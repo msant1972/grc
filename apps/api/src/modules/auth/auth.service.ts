@@ -48,7 +48,7 @@ export class AuthService {
     email: string,
     password: string,
     client: ClientInfo,
-    deviceToken?: string,
+    deviceTokenFor?: (userId: string) => string | undefined,
   ): Promise<LoginResult> {
     const [user] = await this.db
       .select()
@@ -87,6 +87,7 @@ export class AuthService {
     }
     // Dispositivo de confiança (7 dias): dispensa o código, mas não a palavra-passe. A sessão nasce com
     // mfa_at = 0, pelo que as ações sensíveis (step-up) continuam a exigir um código novo.
+    const deviceToken = deviceTokenFor?.(user.id);
     if (user.mfaEnabled && deviceToken && (await this.useTrustedDevice(user.id, deviceToken))) {
       await this.db
         .update(users)
@@ -121,7 +122,9 @@ export class AuthService {
     code: string,
     client: ClientInfo,
     remember = false,
-  ): Promise<SessionTokens & { sessionId: string; deviceToken?: string; deviceExpiresAt?: Date }> {
+  ): Promise<
+    SessionTokens & { sessionId: string; deviceToken?: string; deviceExpiresAt?: Date; deviceUserId?: string }
+  > {
     const claims = this.tokens.verifyMfa(mfaToken);
     const [user] = await this.db.select().from(users).where(eq(users.id, claims.sub)).limit(1);
     if (!user || !user.isActive || !user.mfaSecretEnc) throw new UnauthorizedException();
@@ -165,7 +168,7 @@ export class AuthService {
       expiresAt: deviceExpiresAt.toISOString(),
     });
     await this.audit(userId, 'AUTH_DEVICE_TRUSTED', 'user', userId, {}, client);
-    return { deviceToken, deviceExpiresAt };
+    return { deviceToken, deviceExpiresAt, deviceUserId: userId };
   }
 
   private async useTrustedDevice(userId: string, token: string): Promise<boolean> {
