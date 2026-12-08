@@ -355,3 +355,106 @@ function ResultDialog({
     </Dialog>
   );
 }
+
+interface TemplateOption {
+  id: string;
+  code: string;
+  name: string;
+}
+
+/** Dentro do editor de versões: gera o texto com IA (opcionalmente a partir de um template) e entrega-o ao editor, sem criar versão. */
+export function VersionAiAssist({
+  orgId,
+  policyId,
+  policyTemplateId,
+  hasContent,
+  onResult,
+}: {
+  orgId: string;
+  policyId: string;
+  policyTemplateId?: string | null;
+  hasContent: boolean;
+  onResult: (markdown: string) => void;
+}) {
+  const status = useQuery({
+    queryKey: ['ai-status', orgId],
+    queryFn: () => orgApi<{ enabled: boolean }>(`/organizations/${orgId}/ai/status`),
+  });
+  const templates = useQuery({
+    queryKey: ['policy-templates', orgId],
+    queryFn: () => orgApi<TemplateOption[]>(`/organizations/${orgId}/policy-templates`),
+  });
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [instructions, setInstructions] = useState('');
+  const [rid, setRid] = useState<string | null>(null);
+  const chosen = templateId ?? policyTemplateId ?? '';
+  const start = useMutation({
+    mutationFn: () =>
+      orgApi<{ id: string }>(`/organizations/${orgId}/policies/${policyId}/ai/draft`, {
+        method: 'POST',
+        body: { templateId: chosen || undefined, instructions: instructions || undefined },
+      }),
+    onSuccess: (r) => setRid(r.id),
+  });
+  const req = useQuery({
+    queryKey: ['ai-request', rid],
+    queryFn: () => orgApi<AiRequest>(`/organizations/${orgId}/policies/${policyId}/ai/requests/${rid}`),
+    enabled: !!rid,
+    refetchInterval: (q) =>
+      q.state.data?.status === 'QUEUED' || q.state.data?.status === 'RUNNING' ? 2500 : false,
+  });
+  const delivered = useRef<string | null>(null);
+  useEffect(() => {
+    const r = req.data;
+    if (r?.status === 'DONE' && r.resultMarkdown && delivered.current !== r.id) {
+      delivered.current = r.id;
+      onResult(r.resultMarkdown);
+    }
+  }, [req.data, onResult]);
+  if (!status.data?.enabled) return null;
+  const running = start.isPending || req.data?.status === 'QUEUED' || req.data?.status === 'RUNNING';
+  return (
+    <section className="space-y-2 rounded-md border border-border p-3">
+      <div className="flex items-center gap-2 text-sm font-medium text-fg">
+        <Sparkles className="size-4 text-primary" aria-hidden /> Gerar texto com IA
+      </div>
+      <p className="text-xs text-fg-secondary">
+        Usa o prompt do template e o perfil da entidade
+        {hasContent ? '; o texto gerado substitui o conteúdo do editor (reveja antes de guardar).' : '.'}
+      </p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Field label="Template" htmlFor="va-tpl">
+          <select
+            id="va-tpl"
+            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm text-fg"
+            value={chosen}
+            onChange={(e) => setTemplateId(e.target.value)}
+          >
+            <option value="">— Sem template (prompt genérico) —</option>
+            {templates.data?.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.code} — {t.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Instruções adicionais" htmlFor="va-instr">
+          <input
+            id="va-instr"
+            maxLength={4000}
+            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm text-fg"
+            value={instructions}
+            onChange={(e) => setInstructions(e.target.value)}
+          />
+        </Field>
+      </div>
+      <ErrorText>{start.error?.message ?? req.data?.error ?? undefined}</ErrorText>
+      <div className="flex items-center justify-end gap-2">
+        {running && <span className="text-xs text-fg-muted">A gerar… pode demorar alguns minutos.</span>}
+        <Button size="sm" variant="secondary" loading={running} onClick={() => start.mutate()}>
+          Gerar com IA
+        </Button>
+      </div>
+    </section>
+  );
+}

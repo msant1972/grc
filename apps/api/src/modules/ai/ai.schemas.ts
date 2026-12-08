@@ -22,6 +22,7 @@ export const UpdateAiSettingsSchema = z
 export const PolicyAiSchema = z
   .object({
     versionId: z.uuid().optional(),
+    templateId: z.uuid().optional(),
     frameworkCodes: z.array(z.string().trim().min(1).max(50)).max(10).optional(),
     instructions: z.string().trim().max(4000).optional(),
   })

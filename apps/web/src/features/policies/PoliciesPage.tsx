@@ -15,7 +15,7 @@ import { useTenant } from '../../stores/session';
 import { PageHeader } from '../placeholder/ComingSoon';
 import { fmtDate } from '../vciso/types';
 import { NewPolicyChooser, TemplateDialog, UploadDialog, type NewMode } from './NewPolicy';
-import { PolicyAiPanel } from './PolicyAi';
+import { PolicyAiPanel, VersionAiAssist } from './PolicyAi';
 import { PolicyControlsCard } from './PolicyControlsCard';
 
 type Scope = 'MANDATORY_GROUP' | 'RECOMMENDED_GROUP' | 'LOCAL';
@@ -28,6 +28,7 @@ interface PolicyRow {
   scope: Scope;
   ownerName: string;
   inherited: boolean;
+  templateId?: string | null;
   reviewCycleMonths: number;
   nextReviewDate: string | null;
   reviewOverdue: boolean;
@@ -701,6 +702,16 @@ function VersionDialog({
         className="w-[min(92vw,48rem)]"
       >
         <div className="space-y-4">
+          <VersionAiAssist
+            orgId={orgId}
+            policyId={policy.id}
+            policyTemplateId={policy.templateId}
+            hasContent={content.trim().length > 0}
+            onResult={(md) => {
+              setContent(md);
+              if (!summary) setSummary('Gerado com IA; requer revisão humana');
+            }}
+          />
           <Field label="Resumo das alterações" htmlFor="ver-sum">
             <Input id="ver-sum" value={summary} onChange={(e) => setSummary(e.target.value)} />
           </Field>

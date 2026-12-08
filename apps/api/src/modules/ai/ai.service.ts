@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { AuditService } from '../../common/audit/audit.service';
 import { RequestContext } from '../../common/context/request-context';
-import { aiRequests, frameworks, platformAiSettings, policyVersions } from '../../db/generated/schema';
+import { aiRequests, frameworks, platformAiSettings, policyTemplates, policyVersions } from '../../db/generated/schema';
 import { GovernanceService } from '../governance/governance.service';
 import type { PolicyAiSchema } from './ai.schemas';
 
@@ -39,7 +39,7 @@ export class AiService {
   }
 
   async enqueue(orgId: string, policyId: string, kind: Kind, input: z.infer<typeof PolicyAiSchema>) {
-    await this.gov.assertCanAuthor(orgId, policyId);
+    const policy = await this.gov.assertCanAuthor(orgId, policyId);
     if (!(await this.status()).enabled)
       throw new ConflictException('A integração de IA não está ativa. Peça ao administrador da plataforma.');
     if (input.versionId) {
@@ -56,6 +56,15 @@ export class AiService {
         .where(inArray(frameworks.code, input.frameworkCodes));
       if (found.length !== new Set(input.frameworkCodes).size)
         throw new NotFoundException('Referencial não encontrado');
+    }
+    // Rascunhos usam o prompt do template indicado ou, por omissão, o da própria política.
+    const templateId = kind === 'POLICY_DRAFT' ? (input.templateId ?? policy.templateId ?? null) : null;
+    if (input.templateId) {
+      const [t] = await this.ctx.db
+        .select({ id: policyTemplates.id })
+        .from(policyTemplates)
+        .where(eq(policyTemplates.id, input.templateId));
+      if (!t) throw new NotFoundException('Template não encontrado');
     }
     const [open] = await this.ctx.db
       .select({ id: aiRequests.id })
@@ -76,6 +85,7 @@ export class AiService {
         kind,
         policyId,
         policyVersionId: input.versionId ?? null,
+        templateId,
         input: { frameworkCodes: input.frameworkCodes ?? [], instructions: input.instructions ?? '' },
         requestedBy: this.ctx.user.id,
       })
